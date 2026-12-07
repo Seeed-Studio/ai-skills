@@ -1,0 +1,381 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pins id="recomputer-rk3576-devkit-v1-0-pins" schema_version="1.0.0" board_ref="recomputer-rk3576-devkit" revision="v1.0">
+  <sources>
+    <source kind="schematic" path_or_url="references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml" locator="P11-P31"/>
+    <source kind="datasheet" path_or_url="references/hardware/datasheets/txs0108e.pdf" locator="p.1, p.6, p.8"/>
+    <source kind="datasheet" path_or_url="references/hardware/datasheets/pca9535.pdf" locator="p.1, p.6"/>
+    <source kind="datasheet" path_or_url="references/hardware/datasheets/tca9801.pdf" locator="p.1, p.6"/>
+    <source kind="datasheet" path_or_url="references/hardware/datasheets/sn74lvc1t45.pdf" locator="p.1"/>
+    <source kind="datasheet" path_or_url="references/hardware/datasheets/SY6280AAC.pdf" locator="p.1-p.2"/>
+    <source kind="board_observation" path_or_url="assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json" locator="live 6.1.172-vendor-rk35xx"/>
+  </sources>
+  <scope soc="rk3576" board="recomputer-rk3576-devkit" revision="v1.0"/>
+  <connectors>
+    <connector id="j3-40pin" class="pin_header" label="40-Pin CM5 Header" silkscreen="J3" pin_count="40" pitch_mm="2.54" voltage_nominal="3.3V" notes="All 28 signals 3.3V (direct or via U22/U5 TXS0108E). Pins 27/28 share onboard I2C4 incl. U21 PCA9535@0x21.">
+      <interfaces>
+        <interface>gpio</interface>
+        <interface>i2c</interface>
+        <interface>spi</interface>
+        <interface>uart</interface>
+        <interface>can</interface>
+        <interface>pwm</interface>
+        <interface>i2s</interface>
+      </interfaces>
+      <power_rails>
+        <rail name="VSYS_3V3_EXP" voltage="3.3V" switched="true"/>
+        <rail name="VCC5V0_DEVICE_S0" voltage="5.0V" switched="true"/>
+      </power_rails>
+      <active_path_constraints>
+        <constraint id="ls-u22-txs0108e" ic="TXS0108ERGYR (U22)" type="level_shifter" voltage_side_a="1.8V" voltage_side_b="3.3V" max_freq_hz="70000000" direction="auto-bidir" notes="Pins 12,16,19,21,23,24,29,31: push-pull 70 Mbps, open-drain 0.8 Mbps; weak pull-ups, avoid heavy C-load/strong pull-down."/>
+        <constraint id="ls-u5-txs0108e" ic="TXS0108ERGYR (U5)" type="level_shifter" voltage_side_a="1.8V" voltage_side_b="3.3V" max_freq_hz="800000" direction="auto-bidir" notes="Pins 7,27,28 + CSI/DSI IOs: I2C4 400 kHz max; avoid external pull-ups below 4.7k."/>
+        <constraint id="exp-u21-pca9535" ic="PCA9535RGER (U21)" type="io_expander" voltage_side_a="3.3V" max_freq_hz="400000" notes="On I2C4@0x21 (gpiochip6 base 493, 25 mA/pin, no pull-ups/PWM/fast IRQ): 0=CSI0_IO1, 1=USB30_EN, 2=USB_EN, 3=WP, 4=LTE_RST, 7=LoRa_CS, 8-10=LED2 R/B/G, 5/6/11-15=NC."/>
+      </active_path_constraints>
+      <header_pins>
+        <pin number="1" name="3V3_EXP" default_state="power" endpoint_kind="power" voltage="3.3V" conflict_group_ref="cg-vsys-3v3-exp"/>
+        <pin number="2" name="5V0" default_state="power" endpoint_kind="power" voltage="5.0V"/>
+        <pin number="3" name="I2C3_SDA" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_B4" controller_ref="i2c3" bus_hint="i2c-3" voltage="3.3V">
+          <iomux_alts><alt fn="i2c3_sda_m0" interface="i2c" signal="SDA" controller_ref="i2c3"/><alt fn="uart2_rx_m1" interface="uart" signal="RX" controller_ref="uart2"/></iomux_alts>
+        </pin>
+        <pin number="4" name="5V0" default_state="power" endpoint_kind="power" voltage="5.0V"/>
+        <pin number="5" name="I2C3_SCL" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_B5" controller_ref="i2c3" bus_hint="i2c-3" voltage="3.3V">
+          <iomux_alts><alt fn="i2c3_scl_m0" interface="i2c" signal="SCL" controller_ref="i2c3"/><alt fn="uart2_tx_m1" interface="uart" signal="TX" controller_ref="uart2"/></iomux_alts>
+        </pin>
+        <pin number="6" name="GND" default_state="gnd" endpoint_kind="gnd" voltage="0V"/>
+        <pin number="7" name="GPIO3_C6" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_C6" controller_ref="gpio3" bus_hint="gpiochip3:22" voltage="3.3V" active_path_constraint_ref="ls-u5-txs0108e">
+          <iomux_alts><alt fn="uart8_tx_m0" interface="uart" signal="TX" controller_ref="uart8"/></iomux_alts>
+        </pin>
+        <pin number="8" name="UART0_TX_DBG" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_D4" controller_ref="uart0" bus_hint="ttyFIQ0" voltage="3.3V" conflict_group_ref="cg-uart0-debug">
+          <iomux_alts><alt fn="uart0_tx_m0" interface="uart" signal="TX" controller_ref="uart0"/></iomux_alts>
+        </pin>
+        <pin number="9" name="GND" default_state="gnd" endpoint_kind="gnd" voltage="0V"/>
+        <pin number="10" name="UART0_RX_DBG" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_D5" controller_ref="uart0" bus_hint="ttyFIQ0" voltage="3.3V" conflict_group_ref="cg-uart0-debug">
+          <iomux_alts><alt fn="uart0_rx_m0" interface="uart" signal="RX" controller_ref="uart0"/></iomux_alts>
+        </pin>
+        <pin number="11" name="CAN0_RX" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_A6" controller_ref="can0" bus_hint="can0" voltage="3.3V">
+          <iomux_alts><alt fn="can0_rx_m2" interface="can" signal="RX" controller_ref="can0"/><alt fn="uart6_rx_m0" interface="uart" signal="RX" controller_ref="uart6"/></iomux_alts>
+        </pin>
+        <pin number="12" name="UART3_TX" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_A0" controller_ref="uart3" bus_hint="ttyS3" voltage="3.3V" active_path_constraint_ref="ls-u22-txs0108e">
+          <iomux_alts><alt fn="uart3_tx_m1" interface="uart" signal="TX" controller_ref="uart3"/></iomux_alts>
+        </pin>
+        <pin number="13" name="CAN0_TX" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_A4" controller_ref="can0" bus_hint="can0" voltage="3.3V">
+          <iomux_alts><alt fn="can0_tx_m2" interface="can" signal="TX" controller_ref="can0"/><alt fn="uart6_tx_m0" interface="uart" signal="TX" controller_ref="uart6"/></iomux_alts>
+        </pin>
+        <pin number="14" name="GND" default_state="gnd" endpoint_kind="gnd" voltage="0V"/>
+        <pin number="15" name="GPIO2_B5" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_B5" controller_ref="gpio2" bus_hint="gpiochip2:13" voltage="3.3V">
+          <iomux_alts><alt fn="sai0_mclk_m0" interface="i2s" signal="MCLK" controller_ref="sai0"/></iomux_alts>
+        </pin>
+        <pin number="16" name="UART3_RX" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_A1" controller_ref="uart3" bus_hint="ttyS3" voltage="3.3V" active_path_constraint_ref="ls-u22-txs0108e">
+          <iomux_alts><alt fn="uart3_rx_m1" interface="uart" signal="RX" controller_ref="uart3"/></iomux_alts>
+        </pin>
+        <pin number="17" name="3V3_EXP" default_state="power" endpoint_kind="power" voltage="3.3V" conflict_group_ref="cg-vsys-3v3-exp"/>
+        <pin number="18" name="GPIO0_C6" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C6" controller_ref="gpio0" bus_hint="gpiochip0:22" voltage="3.3V">
+          <iomux_alts><alt fn="spi0_csn0_m0" interface="spi" signal="CSN0" controller_ref="spi0"/><alt fn="sai0_sclk_m1" interface="i2s" signal="SCLK" controller_ref="sai0"/></iomux_alts>
+        </pin>
+        <pin number="19" name="SPI3_MOSI/U5_CTS" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_D6" controller_ref="spi3" bus_hint="spidev3.1" voltage="3.3V" conflict_group_ref="cg-spi3-uart5-mpcie" active_path_constraint_ref="ls-u22-txs0108e">
+          <iomux_alts><alt fn="spi3_mosi_m1" interface="spi" signal="MOSI" controller_ref="spi3"/><alt fn="uart5_ctsn_m0" interface="uart" signal="CTSN" controller_ref="uart5"/></iomux_alts>
+        </pin>
+        <pin number="20" name="GND" default_state="gnd" endpoint_kind="gnd" voltage="0V"/>
+        <pin number="21" name="SPI3_MISO/U5_TX" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_D5" controller_ref="spi3" bus_hint="spidev3.1" voltage="3.3V" conflict_group_ref="cg-spi3-uart5-mpcie" active_path_constraint_ref="ls-u22-txs0108e">
+          <iomux_alts><alt fn="spi3_miso_m1" interface="spi" signal="MISO" controller_ref="spi3"/><alt fn="uart5_tx_m0" interface="uart" signal="TX" controller_ref="uart5"/></iomux_alts>
+        </pin>
+        <pin number="22" name="GPIO2_B0" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_B0" controller_ref="gpio2" bus_hint="gpiochip2:8" voltage="3.3V">
+          <iomux_alts><alt fn="uart1_tx_m1" interface="uart" signal="TX" controller_ref="uart1"/><alt fn="sai0_sdi0_m0" interface="i2s" signal="SDI0" controller_ref="sai0"/></iomux_alts>
+        </pin>
+        <pin number="23" name="SPI3_CLK/U5_RX" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_D4" controller_ref="spi3" bus_hint="spidev3.1" voltage="3.3V" conflict_group_ref="cg-spi3-uart5-mpcie" active_path_constraint_ref="ls-u22-txs0108e">
+          <iomux_alts><alt fn="spi3_clk_m1" interface="spi" signal="CLK" controller_ref="spi3"/><alt fn="uart5_rx_m0" interface="uart" signal="RX" controller_ref="uart5"/></iomux_alts>
+        </pin>
+        <pin number="24" name="SPI3_CS1/U5_RTS" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_D7" controller_ref="spi3" bus_hint="spidev3.1" voltage="3.3V" conflict_group_ref="cg-spi3-uart5-mpcie" active_path_constraint_ref="ls-u22-txs0108e">
+          <iomux_alts><alt fn="spi3_csn1_m1" interface="spi" signal="CSN1" controller_ref="spi3"/><alt fn="uart5_rtsn_m0" interface="uart" signal="RTSN" controller_ref="uart5"/></iomux_alts>
+        </pin>
+        <pin number="25" name="GND" default_state="gnd" endpoint_kind="gnd" voltage="0V"/>
+        <pin number="26" name="GPIO0_C7" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C7" controller_ref="gpio0" bus_hint="gpiochip0:23" voltage="3.3V">
+          <iomux_alts><alt fn="spi0_clk_m0" interface="spi" signal="CLK" controller_ref="spi0"/><alt fn="sai0_lrck_m1" interface="i2s" signal="LRCK" controller_ref="sai0"/></iomux_alts>
+        </pin>
+        <pin number="27" name="I2C4_SDA" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_B7" controller_ref="i2c4" bus_hint="i2c-4" voltage="3.3V" conflict_group_ref="cg-i2c4-onboard-mpcie" active_path_constraint_ref="ls-u5-txs0108e">
+          <iomux_alts><alt fn="i2c4_sda_m3" interface="i2c" signal="SDA" controller_ref="i2c4"/></iomux_alts>
+        </pin>
+        <pin number="28" name="I2C4_SCL" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_C0" controller_ref="i2c4" bus_hint="i2c-4" voltage="3.3V" conflict_group_ref="cg-i2c4-onboard-mpcie" active_path_constraint_ref="ls-u5-txs0108e">
+          <iomux_alts><alt fn="i2c4_scl_m3" interface="i2c" signal="SCL" controller_ref="i2c4"/></iomux_alts>
+        </pin>
+        <pin number="29" name="GPIO3_C1" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_C1" controller_ref="gpio3" bus_hint="gpiochip3:17" voltage="3.3V" active_path_constraint_ref="ls-u22-txs0108e">
+          <iomux_alts><alt fn="i2c5_sda_m3" interface="i2c" signal="SDA" controller_ref="i2c5"/></iomux_alts>
+        </pin>
+        <pin number="30" name="GND" default_state="gnd" endpoint_kind="gnd" voltage="0V"/>
+        <pin number="31" name="GPIO3_C4" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_C4" controller_ref="gpio3" bus_hint="gpiochip3:20" voltage="3.3V" active_path_constraint_ref="ls-u22-txs0108e">
+          <iomux_alts><alt fn="i2c5_scl_m3" interface="i2c" signal="SCL" controller_ref="i2c5"/></iomux_alts>
+        </pin>
+        <pin number="32" name="GPIO0_D3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_D3" controller_ref="gpio0" bus_hint="gpiochip0:27" voltage="3.3V">
+          <iomux_alts><alt fn="pwm2_ch0_m0" interface="pwm" signal="PWM2_CH0" controller_ref="pwm2-ch0"/></iomux_alts>
+        </pin>
+        <pin number="33" name="PWM2_CH6" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_A7" controller_ref="pwm2-ch6" voltage="3.3V">
+          <iomux_alts><alt fn="pwm2_ch6_m0" interface="pwm" signal="PWM2_CH6" controller_ref="pwm2-ch6"/></iomux_alts>
+        </pin>
+        <pin number="34" name="GND" default_state="gnd" endpoint_kind="gnd" voltage="0V"/>
+        <pin number="35" name="GPIO0_C4" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C4" controller_ref="gpio0" bus_hint="gpiochip0:20" voltage="3.3V">
+          <iomux_alts><alt fn="uart10_tx_m2" interface="uart" signal="TX" controller_ref="uart10"/><alt fn="sai0_mclk_m1" interface="i2s" signal="MCLK" controller_ref="sai0"/></iomux_alts>
+        </pin>
+        <pin number="36" name="GPIO4_C7" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_C7" controller_ref="gpio4" bus_hint="gpiochip4:23" voltage="3.3V">
+          <iomux_alts><alt fn="pwm2_ch3_m1" interface="pwm" signal="PWM2_CH3" controller_ref="pwm2-ch3"/></iomux_alts>
+        </pin>
+        <pin number="37" name="GPIO0_C5" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C5" controller_ref="gpio0" bus_hint="gpiochip0:21" voltage="3.3V">
+          <iomux_alts><alt fn="uart10_rx_m2" interface="uart" signal="RX" controller_ref="uart10"/><alt fn="sai0_sdo0_m1" interface="i2s" signal="SDO0" controller_ref="sai0"/></iomux_alts>
+        </pin>
+        <pin number="38" name="CAN1_RX" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_A3" controller_ref="can1" bus_hint="can1" voltage="3.3V">
+          <iomux_alts><alt fn="can1_rx_m3" interface="can" signal="RX" controller_ref="can1"/></iomux_alts>
+        </pin>
+        <pin number="39" name="GND" default_state="gnd" endpoint_kind="gnd" voltage="0V"/>
+        <pin number="40" name="CAN1_TX" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_A2" controller_ref="can1" bus_hint="can1" voltage="3.3V">
+          <iomux_alts><alt fn="can1_tx_m3" interface="can" signal="TX" controller_ref="can1"/></iomux_alts>
+        </pin>
+      </header_pins>
+    </connector>
+
+    <connector id="j9-fan" class="pin_header" label="4-Pin 5V PWM Fan" silkscreen="J9" pin_count="4" pitch_mm="1.25" voltage_nominal="5.0V" notes="5V PWM fan (P30); hwmon7 pwmfan.">
+      <interfaces><interface>fan</interface><interface>pwm</interface></interfaces>
+      <power_rails><rail name="VCC5V0_DEVICE_S0" voltage="5.0V" switched="true"/></power_rails>
+      <active_path_constraints>
+        <constraint id="ls-u29-sn74lvc1t45" ic="SN74LVC1T45DRLR (U29)" type="level_shifter" voltage_side_a="5.0V" voltage_side_b="1.8V" direction="B-to-A" notes="1.8V->5.0V unidirectional PWM buffer (datasheet 420 Mbps applies to 3.3V->5V only; 75 Mbps to 1.8V)."/>
+        <constraint id="ls-q27-2sk3018" ic="2SK3018 (Q27)" type="mosfet_level_shifter" voltage_side_a="5.0V" voltage_side_b="1.8V" direction="open-drain" notes="NMOS tach isolator (G=1.8V, S=1.8V R413 pull-up, D=J9:2 5V-tolerant open-drain; R415 5V pull-up DNP)."/>
+      </active_path_constraints>
+      <header_pins>
+        <pin number="1" name="FAN_PWM" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_B0" controller_ref="pwm0-ch0" bus_hint="pwmchip0" voltage="5.0V" active_path_constraint_ref="ls-u29-sn74lvc1t45"/>
+        <pin number="2" name="FAN_TACH" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_C5" controller_ref="gpio3" bus_hint="gpiochip3:21" voltage="1.8V_5.0V" active_path_constraint_ref="ls-q27-2sk3018"/>
+        <pin number="3" name="5V0" default_state="power" endpoint_kind="power" voltage="5.0V"/>
+        <pin number="4" name="GND" default_state="gnd" endpoint_kind="gnd" voltage="0V"/>
+      </header_pins>
+    </connector>
+
+    <connector id="j8-rtc-bat" class="pin_header" label="2-Pin RTC Battery" silkscreen="J8" pin_count="2" pitch_mm="1.25" voltage_nominal="3.0V" notes="3V coin cell for U26 PCF8563T (P13).">
+      <interfaces><interface>rtc</interface></interfaces>
+      <power_rails><rail name="VDD_RTC" voltage="3.0V" switched="false"/></power_rails>
+      <header_pins>
+        <pin number="1" name="VBAT_RTC" default_state="power" endpoint_kind="power" voltage="3.0V"/>
+        <pin number="2" name="GND" default_state="gnd" endpoint_kind="gnd" voltage="0V"/>
+      </header_pins>
+    </connector>
+
+    <connector id="j22-dc12v-aux" class="pin_header" label="4-Pin 12V Aux Power" silkscreen="J22" pin_count="4" pitch_mm="1.25" voltage_nominal="12.0V" notes="12V DC aux power (P28; NOT Debug UART).">
+      <interfaces/>
+      <power_rails><rail name="VCC12V_DCIN" voltage="12.0V" switched="false"/></power_rails>
+      <header_pins>
+        <pin number="1" name="12V_DCIN" default_state="power" endpoint_kind="power" voltage="12.0V"/>
+        <pin number="2" name="12V_DCIN" default_state="power" endpoint_kind="power" voltage="12.0V"/>
+        <pin number="3" name="GND" default_state="gnd" endpoint_kind="gnd" voltage="0V"/>
+        <pin number="4" name="GND" default_state="gnd" endpoint_kind="gnd" voltage="0V"/>
+      </header_pins>
+    </connector>
+
+    <connector id="j5-poe-power" class="pin_header" label="PoE Module Power Header" silkscreen="J5/J11" pin_count="8" pitch_mm="2.54" voltage_nominal="12.0V" notes="2x4P PoE 12V return header J5 (paired with J11 2x3P 48V taps, P25); pins 5-6 NC.">
+      <interfaces><interface>ethernet</interface></interfaces>
+      <power_rails><rail name="POE_12V" voltage="12.0V" switched="false"/></power_rails>
+      <header_pins>
+        <pin number="1" name="GND" default_state="gnd" endpoint_kind="gnd" voltage="0V"/>
+        <pin number="2" name="GND" default_state="gnd" endpoint_kind="gnd" voltage="0V"/>
+        <pin number="3" name="POE_12V" default_state="power" endpoint_kind="power" voltage="12.0V"/>
+        <pin number="4" name="POE_12V" default_state="power" endpoint_kind="power" voltage="12.0V"/>
+        <pin number="5" name="NC" default_state="nc_by_default" endpoint_kind="nc" voltage="0V"/>
+        <pin number="6" name="NC" default_state="nc_by_default" endpoint_kind="nc" voltage="0V"/>
+        <pin number="7" name="GND" default_state="gnd" endpoint_kind="gnd" voltage="0V"/>
+        <pin number="8" name="GND" default_state="gnd" endpoint_kind="gnd" voltage="0V"/>
+      </header_pins>
+    </connector>
+
+    <connector id="j10-csi0" class="fpc_ribbon" label="MIPI CSI0 22-Pin FPC" silkscreen="J10" pin_count="22" pitch_mm="0.5" voltage_nominal="3.3V" notes="4-lane CSI0 (P20); enable cam0-rpi-v2/v3 overlay.">
+      <interfaces><interface>mipi_csi</interface><interface>i2c</interface><interface>gpio</interface></interfaces>
+      <power_rails><rail name="VSYS_3V3_EXP" voltage="3.3V" switched="true"/></power_rails>
+      <active_path_constraints>
+        <constraint id="csi0-pca9535-u5" ic="PCA9535 (U21) + TXS0108E (U5)" type="io_expander_and_level_shifter" voltage_side_a="1.8V" voltage_side_b="3.3V" notes="Pin 17=PCA9535@0x21:0; pin 18=GPIO3_C7 via U5."/>
+      </active_path_constraints>
+      <fpc_spec lanes="4-lane D-PHY (2b030000.csi2-dphy0-hw; D0=2/3, D1=5/6, CLK=8/9, D2=11/12, D3=14/15)" i2c_controller_ref="i2c7" mclk="module-osc">
+        <fpc_pins>
+          <pin number="17" name="CSI0_IO1" role="gpio" voltage="3.3V" notes="PCA9535@0x21:0"/>
+          <pin number="18" name="CSI0_IO2" role="gpio" voltage="3.3V" controller_ref="gpio3"/>
+          <pin number="20" name="I2C7_SCL" role="i2c" voltage="3.3V" controller_ref="i2c7"/>
+          <pin number="21" name="I2C7_SDA" role="i2c" voltage="3.3V" controller_ref="i2c7"/>
+          <pin number="22" name="3V3_EXP" role="power" voltage="3.3V"/>
+        </fpc_pins>
+        <control_gpios>
+          <item>CSI0_IO1: pca9535@4-0021:0 (gpiochip6:0)</item>
+          <item>CSI0_IO2: GPIO3_C7 (gpiochip3:23 via U5)</item>
+        </control_gpios>
+      </fpc_spec>
+    </connector>
+
+    <connector id="j6-csi1" class="fpc_ribbon" label="MIPI CSI1 22-Pin FPC" silkscreen="J6" pin_count="22" pitch_mm="0.5" voltage_nominal="3.3V" notes="4-lane CSI1 (P20); enable cam1-rpi-v2/v3 overlay.">
+      <interfaces><interface>mipi_csi</interface><interface>i2c</interface><interface>gpio</interface></interfaces>
+      <power_rails><rail name="VSYS_3V3_EXP" voltage="3.3V" switched="true"/></power_rails>
+      <active_path_constraints>
+        <constraint id="csi1-u5-txs0108e" ic="TXS0108E (U5)" type="level_shifter" voltage_side_a="1.8V" voltage_side_b="3.3V"/>
+      </active_path_constraints>
+      <fpc_spec lanes="4-lane D-PHY (2b070000.csi2-dphy1-hw; D0=2/3, D1=5/6, CLK=8/9, D2=11/12, D3=14/15)" i2c_controller_ref="i2c2" mclk="module-osc">
+        <fpc_pins>
+          <pin number="17" name="CSI1_IO1" role="gpio" voltage="3.3V" controller_ref="gpio1"/>
+          <pin number="18" name="CSI1_IO2" role="gpio" voltage="3.3V" controller_ref="gpio1"/>
+          <pin number="20" name="I2C2_SCL" role="i2c" voltage="3.3V" controller_ref="i2c2"/>
+          <pin number="21" name="I2C2_SDA" role="i2c" voltage="3.3V" controller_ref="i2c2"/>
+          <pin number="22" name="3V3_EXP" role="power" voltage="3.3V"/>
+        </fpc_pins>
+        <control_gpios>
+          <item>CSI1_IO1: GPIO1_D1 (gpiochip1:25 via U5)</item>
+          <item>CSI1_IO2: GPIO1_D0 (gpiochip1:24 via U5)</item>
+        </control_gpios>
+      </fpc_spec>
+    </connector>
+
+    <connector id="j7-dsi" class="fpc_ribbon" label="MIPI DSI 22-Pin FPC" silkscreen="J7" pin_count="22" pitch_mm="0.5" voltage_nominal="3.3V" notes="4-lane DSI (P20); enable raspi-7inch-touchscreen overlay.">
+      <interfaces><interface>mipi_dsi</interface><interface>i2c</interface><interface>gpio</interface></interfaces>
+      <power_rails><rail name="VSYS_3V3_EXP" voltage="3.3V" switched="true"/></power_rails>
+      <active_path_constraints>
+        <constraint id="dsi-u5-txs0108e" ic="TXS0108E (U5)" type="level_shifter" voltage_side_a="1.8V" voltage_side_b="3.3V"/>
+      </active_path_constraints>
+      <fpc_spec lanes="4-lane D-PHY (27d80000.dsi; D0=2/3, D1=5/6, CLK=8/9, D2=11/12, D3=14/15)" i2c_controller_ref="i2c0">
+        <fpc_pins>
+          <pin number="17" name="DSI_IO1" role="gpio" voltage="3.3V" controller_ref="gpio1"/>
+          <pin number="18" name="DSI_IO2" role="gpio" voltage="3.3V" controller_ref="gpio1"/>
+          <pin number="20" name="I2C0_SCL" role="i2c" voltage="3.3V" controller_ref="i2c0"/>
+          <pin number="21" name="I2C0_SDA" role="i2c" voltage="3.3V" controller_ref="i2c0"/>
+          <pin number="22" name="3V3_EXP" role="power" voltage="3.3V"/>
+        </fpc_pins>
+        <control_gpios>
+          <item>DSI_IO1: GPIO1_D3 (gpiochip1:27 via U5)</item>
+          <item>DSI_IO2: GPIO1_D2 (gpiochip1:26 via U5)</item>
+        </control_gpios>
+      </fpc_spec>
+    </connector>
+
+    <connector id="j20-m2-nvme" class="expansion_slot" label="M.2 Key-M NVMe Slot" silkscreen="J20" voltage_nominal="3.3V" notes="PCIe 2.1 x1 NVMe (P19); vendor sets pcie_aspm=off.">
+      <interfaces><interface>pcie</interface><interface>storage</interface></interfaces>
+      <power_rails><rail name="VCC3V3_PCIE" voltage="3.3V" switched="true"/></power_rails>
+      <slot_spec sim_slot="false" form_factor="m.2-key-m">
+        <buses><bus interface="pcie" controller_ref="pcie0" lanes="x1" bus_hint="2a200000.pcie"/></buses>
+        <control_gpios><item>PERSTN: GPIO2_B1</item><item>PWREN: GPIO0_B5</item></control_gpios>
+      </slot_spec>
+    </connector>
+
+    <connector id="j21-mpcie" class="expansion_slot" label="Mini-PCIe (4G/LoRaWAN) + SIM" silkscreen="J21/J19" voltage_nominal="3.3V" notes="USB 2.0 + SPI3 + gated I2C4 + SIM J19; NO PCIe lanes wired (P31).">
+      <interfaces><interface>usb</interface><interface>spi</interface><interface>i2c</interface><interface>gpio</interface></interfaces>
+      <power_rails><rail name="VDD_LTE_3V3" voltage="3.3V" switched="true"/></power_rails>
+      <active_path_constraints>
+        <constraint id="buf-u37-tca9801" ic="TCA9801DGKR (U37)" type="i2c_buffer" voltage_side_a="3.3V" voltage_side_b="3.3V" max_freq_hz="400000" direction="bidir" notes="Bridges I2C4 to J21 when SW4=ON. B-side internal current source (no external B-side pull-ups; do not cascade another offset buffer)."/>
+        <constraint id="mpcie-u22-spi3" ic="TXS0108ERGYR (U22)" type="level_shifter" voltage_side_a="1.8V" voltage_side_b="3.3V" max_freq_hz="70000000" notes="SPI3 on PCM pins shares U22 with J3:19,21,23,24."/>
+      </active_path_constraints>
+      <slot_spec sim_slot="true" form_factor="mini-pcie">
+        <buses>
+          <bus interface="usb" controller_ref="usb1" bus_hint="U12 GL852G P3"/>
+          <bus interface="spi" controller_ref="spi3" bus_hint="2ad20000.spi"/>
+          <bus interface="i2c" controller_ref="i2c4" bus_hint="i2c-4 via U37+SW4"/>
+        </buses>
+        <control_gpios>
+          <item>LTE_RESET (PERST#): pca9535@4-0021:4</item>
+          <item>LORAWAN_CS (UART_RTS): pca9535@4-0021:7</item>
+          <item>LTE_LED_WWAN#: GPIO0_D0</item>
+          <item>SX1261_BUSY: GPIO3_D0</item>
+        </control_gpios>
+        <dip_switches>
+          <switch ref="SW4" state="ON" effect="Enables U37 TCA9801 bridging I2C4 to J21"/>
+          <switch ref="SW4" state="OFF" effect="Isolates J21 I2C from onboard I2C4"/>
+        </dip_switches>
+      </slot_spec>
+    </connector>
+
+    <connector id="j18-microsd" class="expansion_slot" label="MicroSD / TF Slot" silkscreen="J18" voltage_nominal="3.3V" notes="4-bit SD 3.0 SDR104 (P17); no eMMC/UFS on v1.0.">
+      <interfaces><interface>storage</interface></interfaces>
+      <power_rails>
+        <rail name="VCC3V3_SD_S0" voltage="3.3V" max_current_ma="1446" switched="true"/>
+        <rail name="VCCIO_SD_S0" voltage="1.8V_3.3V" switched="true"/>
+      </power_rails>
+      <slot_spec sim_slot="false" form_factor="microsd">
+        <buses><bus interface="storage" controller_ref="sdmmc0" lanes="4-bit" bus_hint="mmcblk1 (vendor) / mmcblk0 (edge)"/></buses>
+        <control_gpios><item>PWREN: GPIO0_B6</item><item>DET_L: GPIO0_A7</item></control_gpios>
+      </slot_spec>
+    </connector>
+
+    <connector id="j17-usbc-otg" class="standard_port" label="USB-C 3.2 Gen1 DRD + DP Alt" silkscreen="J17" voltage_nominal="5.0V" notes="OTG + DP 1.4 Alt + MaskROM (P14); vendor gadget usb0 + ttyGS0.">
+      <interfaces><interface>usb</interface><interface>dp</interface><interface>audio</interface></interfaces>
+      <power_rails><rail name="VBUS5V0_TYPEC" voltage="5.0V" max_current_ma="1000" switched="true"/></power_rails>
+      <port_spec controller_ref="usb0" hub_or_phy="U36 AW35615QNR (i2c4@0x22) + USBDP PHY" shared_with="dp0 (27e40000.dp, card0-DP-1, ALSA card2)" max_capability="USB 3.2 Gen1 5 Gbps + DP 1.4 Alt"/>
+    </connector>
+
+    <connector id="j16-usb3-stack" class="standard_port" label="Dual USB-A (USB 3.2 + USB 2.0)" silkscreen="J16" voltage_nominal="5.0V" notes="P0=USB3+USB2 (U12 P1), P1=USB2 (U12 P2) (P15).">
+      <interfaces><interface>usb</interface></interfaces>
+      <power_rails><rail name="VCC5V0_USB30_HOST" voltage="5.0V" max_current_ma="1446" switched="true"/></power_rails>
+      <port_spec controller_ref="usb1" hub_or_phy="U12 GL852G (P1-P2) + direct USB3 SS" shared_with="J15 (U16) and J21 USB" max_capability="1x 5 Gbps + 1x 480 Mbps"/>
+    </connector>
+
+    <connector id="j15-usb2-stack" class="standard_port" label="Dual USB 2.0 Type-A" silkscreen="J15" voltage_nominal="5.0V" notes="2x USB 2.0 via cascaded U16 GL852G (P15).">
+      <interfaces><interface>usb</interface></interfaces>
+      <power_rails><rail name="VCC5V0_USB_HOST1" voltage="5.0V" max_current_ma="1000" switched="true"/></power_rails>
+      <port_spec controller_ref="usb1" hub_or_phy="U12 GL852G (P4) -> U16 GL852G (P3-P4)" shared_with="J16 USB2 and J21 USB" max_capability="2x 480 Mbps shared"/>
+    </connector>
+
+    <connector id="j12-hdmi-tx" class="standard_port" label="HDMI 2.1 Type-A TX" silkscreen="J12" voltage_nominal="5.0V" notes="HDMI TX (P21); card0-HDMI-A-1, DDC i2c-10, ALSA card1.">
+      <interfaces><interface>hdmi</interface><interface>audio</interface></interfaces>
+      <power_rails><rail name="VCC5V_HDMI_TX" voltage="5.0V" switched="false"/></power_rails>
+      <port_spec controller_ref="hdmi0" hub_or_phy="HDPTX PHY (FRL EN GPIO4_C6)" max_capability="HDMI 2.1 4K@120Hz (VP0), CEC, Audio"/>
+    </connector>
+
+    <connector id="j13-gbe0" class="standard_port" label="Gigabit Ethernet 0 (RJ45)" silkscreen="J13-P0" voltage_nominal="3.3V" notes="GMAC0 RGMII (P23/P25); netdev end0.">
+      <interfaces><interface>ethernet</interface></interfaces>
+      <port_spec controller_ref="gmac0" hub_or_phy="U15 RTL8211F-CG (MDIO 0x01, RST GPIO2_B3)" max_capability="10/100/1000 Mbps"/>
+    </connector>
+
+    <connector id="j13-gbe1" class="standard_port" label="Gigabit Ethernet 1 (RJ45)" silkscreen="J13-P1" voltage_nominal="3.3V" notes="GMAC1 RGMII (P24/P25); netdev end1.">
+      <interfaces><interface>ethernet</interface></interfaces>
+      <port_spec controller_ref="gmac1" hub_or_phy="U14 RTL8211F-CG (MDIO 0x00, RST GPIO2_B4)" max_capability="10/100/1000 Mbps"/>
+    </connector>
+
+    <connector id="j4-audio-jack" class="standard_port" label="3.5mm Headset Audio Jack" silkscreen="J4" voltage_nominal="3.3V" notes="ES8311 headset (P26); ALSA card0 rockchip-es8311.">
+      <interfaces><interface>audio</interface><interface>i2s</interface></interfaces>
+      <port_spec controller_ref="sai1" hub_or_phy="U3 ES8311 (i2c4@0x18), EN GPIO2_A6, DET GPIO2_B7" max_capability="24-bit 8-96 kHz ADC/DAC"/>
+    </connector>
+  </connectors>
+
+  <conflict_groups>
+    <conflict_group id="cg-spi3-uart5-mpcie" severity="hard" description="SPI3 (2ad20000.spi) and UART5 mux on J3:19,21,23,24 AND wire in parallel to J21 Mini-PCIe PCM.">
+      <members>
+        <member connector_ref="j3-40pin" pin="19,21,23,24" signal="SPI3_M1/UART5_M0"/>
+        <member connector_ref="j21-mpcie" pin="PCM" signal="SPI3_M1"/>
+      </members>
+    </conflict_group>
+    <conflict_group id="cg-i2c4-onboard-mpcie" severity="hard" description="I2C4 (2ac70000.i2c) on J3:27,28 shares bus with ES8311@0x18, PCA9535@0x21, AW35615@0x22, PCF8563@0x51, AT24C256@0x57, and J21 (SW4=ON).">
+      <members>
+        <member connector_ref="j3-40pin" pin="27,28" signal="I2C4_M3_3V3"/>
+        <member connector_ref="j21-mpcie" pin="I2C" signal="MINIPCIE_I2C"/>
+      </members>
+    </conflict_group>
+    <conflict_group id="cg-uart0-debug" severity="warning" description="J3:8,10 carry UART0 serial console (ttyFIQ0 vendor / ttyS0 edge, 1500000n8).">
+      <members>
+        <member connector_ref="j3-40pin" pin="8,10" signal="UART0_M0_DEBUG"/>
+      </members>
+    </conflict_group>
+    <conflict_group id="cg-vsys-3v3-exp" severity="warning" description="VSYS_3V3_EXP (GPIO2_A7) supplies J3, J6/J7/J10 MIPI, U21 PCA9535, U22/U5 TXS0108E, LED2, and J21 Mini-PCIe.">
+      <members>
+        <member connector_ref="j3-40pin" pin="1,17" signal="VSYS_3V3_EXP"/>
+        <member connector_ref="j10-csi0" pin="22" signal="VSYS_3V3_EXP"/>
+        <member connector_ref="j6-csi1" pin="22" signal="VSYS_3V3_EXP"/>
+        <member connector_ref="j7-dsi" pin="22" signal="VSYS_3V3_EXP"/>
+        <member connector_ref="j21-mpcie" pin="VCC_3V3" signal="VDD_LTE_3V3"/>
+      </members>
+    </conflict_group>
+    <conflict_group id="cg-usb1-hub-bandwidth" severity="warning" description="J16, J15 (via U16), and J21 share the single 480 Mbps USB1 USB 2.0 root via U12 GL852G.">
+      <members>
+        <member connector_ref="j16-usb3-stack" signal="U12_P1_P2"/>
+        <member connector_ref="j15-usb2-stack" signal="U16_P3_P4"/>
+        <member connector_ref="j21-mpcie" signal="U12_P3"/>
+      </members>
+    </conflict_group>
+  </conflict_groups>
+
+  <dt_discrepancies>
+    <discrepancy id="disc-vendor-40pin-disabled" branch="vendor" connector_ref="j3-40pin" status="disabled_by_default" description="Vendor DTB disables I2C3, UART3, UART5, CAN0, CAN1, PWM2_CH6; SPI3 (/dev/spidev3.1) is enabled." resolution="Enable recomputer-rk3576-devkit-40pin-* overlay."/>
+    <discrepancy id="disc-edge-spi3-disabled" branch="edge" connector_ref="j3-40pin" status="disabled_by_default" description="Edge DTS enables I2C3 by default while disabling SPI3 and UART5." resolution="Apply spi3/uart5 overlay on edge."/>
+    <discrepancy id="disc-edge-mpcie-spi3-disabled" branch="edge" connector_ref="j21-mpcie" status="disabled_by_default" description="Edge DTS disables SPI3 (shared with J3) by default, leaving Mini-PCIe LoRaWAN SPI inactive." resolution="Apply spi3 overlay on edge."/>
+    <discrepancy id="disc-vendor-gpio-line-names" branch="vendor" connector_ref="j3-40pin" status="mismatch" description="Vendor gpio-line-names have stale PIN_* labels (e.g. gpiochip1:22 'PIN_5' is wifi_reg_on, gpiochip2:14 'PIN_16' is vcc5v0-otg)." resolution="Use schematic GPIOx_Yy bank/offset, not gpioinfo PIN_* labels."/>
+    <discrepancy id="disc-vendor-csi0-disabled" branch="vendor" connector_ref="j10-csi0" status="disabled_by_default" description="CSI0 (rkcif/rkisp/dphy0/i2c7) disabled by default; /dev/video* absent until overlay loaded." resolution="Enable cam0-rpi-v2 or cam0-rpi-v3 overlay."/>
+    <discrepancy id="disc-vendor-csi1-disabled" branch="vendor" connector_ref="j6-csi1" status="disabled_by_default" description="CSI1 (rkcif/rkisp/dphy1/i2c2) disabled by default; /dev/video* absent until overlay loaded." resolution="Enable cam1-rpi-v2 or cam1-rpi-v3 overlay."/>
+    <discrepancy id="disc-vendor-dsi-disabled" branch="vendor" connector_ref="j7-dsi" status="disabled_by_default" description="MIPI DSI (27d80000.dsi, i2c0) disabled by default in vendor DTB." resolution="Enable raspi-7inch-touchscreen overlay."/>
+    <discrepancy id="disc-vendor-usbc-gadget" branch="vendor" connector_ref="j17-usbc-otg" status="occupied_by_kernel" description="Vendor binds J17 USB-C to usbdevice-gadget-rk (usb0 + ttyGS0)." resolution="Disable usbdevice.service for USB Host mode."/>
+    <discrepancy id="disc-vendor-hdmi-udev-name" branch="vendor" connector_ref="j12-hdmi-tx" status="mismatch" description="90-naming-audios.rules matches platform-hdmi0-sound, but live device is hdmi-sound (ALSA card1 rockchip-hdmi0)." resolution="Match ALSA rockchip-hdmi0 or platform-hdmi-sound."/>
+    <discrepancy id="disc-vendor-watchdog-disabled" branch="vendor" status="disabled_by_default" description="watchdog@2ace0000 disabled (/dev/watchdog* absent); LED2 exposes blue only (R/G raw on gpiochip6:8,10); EEPROM 4-00572/nvmem is 0600 (blank 0xFF falls back to armbianEnv.txt)." resolution="Enable watchdog@2ace0000 via overlay; drive R/G LEDs via libgpiod."/>
+  </dt_discrepancies>
+</pins>

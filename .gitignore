@@ -28,7 +28,7 @@ Thumbs.db
 *.log
 
 # Local reference repositories and hardware datasheets
-references/
+/references/
 
 # Local skill symlinks
 .agents/skills/ee-datasheet-master

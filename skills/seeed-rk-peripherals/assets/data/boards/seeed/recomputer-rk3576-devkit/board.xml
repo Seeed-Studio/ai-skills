@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<board id="recomputer-rk3576-devkit" schema_version="1.0.0">
+  <sources>
+    <source kind="schematic" path_or_url="references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml" locator="P11-P31"/>
+    <source kind="armbian_source" path_or_url="references/armbian-build/config/boards/recomputer-rk3576-devkit.conf" locator="L1-L297"/>
+    <source kind="armbian_source" path_or_url="references/armbian-build/config/bootscripts/boot-seeed-rk35xx.cmd" locator="L74-L168"/>
+    <source kind="armbian_source" path_or_url="references/armbian-build/config/sources/vendors/seeed-studio/recomputer-rk35xx-common.inc" locator="L1-L552"/>
+    <source kind="device_tree" path_or_url="references/armbian-build/patch/kernel/archive/rockchip64-7.4/dt/rk3576-recomputer-devkit.dts" locator="L1-L1334"/>
+    <source kind="board_observation" path_or_url="assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json" locator="live 6.1.172-vendor-rk35xx"/>
+  </sources>
+  <scope soc="rk3576" board="recomputer-rk3576-devkit"/>
+  <identity>
+    <commercial_name>Seeed Studio reComputer RK3576 DevKit</commercial_name>
+    <vendor>seeed</vendor>
+    <soc_ref>rk3576</soc_ref>
+    <aliases>
+      <alias>reComputer RK3576</alias>
+      <alias>seeed,recomputer rk3576 devkit</alias>
+      <alias>seeed,recomputer-rk3576-devkit</alias>
+    </aliases>
+    <not_applicable_to>
+      <board reason="SoM+carrier: EEPROM I2C2@0x50 (01A0), WQ9201S Wi-Fi/BT, different carrier">recomputer-rk3576-module-devkit</board>
+      <board reason="Industrial: EEPROM I2C2@0x50 (02A0), PCF8563T WDT on I2C3, WQ9201S+HaLow, RS485/CAN">recomputer-rk3576-industrial</board>
+    </not_applicable_to>
+  </identity>
+  <onboard_occupied>
+    <item id="occ-pmic-rk806" controller_ref="i2c1" interface="i2c" address="0x23" device="RK806S-5 PMIC (U9)" reason="System PMIC (rk806, gpiochip5) on 2ac40000.i2c"/>
+    <item id="occ-eeprom-at24c256" controller_ref="i2c4" interface="i2c" address="0x57" device="AT24C256C EEPROM (U2)" reason="Board ID EEPROM (at24, 4-00572/nvmem 0600); WP PCA9535:3"/>
+    <item id="occ-rtc-pcf8563" controller_ref="i2c4" interface="i2c" address="0x51" device="PCF8563T RTC (U26)" reason="RTC (rtc-pcf8563), INT GPIO0_A5, 32kHz out"/>
+    <item id="occ-audio-es8311" controller_ref="i2c4" interface="i2c" address="0x18" device="ES8311 CODEC (U3)" reason="Audio CODEC I2C control (es8311)"/>
+    <item id="occ-audio-sai1" controller_ref="sai1" interface="i2s" device="ES8311 I2S (U3)" reason="SAI1 audio (2a610000.sai -> card0 rockchip-es8311)"/>
+    <item id="occ-ioexp-pca9535" controller_ref="i2c4" interface="i2c" address="0x21" device="PCA9535RGER (U21)" reason="16-bit expander (pca953x, gpiochip6 base 493): USB EN, CSI0_IO1, WP, LTE_RST, LoRa CS, LED2"/>
+    <item id="occ-usbc-pd-aw35615" controller_ref="i2c4" interface="i2c" address="0x22" device="AW35615QNR PD (U36)" reason="USB-C PD (typec_fusb302), INT GPIO0_B4"/>
+    <item id="occ-spi-nor-fspi0" controller_ref="fspi0" interface="storage" device="ZB25LQ128CSJG NOR (U20)" reason="16MB SPI NOR (2a340000.spi -> spi5 /dev/mtd0)"/>
+    <item id="occ-wifi-sdio" controller_ref="sdio" interface="sdio" device="FCS960KAAMD Wi-Fi (U6)" reason="AIC8800D80 SDIO 3.0 (2a320000.mmc -> mmc2/wlan0), REG_ON GPIO1_C6"/>
+    <item id="occ-bt-uart4" controller_ref="uart4" interface="uart" device="FCS960KAAMD BT (U6)" reason="AIC8800D80 HCI UART (2ad70000.serial -> /dev/ttyS4)"/>
+    <item id="occ-gmac0-phy" controller_ref="gmac0" interface="ethernet" address="mdio:0x01" device="RTL8211F-CG 0 (U15)" reason="RGMII0 GbE (2a220000.ethernet -> end0), RST GPIO2_B3"/>
+    <item id="occ-gmac1-phy" controller_ref="gmac1" interface="ethernet" address="mdio:0x00" device="RTL8211F-CG 1 (U14)" reason="RGMII1 GbE (2a230000.ethernet -> end1), RST GPIO2_B4"/>
+    <item id="occ-debug-uart0" controller_ref="uart0" interface="uart" device="Debug UART0" reason="Console (ttyFIQ0 vendor / ttyS0 edge, 1500000n8) on J3:8,10"/>
+    <item id="occ-usb0-gadget" controller_ref="usb0" interface="usb" device="USB-C OTG Gadget" reason="Vendor usbdevice-gadget-rk binds 23000000.usb -> usb0 + ttyGS0"/>
+  </onboard_occupied>
+  <onboard_controls>
+    <control id="ctrl-led-rgb-r" kind="led" label="LED2 Red" controller_ref="i2c4" gpio_or_node="pca9535@4-0021:8 (gpiochip6:8; edge red:indicator)" active_state="high"/>
+    <control id="ctrl-led-rgb-b" kind="led" label="LED2 Blue" controller_ref="i2c4" gpio_or_node="pca9535@4-0021:9 (gpiochip6:9; vendor user-led)" active_state="high"/>
+    <control id="ctrl-led-rgb-g" kind="led" label="LED2 Green" controller_ref="i2c4" gpio_or_node="pca9535@4-0021:10 (gpiochip6:10; edge green:indicator)" active_state="high"/>
+    <control id="ctrl-key-boot" kind="key" label="SW1 BOOT/MASKROM" controller_ref="saradc" gpio_or_node="2ae00000.adc in_voltage0_raw" active_state="low"/>
+    <control id="ctrl-key-power" kind="key" label="SW2 POWER" controller_ref="i2c1" gpio_or_node="rk805-pwrkey (input: rk805 pwrkey)" active_state="low"/>
+    <control id="ctrl-key-recovery" kind="key" label="SW3 RECOVERY" controller_ref="saradc" gpio_or_node="2ae00000.adc in_voltage1_raw (adc-keys)" active_state="low"/>
+    <control id="ctrl-dip-sw4" kind="dip_switch" label="SW4 Mini-PCIe I2C" gpio_or_node="I2C_SWITCH_EN -> U37 TCA9801 EN" active_state="ON=bridged, OFF=isolated"/>
+    <control id="ctrl-fan-j9" kind="fan" label="J9 5V PWM Fan" controller_ref="pwm0-ch0" gpio_or_node="27330000.pwm (pwmchip0, GPIO3_B0/U29); tach GPIO3_C5; hwmon7" active_state="high"/>
+  </onboard_controls>
+  <system_traits>
+    <boot_soc>rk3576</boot_soc>
+    <boardfamily>rk35xx</boardfamily>
+    <identity_eeprom present="true" i2c_controller="2ac70000.i2c" bus_hint="4" address="0x57" magic_hex="726b3335787830304130" board_code="rk35xx00A0"/>
+    <hw_id method="saradc" channel_or_gpios="2ae00000.adc:/sys/bus/iio/devices/iio:device0/in_voltage2_raw"/>
+    <boot_media_topology spi_nor_present="true" uboot_env_location="vendor: /dev/mmcblk1 (0x3f8000/0x3f0000, 0x8000); edge: /dev/mtd0 SPI NOR (0xc00000, 0x20000)">
+      <boot_order_vendor>
+        <item>spi_nor_loader</item>
+        <item>sd (mmc 1)</item>
+        <item>nvme (pci enum + nvme 0/1)</item>
+        <item>usb</item>
+      </boot_order_vendor>
+      <boot_order_edge>
+        <item>mmc0 (sd)</item>
+        <item>nvme</item>
+        <item>usb</item>
+        <item>pxe</item>
+        <item>dhcp</item>
+      </boot_order_edge>
+      <storage_controllers>
+        <item>2a340000.spi (FSPI0 /dev/mtd0 16MB SPI NOR)</item>
+        <item>2a310000.mmc (SDMMC0 MicroSD mmcblk1 vendor / mmcblk0 edge; no eMMC/UFS on v1.0)</item>
+        <item>2a200000.pcie (PCIe 2.1 x1 M.2 NVMe J20)</item>
+      </storage_controllers>
+    </boot_media_topology>
+    <dtb_and_overlays vendor_fdt="rockchip/rk3576-recomputer-rk3576-devkit.dtb" edge_fdt="rockchip/rk3576-recomputer-devkit.dtb" overlay_prefix="recomputer-rk3576-devkit rk3576">
+      <default_overlays_vendor/>
+    </dtb_and_overlays>
+    <watchdog topology="soc_internal" reset_persists_across_reboot="false">
+      <required_systemd_knobs>
+        <item>Enable watchdog@2ace0000 (snps,dw-wdt) via DT overlay first (disabled in stock vendor DTB)</item>
+        <item>RuntimeWatchdogSec=15</item>
+      </required_systemd_knobs>
+    </watchdog>
+    <power_and_suspend default_allow_suspend="false">
+      <switched_peripheral_rails>
+        <item>exp_3v3_en / vsys_3v3_exp (GPIO2_A7, 3.3V: J3, J6/J7/J10 MIPI, U21 PCA9535, U22/U5 TXS0108E, LED2, J21 Mini-PCIe)</item>
+        <item>vcc3v3_pcie (GPIO0_B5, 3.3V: J20 NVMe)</item>
+        <item>sdmmc_pwr / vcc3v3_sd_s0 (GPIO0_B6, 3.3V: J18 MicroSD)</item>
+        <item>vcc5v0_otg (GPIO2_B6, 5.0V 1.0A: J17 USB-C VBUS)</item>
+        <item>vcc5v0_usb30_host (PCA9535:1, 5.0V 1.45A: J16 USB3/2)</item>
+        <item>vcc5v0_host (PCA9535:2, 5.0V 1.0A: J15 USB2)</item>
+        <item>cam0_pwr / cam1_pwr (3.3V vendor regulators)</item>
+      </switched_peripheral_rails>
+    </power_and_suspend>
+    <recovery_controls maskrom_trigger="Hold SW1 (BOOT/MASKROM, SARADC_IN0) on power-on via J17 USB-C" recovery_trigger="Hold SW3 (RECOVERY, SARADC_IN1) on power-on" reset_trigger="No populated tactile RESET key on v1.0 (R296/RESET_L pads only); cycle 12V DC"/>
+    <dkms_requirements install_headers_required="true">
+      <packages>
+        <item>aic8800-sdio-dkms</item>
+      </packages>
+    </dkms_requirements>
+  </system_traits>
+</board>

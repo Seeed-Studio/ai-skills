@@ -1,0 +1,507 @@
+{
+  "status": "ok",
+  "collected_at": "2026-12-05T14:56:23Z",
+  "identity": {
+    "compatible": {
+      "value": [
+        "seeed,recomputer rk3576 devkit",
+        "rockchip,rk3576"
+      ],
+      "state": "observed",
+      "source": "/proc/device-tree/compatible"
+    },
+    "model": {
+      "value": "Seeed Studio ReComputer RK3576 Dev Kit",
+      "state": "observed",
+      "source": "/proc/device-tree/model"
+    },
+    "eeprom_board_code": {
+      "value": {
+        "ascii": "",
+        "hex_prefix": "ffffffffffffffffffffffffffffffff"
+      },
+      "state": "observed",
+      "source": "/sys/bus/nvmem/devices/4-00572/nvmem"
+    }
+  },
+  "os_and_image": {
+    "kernel_release": {
+      "value": "6.1.172-vendor-rk35xx",
+      "state": "observed",
+      "source": "uname -r"
+    },
+    "armbian_release": {
+      "value": {
+        "BOARD": "recomputer-rk3576-devkit",
+        "BOARD_NAME": "reComputer RK3576",
+        "BOARDFAMILY": "rk35xx",
+        "BUILD_REPOSITORY_URL": "https://github.com/Seeed-Studio/armbian-build",
+        "BUILD_REPOSITORY_COMMIT": "a08fec1-dirty",
+        "LINUXFAMILY": "rk35xx",
+        "ARCH": "arm64",
+        "BOOT_SOC": "rk3576",
+        "IMAGE_TYPE": "user-built",
+        "BOARD_TYPE": "conf",
+        "INITRD_ARCH": "arm64",
+        "KERNEL_IMAGE_TYPE": "Image",
+        "KERNEL_TARGET": "vendor,edge",
+        "KERNEL_TEST_TARGET": "vendor",
+        "FORCE_BOOTSCRIPT_UPDATE": "",
+        "FORCE_UBOOT_UPDATE": "",
+        "OVERLAY_DIR": "/boot/dtb/rockchip/overlay",
+        "VENDOR": "Armbian-unofficial",
+        "VENDORCOLOR": "247;16;0",
+        "VENDORDOCS": "https://docs.armbian.com/",
+        "VENDORURL": "https://duckduckgo.com/",
+        "VENDORSUPPORT": "https://community.armbian.com/",
+        "VENDORBUGS": "https://armbian.atlassian.net/",
+        "BOOTSCRIPT_FORCE_UPDATE": "no",
+        "BOOTSCRIPT_DST": "boot.cmd",
+        "VERSION": "26.11.0-trunk",
+        "REVISION": "26.11.0-trunk",
+        "BRANCH": "vendor"
+      },
+      "state": "observed",
+      "source": "/etc/armbian-release"
+    },
+    "armbian_image_release": {
+      "value": {
+        "BOARD": "recomputer-rk3576-devkit",
+        "BOARD_NAME": "reComputer RK3576",
+        "BOARDFAMILY": "rk35xx",
+        "BUILD_REPOSITORY_URL": "https://github.com/Seeed-Studio/armbian-build",
+        "BUILD_REPOSITORY_COMMIT": "a08fec1-dirty",
+        "LINUXFAMILY": "rk35xx",
+        "ARCH": "arm64",
+        "BOOT_SOC": "rk3576",
+        "IMAGE_TYPE": "user-built",
+        "BOARD_TYPE": "conf",
+        "INITRD_ARCH": "arm64",
+        "KERNEL_IMAGE_TYPE": "Image",
+        "KERNEL_TARGET": "vendor,edge",
+        "KERNEL_TEST_TARGET": "vendor",
+        "FORCE_BOOTSCRIPT_UPDATE": "",
+        "FORCE_UBOOT_UPDATE": "",
+        "OVERLAY_DIR": "/boot/dtb/rockchip/overlay",
+        "VENDOR": "Armbian-unofficial",
+        "VENDORCOLOR": "247;16;0",
+        "VENDORDOCS": "https://docs.armbian.com/",
+        "VENDORURL": "https://duckduckgo.com/",
+        "VENDORSUPPORT": "https://community.armbian.com/",
+        "VENDORBUGS": "https://armbian.atlassian.net/",
+        "BOOTSCRIPT_FORCE_UPDATE": "no",
+        "BOOTSCRIPT_DST": "boot.cmd",
+        "VERSION": "26.11.0-trunk",
+        "REVISION": "26.11.0-trunk",
+        "EXTENSIONS": "ccache",
+        "VENDORPRETTYNAME": "Armbian-unofficial",
+        "IMAGE_VARIANT": "cli",
+        "RELEASE": "trixie",
+        "SEEED_EXTENSION_REPO": "https://github.com/Seeed-Studio/seeed_armbian_extension.git",
+        "SEEED_EXTENSION_COMMIT": "c178ab813e5cd911b89d85ef349db14b1fabd126",
+        "IMAGE_UUID": "<REDACTED-UUID>"
+      },
+      "state": "observed",
+      "source": "/etc/armbian-image-release"
+    }
+  },
+  "boot_and_storage": {
+    "cmdline": {
+      "value": "root=UUID=<REDACTED-UUID> rootwait rootfstype=ext4 splash=verbose console=ttyFIQ0,1500000n8 console=tty1 consoleblank=0 loglevel=1 ubootpart=<REDACTED-UUID> usb-storage.quirks= armbian.bootdev=mmc armbian.bootdevnum=1 pcie_aspm=off  cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory androidboot.fwver=ddr-v1.08-fcb0cfd52f,bl31-v1.20,uboot-rmbian-201-11/30/2026",
+      "state": "observed",
+      "source": "/proc/cmdline"
+    },
+    "root_source": {
+      "value": "overlayroot",
+      "state": "observed",
+      "source": "findmnt -n -o SOURCE /"
+    },
+    "mounts": {
+      "value": [
+        {
+          "target": "/sys",
+          "source": "sysfs",
+          "fstype": "sysfs"
+        },
+        {
+          "target": "/proc",
+          "source": "proc",
+          "fstype": "proc"
+        },
+        {
+          "target": "/dev",
+          "source": "udev",
+          "fstype": "devtmpfs"
+        },
+        {
+          "target": "/dev/pts",
+          "source": "devpts",
+          "fstype": "devpts"
+        },
+        {
+          "target": "/run",
+          "source": "tmpfs",
+          "fstype": "tmpfs"
+        },
+        {
+          "target": "/media/root-ro",
+          "source": "/dev/mmcblk1p2",
+          "fstype": "ext4"
+        },
+        {
+          "target": "/media/root-rw",
+          "source": "/dev/armbian-userdata",
+          "fstype": "ext4"
+        },
+        {
+          "target": "/",
+          "source": "overlayroot",
+          "fstype": "overlay"
+        },
+        {
+          "target": "/boot",
+          "source": "/dev/mmcblk1p1",
+          "fstype": "ext4"
+        },
+        {
+          "target": "/sys/kernel/security",
+          "source": "securityfs",
+          "fstype": "securityfs"
+        },
+        {
+          "target": "/dev/shm",
+          "source": "tmpfs",
+          "fstype": "tmpfs"
+        },
+        {
+          "target": "/sys/fs/cgroup",
+          "source": "cgroup2",
+          "fstype": "cgroup2"
+        },
+        {
+          "target": "/sys/fs/pstore",
+          "source": "pstore",
+          "fstype": "pstore"
+        },
+        {
+          "target": "/sys/fs/bpf",
+          "source": "bpf",
+          "fstype": "bpf"
+        },
+        {
+          "target": "/proc/sys/fs/binfmt_misc",
+          "source": "systemd-1",
+          "fstype": "autofs"
+        },
+        {
+          "target": "/sys/kernel/debug",
+          "source": "debugfs",
+          "fstype": "debugfs"
+        },
+        {
+          "target": "/dev/mqueue",
+          "source": "mqueue",
+          "fstype": "mqueue"
+        },
+        {
+          "target": "/dev/hugepages",
+          "source": "hugetlbfs",
+          "fstype": "hugetlbfs"
+        },
+        {
+          "target": "/sys/kernel/tracing",
+          "source": "tracefs",
+          "fstype": "tracefs"
+        },
+        {
+          "target": "/run/lock",
+          "source": "tmpfs",
+          "fstype": "tmpfs"
+        },
+        {
+          "target": "/sys/kernel/config",
+          "source": "configfs",
+          "fstype": "configfs"
+        },
+        {
+          "target": "/sys/fs/fuse/connections",
+          "source": "fusectl",
+          "fstype": "fusectl"
+        },
+        {
+          "target": "/run/credentials/systemd-resolved.service",
+          "source": "ramfs",
+          "fstype": "ramfs"
+        },
+        {
+          "target": "/tmp",
+          "source": "tmpfs",
+          "fstype": "tmpfs"
+        },
+        {
+          "target": "/proc/sys/fs/binfmt_misc",
+          "source": "binfmt_misc",
+          "fstype": "binfmt_misc"
+        },
+        {
+          "target": "/var/log.hdd",
+          "source": "overlayroot[/var/log]",
+          "fstype": "overlay"
+        },
+        {
+          "target": "/var/log",
+          "source": "/dev/zram1",
+          "fstype": "ext4"
+        },
+        {
+          "target": "/run/credentials/systemd-journald.service",
+          "source": "ramfs",
+          "fstype": "ramfs"
+        },
+        {
+          "target": "/run/rpc_pipefs",
+          "source": "sunrpc",
+          "fstype": "rpc_pipefs"
+        },
+        {
+          "target": "/sys/kernel/debug/tracing",
+          "source": "tracefs",
+          "fstype": "tracefs"
+        },
+        {
+          "target": "/run/user/0",
+          "source": "tmpfs",
+          "fstype": "tmpfs"
+        },
+        {
+          "target": "/run/credentials/serial-getty@ttyGS0.service",
+          "source": "ramfs",
+          "fstype": "ramfs"
+        },
+        {
+          "target": "/run/credentials/serial-getty@ttyFIQ0.service",
+          "source": "ramfs",
+          "fstype": "ramfs"
+        },
+        {
+          "target": "/run/credentials/getty@tty1.service",
+          "source": "ramfs",
+          "fstype": "ramfs"
+        }
+      ],
+      "state": "observed",
+      "source": "findmnt -n -l -o TARGET,SOURCE,FSTYPE"
+    },
+    "armbian_env": {
+      "value": {
+        "verbosity": "1",
+        "bootlogo": "false",
+        "console": "both",
+        "overlay_prefix": "recomputer-rk3576-devkit rk3576",
+        "fdtfile": "rockchip/rk3576-recomputer-rk3576-devkit.dtb",
+        "extraargs": "pcie_aspm=off",
+        "rootdev": "UUID=<REDACTED-UUID>",
+        "rootfstype": "ext4"
+      },
+      "state": "observed",
+      "source": "/boot/armbianEnv.txt"
+    }
+  },
+  "devicetree_and_drivers": {
+    "fdt_model": {
+      "value": "Seeed Studio ReComputer RK3576 Dev Kit",
+      "state": "observed",
+      "source": "/proc/device-tree/model"
+    },
+    "loaded_modules": {
+      "value": [
+        "hci_uart",
+        "btqca",
+        "btrtl",
+        "btbcm",
+        "btintel",
+        "zram",
+        "zsmalloc",
+        "binfmt_misc",
+        "pwm_fan",
+        "rk805_pwrkey",
+        "aic8800_fdrv",
+        "panfrost",
+        "drm_shmem_helper",
+        "gpu_sched",
+        "uio_pdrv_genirq",
+        "uio",
+        "sch_fq_codel",
+        "aic8800_btlpm",
+        "aic8800_bsp",
+        "bnep",
+        "rfcomm",
+        "hidp",
+        "fuse",
+        "nfnetlink",
+        "ip_tables",
+        "x_tables",
+        "ipv6",
+        "overlay",
+        "btrfs",
+        "xor",
+        "xor_neon",
+        "raid6_pq",
+        "libcrc32c",
+        "rockchip_cpuinfo",
+        "adc_keys"
+      ],
+      "state": "observed",
+      "source": "lsmod"
+    }
+  },
+  "controller_nodes": {
+    "i2c": {
+      "value": [
+        {
+          "bus": "i2c-1",
+          "name": "rk3x-i2c",
+          "sysfs_path": "/sys/devices/platform/2ac40000.i2c/i2c-1"
+        },
+        {
+          "bus": "i2c-10",
+          "name": "ddc",
+          "sysfs_path": "/sys/devices/platform/27da0000.hdmi/i2c-10"
+        },
+        {
+          "bus": "i2c-11",
+          "name": "27e40000.dp",
+          "sysfs_path": "/sys/devices/platform/27e40000.dp/i2c-11"
+        },
+        {
+          "bus": "i2c-4",
+          "name": "rk3x-i2c",
+          "sysfs_path": "/sys/devices/platform/2ac70000.i2c/i2c-4"
+        }
+      ],
+      "state": "observed",
+      "source": "/sys/bus/i2c/devices"
+    },
+    "spi": {
+      "value": [
+        {
+          "controller": "spi3",
+          "sysfs_path": "/sys/devices/platform/2ad20000.spi/spi_master/spi3"
+        },
+        {
+          "controller": "spi5",
+          "sysfs_path": "/sys/devices/platform/2a340000.spi/spi_master/spi5"
+        }
+      ],
+      "state": "observed",
+      "source": "/sys/class/spi_master"
+    },
+    "gpiochips": {
+      "value": [
+        {
+          "chip": "gpiochip0",
+          "label": "gpio0",
+          "sysfs_path": "/sys/devices/platform/pinctrl/27320000.gpio/gpiochip0",
+          "ngpio": 32
+        },
+        {
+          "chip": "gpiochip1",
+          "label": "gpio1",
+          "sysfs_path": "/sys/devices/platform/pinctrl/2ae10000.gpio/gpiochip1",
+          "ngpio": 32
+        },
+        {
+          "chip": "gpiochip2",
+          "label": "gpio2",
+          "sysfs_path": "/sys/devices/platform/pinctrl/2ae20000.gpio/gpiochip2",
+          "ngpio": 32
+        },
+        {
+          "chip": "gpiochip3",
+          "label": "gpio3",
+          "sysfs_path": "/sys/devices/platform/pinctrl/2ae30000.gpio/gpiochip3",
+          "ngpio": 32
+        },
+        {
+          "chip": "gpiochip4",
+          "label": "gpio4",
+          "sysfs_path": "/sys/devices/platform/pinctrl/2ae40000.gpio/gpiochip4",
+          "ngpio": 32
+        },
+        {
+          "chip": "gpiochip5",
+          "label": "rk806-gpio",
+          "sysfs_path": "/sys/devices/platform/2ac40000.i2c/i2c-1/1-0023/rk806-pinctrl.0.auto/gpiochip5",
+          "ngpio": 3
+        },
+        {
+          "chip": "gpiochip6",
+          "label": "4-0021",
+          "sysfs_path": "/sys/devices/platform/2ac70000.i2c/i2c-4/4-0021/gpiochip6",
+          "ngpio": 16
+        }
+      ],
+      "state": "observed",
+      "source": "/sys/bus/gpio/devices"
+    },
+    "tty": {
+      "value": [
+        {
+          "tty": "ttyFIQ0",
+          "device_path": "/sys/devices/platform/fiq_debugger.0"
+        },
+        {
+          "tty": "ttyS4",
+          "device_path": "/sys/devices/platform/2ad70000.serial"
+        }
+      ],
+      "state": "observed",
+      "source": "/sys/class/tty"
+    },
+    "video_media": {
+      "value": [],
+      "state": "observed",
+      "source": "/sys/class/video4linux"
+    },
+    "net": {
+      "value": [
+        {
+          "iface": "end0",
+          "operstate": "down",
+          "device_path": "/sys/devices/platform/2a220000.ethernet"
+        },
+        {
+          "iface": "end1",
+          "operstate": "down",
+          "device_path": "/sys/devices/platform/2a230000.ethernet"
+        },
+        {
+          "iface": "usb0",
+          "operstate": "up",
+          "device_path": "/sys/devices/platform/23000000.usb/gadget.0"
+        },
+        {
+          "iface": "wlan0",
+          "operstate": "down",
+          "device_path": "/sys/devices/platform/2a320000.mmc/mmc_host/mmc2/mmc2:390b/mmc2:390b:1"
+        }
+      ],
+      "state": "observed",
+      "source": "/sys/class/net"
+    }
+  },
+  "packages": {
+    "versions": {
+      "value": {
+        "alsa-utils": "1.2.14-1",
+        "armbian-firmware": "26.11.0-trunk",
+        "gpiod": "2.2.1-2+deb13u1",
+        "i2c-tools": "4.4-2",
+        "libgpiod3": "2.2.1-2+deb13u1",
+        "python3": "3.13.5-1"
+      },
+      "state": "observed",
+      "source": "dpkg-query -W"
+    }
+  }
+}

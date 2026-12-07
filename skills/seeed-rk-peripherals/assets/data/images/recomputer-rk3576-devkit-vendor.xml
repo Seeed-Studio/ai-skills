@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<image id="recomputer-rk3576-devkit-vendor" schema_version="1.0.0" board_ref="recomputer-rk3576-devkit" branch="vendor">
+  <sources>
+    <source kind="armbian_source" path_or_url="references/armbian-build/config/boards/recomputer-rk3576-devkit.conf" locator="L1-L172" note="Vendor branch board configuration, GPU panfrost stack, udev audio naming, suspend disable"/>
+    <source kind="armbian_source" path_or_url="references/armbian-build/config/bootscripts/boot-seeed-rk35xx.cmd" locator="L1-L231" note="Seeed vendor bootscript with EEPROM auto-DTB select and armbianEnv.txt.dist fallback"/>
+    <source kind="armbian_source" path_or_url="references/armbian-build/config/sources/vendors/seeed-studio/recomputer-rk35xx-common.inc" locator="L1-L552" note="USB gadget ACM+RNDIS, fcs960k-aic-bluez, Mesa cleanup"/>
+    <source kind="board_observation" path_or_url="assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json" locator="/etc/armbian-release, /boot/armbianEnv.txt, /boot/dtb/rockchip/overlay/" note="Live calibration on Armbian 26.11.0-trunk / 6.1.172-vendor-rk35xx"/>
+  </sources>
+  <scope soc="rk3576" board="recomputer-rk3576-devkit" image="recomputer-rk3576-devkit-vendor" branch="vendor"/>
+  <kernel_version>6.1.172-vendor-rk35xx</kernel_version>
+  <armbian_version>26.11.0-trunk</armbian_version>
+  <fdt_file>rockchip/rk3576-recomputer-rk3576-devkit.dtb</fdt_file>
+  <overlay_prefix>recomputer-rk3576-devkit rk3576</overlay_prefix>
+  <default_overlays/>
+  <preinstalled_packages>
+    <item>aic8800-sdio-dkms</item>
+    <item>usbdevice-gadget-rk</item>
+    <item>fcs960k-aic-bluez</item>
+    <item>camera-engine-rkaiq-rk3576</item>
+    <item>dnsmasq</item>
+    <item>net-tools</item>
+    <item>rfkill</item>
+    <item>pulseaudio-module-bluetooth</item>
+    <item>fail2ban</item>
+    <item>libegl-mesa0</item>
+    <item>gpiod</item>
+    <item>i2c-tools</item>
+    <item>alsa-utils</item>
+  </preinstalled_packages>
+  <system_policies>
+    <item>DT compatible string uses spaces: 'seeed,recomputer rk3576 devkit' (followed by 'rockchip,rk3576'); match case-insensitively without assuming hyphens</item>
+    <item>GPU uses open-source panfrost (27800000.gpu -> /dev/dri/card2, renderD130) with Mesa userspace; closed libmali-bifrost is skipped and incompatible</item>
+    <item>Suspend and hibernation disabled via /etc/systemd/sleep.conf.d/nosuspend.conf and 00-disable.conf (AllowSuspend=no)</item>
+    <item>USB-C OTG (23000000.usb) runs usbdevice-gadget-rk by default: usb0 (192.168.42.1/24 + dnsmasq DHCP) and serial-getty@ttyGS0</item>
+    <item>Serial consoles: ttyFIQ0 (1500000n8 on J3 pins 8/10) and ttyGS0 (USB-C ACM); extraargs=pcie_aspm=off</item>
+    <item>40-pin SPI3 (/dev/spidev3.1 on 2ad20000.spi) is enabled by default; 40-pin I2C3, UART3, UART5, CAN0, CAN1, PWM2_CH6, CSI0/CSI1, and DSI are disabled by default until enabled via /boot/dtb/rockchip/overlay/recomputer-rk3576-devkit-*.dtbo</item>
+    <item>ALSA cards: card0 rockchip-es8311 (platform-es8311-sound), card1 rockchip-hdmi0 (platform-hdmi-sound; note udev rule 90-naming-audios.rules checks platform-hdmi0-sound), card2 rockchip-dp0 (platform-dp0-sound)</item>
+    <item>SPI NOR (/dev/mtd0, 16MB loader on 2a340000.spi / spi5) is exposed; /etc/fw_env.config targets /dev/mmcblk1 (0x3f8000/0x3f0000, size 0x8000)</item>
+    <item>Available board overlays: 40pin-can0, 40pin-can1, 40pin-i2c3, 40pin-pwm2-ch6, 40pin-uart3, 40pin-uart5, cam0-rpi-v2, cam0-rpi-v3, cam1-rpi-v2, cam1-rpi-v3, dp-4k, halow-wifi, raspi-7inch-touchscreen</item>
+  </system_policies>
+</image>

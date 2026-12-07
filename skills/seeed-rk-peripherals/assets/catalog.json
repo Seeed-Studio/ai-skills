@@ -1,0 +1,4665 @@
+{
+  "schema_version": "1.0.0",
+  "generated_by": "seeed-rk-peripherals/scripts/maintain.py",
+  "socs": {
+    "rk3576": {
+      "id": "rk3576",
+      "schema_version": "1.0.0",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/RK3576 datasheet V1.5.pdf",
+          "locator": "Chapter 1.2 pp.13-22, Chapter 2.6 pp.28-39, Table 3-2 p.41",
+          "note": "RK3576 peripheral capabilities, pin list, and IO voltage domains"
+        },
+        {
+          "kind": "device_tree",
+          "path_or_url": "references/armbian-build/patch/kernel/archive/rockchip64-7.4/dt/rk3576-recomputer-devkit.dts",
+          "locator": "L1-L1334",
+          "note": "Mainline RK3576 controller labels and bindings"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "/proc/device-tree and /sys/devices/platform",
+          "note": "Verified physical MMIO node names on live RK3576 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "scope": {
+        "soc": "rk3576",
+        "note": "SoC-level MMIO anchors and exposed pad IOMUX table; board-specific pin routing lives in boards/*/revisions/*/pins.xml"
+      },
+      "depends_on": [],
+      "name": "Rockchip RK3576",
+      "controllers": [
+        {
+          "id": "gpio0",
+          "type": "gpio",
+          "mmio": "27320000.gpio",
+          "compatible": "rockchip,gpio-bank",
+          "bus_hint": "gpiochip0 (base 0, 32 lines)",
+          "notes": "PMUIO0 (1.8V) + PMUIO1 (1.8V/3.3V)"
+        },
+        {
+          "id": "gpio1",
+          "type": "gpio",
+          "mmio": "2ae10000.gpio",
+          "compatible": "rockchip,gpio-bank",
+          "bus_hint": "gpiochip1 (base 32, 32 lines)",
+          "notes": "Includes VCCIO3 domain"
+        },
+        {
+          "id": "gpio2",
+          "type": "gpio",
+          "mmio": "2ae20000.gpio",
+          "compatible": "rockchip,gpio-bank",
+          "bus_hint": "gpiochip2 (base 64, 32 lines)",
+          "notes": "Includes VCCIO1 (SD) and VCCIO2 domains"
+        },
+        {
+          "id": "gpio3",
+          "type": "gpio",
+          "mmio": "2ae30000.gpio",
+          "compatible": "rockchip,gpio-bank",
+          "bus_hint": "gpiochip3 (base 96, 32 lines)",
+          "notes": "Includes VCCIO4 (A0-A7) and VCCIO5 (B0-D7)"
+        },
+        {
+          "id": "gpio4",
+          "type": "gpio",
+          "mmio": "2ae40000.gpio",
+          "compatible": "rockchip,gpio-bank",
+          "bus_hint": "gpiochip4 (base 128, 32 lines)",
+          "notes": "Includes VCCIO5 (A0-A1) and VCCIO6 (A2-D7)"
+        },
+        {
+          "id": "i2c0",
+          "type": "i2c",
+          "mmio": "27300000.i2c",
+          "compatible": "rockchip,rk3576-i2c",
+          "bus_hint": "i2c-0",
+          "max_freq_hz": "400000",
+          "notes": "Master I2C, 7/10-bit addressing"
+        },
+        {
+          "id": "i2c1",
+          "type": "i2c",
+          "mmio": "2ac40000.i2c",
+          "compatible": "rockchip,rk3576-i2c",
+          "bus_hint": "i2c-1",
+          "max_freq_hz": "400000"
+        },
+        {
+          "id": "i2c2",
+          "type": "i2c",
+          "mmio": "2ac50000.i2c",
+          "compatible": "rockchip,rk3576-i2c",
+          "bus_hint": "i2c-2",
+          "max_freq_hz": "400000"
+        },
+        {
+          "id": "i2c3",
+          "type": "i2c",
+          "mmio": "2ac60000.i2c",
+          "compatible": "rockchip,rk3576-i2c",
+          "bus_hint": "i2c-3",
+          "max_freq_hz": "400000"
+        },
+        {
+          "id": "i2c4",
+          "type": "i2c",
+          "mmio": "2ac70000.i2c",
+          "compatible": "rockchip,rk3576-i2c",
+          "bus_hint": "i2c-4",
+          "max_freq_hz": "400000"
+        },
+        {
+          "id": "i2c5",
+          "type": "i2c",
+          "mmio": "2ac80000.i2c",
+          "compatible": "rockchip,rk3576-i2c",
+          "bus_hint": "i2c-5",
+          "max_freq_hz": "400000"
+        },
+        {
+          "id": "i2c6",
+          "type": "i2c",
+          "mmio": "2ac90000.i2c",
+          "compatible": "rockchip,rk3576-i2c",
+          "bus_hint": "i2c-6",
+          "max_freq_hz": "400000"
+        },
+        {
+          "id": "i2c7",
+          "type": "i2c",
+          "mmio": "2aca0000.i2c",
+          "compatible": "rockchip,rk3576-i2c",
+          "bus_hint": "i2c-7",
+          "max_freq_hz": "400000"
+        },
+        {
+          "id": "i2c8",
+          "type": "i2c",
+          "mmio": "2acb0000.i2c",
+          "compatible": "rockchip,rk3576-i2c",
+          "bus_hint": "i2c-8",
+          "max_freq_hz": "400000"
+        },
+        {
+          "id": "spi0",
+          "type": "spi",
+          "mmio": "2acf0000.spi",
+          "compatible": "rockchip,rk3066-spi",
+          "bus_hint": "spi0",
+          "dma": "yes"
+        },
+        {
+          "id": "spi1",
+          "type": "spi",
+          "mmio": "2ad00000.spi",
+          "compatible": "rockchip,rk3066-spi",
+          "bus_hint": "spi1",
+          "dma": "yes"
+        },
+        {
+          "id": "spi2",
+          "type": "spi",
+          "mmio": "2ad10000.spi",
+          "compatible": "rockchip,rk3066-spi",
+          "bus_hint": "spi2",
+          "dma": "yes"
+        },
+        {
+          "id": "spi3",
+          "type": "spi",
+          "mmio": "2ad20000.spi",
+          "compatible": "rockchip,rk3066-spi",
+          "bus_hint": "spi3 /dev/spidev3.1",
+          "dma": "yes"
+        },
+        {
+          "id": "spi4",
+          "type": "spi",
+          "mmio": "2ad30000.spi",
+          "compatible": "rockchip,rk3066-spi",
+          "bus_hint": "spi4",
+          "dma": "yes"
+        },
+        {
+          "id": "fspi0",
+          "type": "storage",
+          "mmio": "2a340000.spi",
+          "compatible": "rockchip,sfc",
+          "bus_hint": "spi5 /dev/mtd0",
+          "max_freq_hz": "50000000",
+          "notes": "Serial Flash Controller 0 (1x/4x SPI NOR)"
+        },
+        {
+          "id": "uart0",
+          "type": "uart",
+          "mmio": "2ad40000.serial",
+          "compatible": "rockchip,rk3576-uart",
+          "bus_hint": "ttyFIQ0 (vendor) / ttyS0 (edge)",
+          "max_freq_hz": "8000000",
+          "notes": "Debug console UART; owned by fiq_debugger.0 on vendor kernel"
+        },
+        {
+          "id": "uart1",
+          "type": "uart",
+          "mmio": "27310000.serial",
+          "compatible": "rockchip,rk3576-uart",
+          "bus_hint": "ttyS1",
+          "max_freq_hz": "8000000",
+          "dma": "yes"
+        },
+        {
+          "id": "uart2",
+          "type": "uart",
+          "mmio": "2ad50000.serial",
+          "compatible": "rockchip,rk3576-uart",
+          "bus_hint": "ttyS2",
+          "max_freq_hz": "8000000",
+          "dma": "yes"
+        },
+        {
+          "id": "uart3",
+          "type": "uart",
+          "mmio": "2ad60000.serial",
+          "compatible": "rockchip,rk3576-uart",
+          "bus_hint": "ttyS3",
+          "max_freq_hz": "8000000",
+          "dma": "yes"
+        },
+        {
+          "id": "uart4",
+          "type": "uart",
+          "mmio": "2ad70000.serial",
+          "compatible": "rockchip,rk3576-uart",
+          "bus_hint": "ttyS4",
+          "max_freq_hz": "8000000",
+          "dma": "yes"
+        },
+        {
+          "id": "uart5",
+          "type": "uart",
+          "mmio": "2ad80000.serial",
+          "compatible": "rockchip,rk3576-uart",
+          "bus_hint": "ttyS5",
+          "max_freq_hz": "8000000",
+          "dma": "yes"
+        },
+        {
+          "id": "uart6",
+          "type": "uart",
+          "mmio": "2ad90000.serial",
+          "compatible": "rockchip,rk3576-uart",
+          "bus_hint": "ttyS6",
+          "max_freq_hz": "8000000",
+          "dma": "yes"
+        },
+        {
+          "id": "uart8",
+          "type": "uart",
+          "mmio": "2adb0000.serial",
+          "compatible": "rockchip,rk3576-uart",
+          "bus_hint": "ttyS8",
+          "max_freq_hz": "8000000",
+          "dma": "yes"
+        },
+        {
+          "id": "uart10",
+          "type": "uart",
+          "mmio": "2afc0000.serial",
+          "compatible": "rockchip,rk3576-uart",
+          "bus_hint": "ttyS10",
+          "max_freq_hz": "8000000",
+          "dma": "yes"
+        },
+        {
+          "id": "uart11",
+          "type": "uart",
+          "mmio": "2afd0000.serial",
+          "compatible": "rockchip,rk3576-uart",
+          "bus_hint": "ttyS11",
+          "max_freq_hz": "8000000",
+          "dma": "yes"
+        },
+        {
+          "id": "can0",
+          "type": "can",
+          "mmio": "2ac00000.can",
+          "compatible": "rockchip,rk3576-can",
+          "bus_hint": "can0",
+          "notes": "CAN 2.0B / CAN FD; requires external transceiver"
+        },
+        {
+          "id": "can1",
+          "type": "can",
+          "mmio": "2ac10000.can",
+          "compatible": "rockchip,rk3576-can",
+          "bus_hint": "can1",
+          "notes": "CAN 2.0B / CAN FD; requires external transceiver"
+        },
+        {
+          "id": "pwm0-ch0",
+          "type": "pwm",
+          "mmio": "27330000.pwm",
+          "compatible": "rockchip,rk3576-pwm",
+          "bus_hint": "pwmchip0"
+        },
+        {
+          "id": "pwm2-ch0",
+          "type": "pwm",
+          "mmio": "2ade0000.pwm",
+          "compatible": "rockchip,rk3576-pwm"
+        },
+        {
+          "id": "pwm2-ch3",
+          "type": "pwm",
+          "mmio": "2ade3000.pwm",
+          "compatible": "rockchip,rk3576-pwm"
+        },
+        {
+          "id": "pwm2-ch6",
+          "type": "pwm",
+          "mmio": "2ade6000.pwm",
+          "compatible": "rockchip,rk3576-pwm"
+        },
+        {
+          "id": "pwm2-ch7",
+          "type": "pwm",
+          "mmio": "2ade7000.pwm",
+          "compatible": "rockchip,rk3576-pwm"
+        },
+        {
+          "id": "saradc",
+          "type": "adc",
+          "mmio": "2ae00000.adc",
+          "compatible": "rockchip,rk3576-saradc",
+          "bus_hint": "iio:device0",
+          "notes": "12-bit 8-channel SARADC, 1.8V reference"
+        },
+        {
+          "id": "sai0",
+          "type": "i2s",
+          "mmio": "2a600000.sai",
+          "compatible": "rockchip,rk3576-sai",
+          "dma": "yes",
+          "notes": "4-TX/4-RX Serial Audio Interface"
+        },
+        {
+          "id": "sai1",
+          "type": "i2s",
+          "mmio": "2a610000.sai",
+          "compatible": "rockchip,rk3576-sai",
+          "bus_hint": "card0 rockchip-es8311",
+          "dma": "yes",
+          "notes": "4-TX/4-RX Serial Audio Interface"
+        },
+        {
+          "id": "sai6",
+          "type": "audio",
+          "mmio": "27d50000.sai",
+          "compatible": "rockchip,rk3576-sai",
+          "bus_hint": "card1 rockchip-hdmi0",
+          "notes": "HDMI TX internal audio link"
+        },
+        {
+          "id": "csi2-dphy0",
+          "type": "mipi_csi",
+          "mmio": "2b030000.csi2-dphy0-hw",
+          "compatible": "rockchip,rk3576-csi2-dphy-hw",
+          "notes": "4-lane MIPI CSI-2 D-PHY RX0"
+        },
+        {
+          "id": "csi2-dphy1",
+          "type": "mipi_csi",
+          "mmio": "2b070000.csi2-dphy1-hw",
+          "compatible": "rockchip,rk3576-csi2-dphy-hw",
+          "notes": "4-lane MIPI CSI-2 D-PHY RX1"
+        },
+        {
+          "id": "dsi0",
+          "type": "mipi_dsi",
+          "mmio": "27d80000.dsi",
+          "compatible": "rockchip,rk3576-mipi-dsi2",
+          "notes": "MIPI DSI-2 v1.1 4-lane D-PHY TX"
+        },
+        {
+          "id": "hdmi0",
+          "type": "hdmi",
+          "mmio": "27da0000.hdmi",
+          "compatible": "rockchip,rk3576-dw-hdmi",
+          "bus_hint": "card0-HDMI-A-1 / i2c-10",
+          "notes": "HDMI 2.1 TX, VP0 up to 4K@120Hz"
+        },
+        {
+          "id": "dp0",
+          "type": "dp",
+          "mmio": "27e40000.dp",
+          "compatible": "rockchip,rk3576-dp",
+          "bus_hint": "card0-DP-1 / i2c-11",
+          "notes": "DisplayPort 1.4 TX over USB-C Alt Mode"
+        },
+        {
+          "id": "pcie0",
+          "type": "pcie",
+          "mmio": "2a200000.pcie",
+          "compatible": "rockchip,rk3576-pcie",
+          "notes": "PCIe 2.1 x1 via combphy0_ps"
+        },
+        {
+          "id": "usb0",
+          "type": "usb",
+          "mmio": "23000000.usb",
+          "compatible": "rockchip,rk3576-dwc3",
+          "bus_hint": "usb0 / ttyGS0 (gadget)",
+          "notes": "USB 3.2 Gen1x1 + USB 2.0 DRD with DP Alt PHY"
+        },
+        {
+          "id": "usb1",
+          "type": "usb",
+          "mmio": "23400000.usb",
+          "compatible": "rockchip,rk3576-dwc3",
+          "notes": "USB 3.2 Gen1x1 + USB 2.0 Host via combphy1_psu"
+        },
+        {
+          "id": "gmac0",
+          "type": "ethernet",
+          "mmio": "2a220000.ethernet",
+          "compatible": "rockchip,rk3576-gmac",
+          "bus_hint": "end0",
+          "notes": "10/100/1000 Mbps RGMII MAC 0"
+        },
+        {
+          "id": "gmac1",
+          "type": "ethernet",
+          "mmio": "2a230000.ethernet",
+          "compatible": "rockchip,rk3576-gmac",
+          "bus_hint": "end1",
+          "notes": "10/100/1000 Mbps RGMII MAC 1"
+        },
+        {
+          "id": "sdmmc0",
+          "type": "storage",
+          "mmio": "2a310000.mmc",
+          "compatible": "rockchip,rk3576-dw-mshc",
+          "bus_hint": "mmcblk1 (vendor) / mmcblk0 (edge)",
+          "notes": "4-bit SD 3.0 / SDR104 up to 200 MHz"
+        },
+        {
+          "id": "sdio",
+          "type": "sdio",
+          "mmio": "2a320000.mmc",
+          "compatible": "rockchip,rk3576-dw-mshc",
+          "bus_hint": "mmc2 / wlan0",
+          "notes": "4-bit SDIO 3.0 / SDR104"
+        }
+      ],
+      "pads": [
+        {
+          "name": "GPIO0_C4",
+          "power_domain": "PMUIO1_VCC",
+          "alts": [
+            {
+              "fn": "gpio0_c4",
+              "controller_ref": "gpio0",
+              "interface": "gpio",
+              "signal": "GPIO0_C4"
+            },
+            {
+              "fn": "pwm0_ch0_m0",
+              "controller_ref": "pwm0-ch0",
+              "interface": "pwm",
+              "signal": "PWM0_CH0"
+            },
+            {
+              "fn": "uart10_tx_m2",
+              "controller_ref": "uart10",
+              "interface": "uart",
+              "signal": "TX"
+            },
+            {
+              "fn": "sai0_mclk_m1",
+              "controller_ref": "sai0",
+              "interface": "i2s",
+              "signal": "MCLK"
+            }
+          ],
+          "default_fn": "gpio0"
+        },
+        {
+          "name": "GPIO0_C5",
+          "power_domain": "PMUIO1_VCC",
+          "alts": [
+            {
+              "fn": "gpio0_c5",
+              "controller_ref": "gpio0",
+              "interface": "gpio",
+              "signal": "GPIO0_C5"
+            },
+            {
+              "fn": "uart10_rx_m2",
+              "controller_ref": "uart10",
+              "interface": "uart",
+              "signal": "RX"
+            },
+            {
+              "fn": "sai0_sdo0_m1",
+              "controller_ref": "sai0",
+              "interface": "i2s",
+              "signal": "SDO0"
+            }
+          ],
+          "default_fn": "gpio0"
+        },
+        {
+          "name": "GPIO0_C6",
+          "power_domain": "PMUIO1_VCC",
+          "alts": [
+            {
+              "fn": "gpio0_c6",
+              "controller_ref": "gpio0",
+              "interface": "gpio",
+              "signal": "GPIO0_C6"
+            },
+            {
+              "fn": "spi0_csn0_m0",
+              "controller_ref": "spi0",
+              "interface": "spi",
+              "signal": "CSN0"
+            },
+            {
+              "fn": "i2c3_scl_m1",
+              "controller_ref": "i2c3",
+              "interface": "i2c",
+              "signal": "SCL"
+            },
+            {
+              "fn": "sai0_sclk_m1",
+              "controller_ref": "sai0",
+              "interface": "i2s",
+              "signal": "SCLK"
+            }
+          ],
+          "default_fn": "gpio0"
+        },
+        {
+          "name": "GPIO0_C7",
+          "power_domain": "PMUIO1_VCC",
+          "alts": [
+            {
+              "fn": "gpio0_c7",
+              "controller_ref": "gpio0",
+              "interface": "gpio",
+              "signal": "GPIO0_C7"
+            },
+            {
+              "fn": "spi0_clk_m0",
+              "controller_ref": "spi0",
+              "interface": "spi",
+              "signal": "CLK"
+            },
+            {
+              "fn": "i2c3_sda_m1",
+              "controller_ref": "i2c3",
+              "interface": "i2c",
+              "signal": "SDA"
+            },
+            {
+              "fn": "sai0_lrck_m1",
+              "controller_ref": "sai0",
+              "interface": "i2s",
+              "signal": "LRCK"
+            }
+          ],
+          "default_fn": "gpio0"
+        },
+        {
+          "name": "GPIO0_D3",
+          "power_domain": "PMUIO1_VCC",
+          "alts": [
+            {
+              "fn": "gpio0_d3",
+              "controller_ref": "gpio0",
+              "interface": "gpio",
+              "signal": "GPIO0_D3"
+            },
+            {
+              "fn": "pwm2_ch0_m0",
+              "controller_ref": "pwm2-ch0",
+              "interface": "pwm",
+              "signal": "PWM2_CH0"
+            },
+            {
+              "fn": "uart1_rtsn_m0",
+              "controller_ref": "uart1",
+              "interface": "uart",
+              "signal": "RTSN"
+            },
+            {
+              "fn": "i2c4_sda_m0",
+              "controller_ref": "i2c4",
+              "interface": "i2c",
+              "signal": "SDA"
+            }
+          ],
+          "default_fn": "gpio0"
+        },
+        {
+          "name": "GPIO0_D4",
+          "power_domain": "PMUIO1_VCC",
+          "alts": [
+            {
+              "fn": "uart0_tx_m0",
+              "controller_ref": "uart0",
+              "interface": "uart",
+              "signal": "TX"
+            },
+            {
+              "fn": "gpio0_d4",
+              "controller_ref": "gpio0",
+              "interface": "gpio",
+              "signal": "GPIO0_D4"
+            }
+          ],
+          "default_fn": "uart0_tx_m0"
+        },
+        {
+          "name": "GPIO0_D5",
+          "power_domain": "PMUIO1_VCC",
+          "alts": [
+            {
+              "fn": "uart0_rx_m0",
+              "controller_ref": "uart0",
+              "interface": "uart",
+              "signal": "RX"
+            },
+            {
+              "fn": "gpio0_d5",
+              "controller_ref": "gpio0",
+              "interface": "gpio",
+              "signal": "GPIO0_D5"
+            }
+          ],
+          "default_fn": "uart0_rx_m0"
+        },
+        {
+          "name": "GPIO2_B0",
+          "power_domain": "VCCIO2_VCC",
+          "alts": [
+            {
+              "fn": "gpio2_b0",
+              "controller_ref": "gpio2",
+              "interface": "gpio",
+              "signal": "GPIO2_B0"
+            },
+            {
+              "fn": "uart1_tx_m1",
+              "controller_ref": "uart1",
+              "interface": "uart",
+              "signal": "TX"
+            },
+            {
+              "fn": "sai0_sdi0_m0",
+              "controller_ref": "sai0",
+              "interface": "i2s",
+              "signal": "SDI0"
+            }
+          ],
+          "default_fn": "gpio2"
+        },
+        {
+          "name": "GPIO2_B5",
+          "power_domain": "VCCIO2_VCC",
+          "alts": [
+            {
+              "fn": "gpio2_b5",
+              "controller_ref": "gpio2",
+              "interface": "gpio",
+              "signal": "GPIO2_B5"
+            },
+            {
+              "fn": "spi4_miso_m3",
+              "controller_ref": "spi4",
+              "interface": "spi",
+              "signal": "MISO"
+            },
+            {
+              "fn": "sai0_mclk_m0",
+              "controller_ref": "sai0",
+              "interface": "i2s",
+              "signal": "MCLK"
+            }
+          ],
+          "default_fn": "gpio2"
+        },
+        {
+          "name": "GPIO3_A2",
+          "power_domain": "VCCIO4_VCC",
+          "alts": [
+            {
+              "fn": "can1_tx_m3",
+              "controller_ref": "can1",
+              "interface": "can",
+              "signal": "TX"
+            },
+            {
+              "fn": "gpio3_a2",
+              "controller_ref": "gpio3",
+              "interface": "gpio",
+              "signal": "GPIO3_A2"
+            },
+            {
+              "fn": "spi3_miso_m0",
+              "controller_ref": "spi3",
+              "interface": "spi",
+              "signal": "MISO"
+            }
+          ],
+          "default_fn": "gpio3"
+        },
+        {
+          "name": "GPIO3_A3",
+          "power_domain": "VCCIO4_VCC",
+          "alts": [
+            {
+              "fn": "can1_rx_m3",
+              "controller_ref": "can1",
+              "interface": "can",
+              "signal": "RX"
+            },
+            {
+              "fn": "gpio3_a3",
+              "controller_ref": "gpio3",
+              "interface": "gpio",
+              "signal": "GPIO3_A3"
+            },
+            {
+              "fn": "spi3_csn0_m0",
+              "controller_ref": "spi3",
+              "interface": "spi",
+              "signal": "CSN0"
+            }
+          ],
+          "default_fn": "gpio3"
+        },
+        {
+          "name": "GPIO3_B0",
+          "power_domain": "VCCIO5_VCC",
+          "alts": [
+            {
+              "fn": "pwm0_ch0_m3",
+              "controller_ref": "pwm0-ch0",
+              "interface": "pwm",
+              "signal": "PWM0_CH0"
+            },
+            {
+              "fn": "gpio3_b0",
+              "controller_ref": "gpio3",
+              "interface": "gpio",
+              "signal": "GPIO3_B0"
+            }
+          ],
+          "default_fn": "pwm0_ch0_m3"
+        },
+        {
+          "name": "GPIO3_B7",
+          "power_domain": "VCCIO5_VCC",
+          "alts": [
+            {
+              "fn": "i2c4_sda_m3",
+              "controller_ref": "i2c4",
+              "interface": "i2c",
+              "signal": "SDA"
+            },
+            {
+              "fn": "gpio3_b7",
+              "controller_ref": "gpio3",
+              "interface": "gpio",
+              "signal": "GPIO3_B7"
+            },
+            {
+              "fn": "uart2_rx_m2",
+              "controller_ref": "uart2",
+              "interface": "uart",
+              "signal": "RX"
+            }
+          ],
+          "default_fn": "i2c4_sda_m3"
+        },
+        {
+          "name": "GPIO3_C0",
+          "power_domain": "VCCIO5_VCC",
+          "alts": [
+            {
+              "fn": "i2c4_scl_m3",
+              "controller_ref": "i2c4",
+              "interface": "i2c",
+              "signal": "SCL"
+            },
+            {
+              "fn": "gpio3_c0",
+              "controller_ref": "gpio3",
+              "interface": "gpio",
+              "signal": "GPIO3_C0"
+            },
+            {
+              "fn": "uart2_tx_m2",
+              "controller_ref": "uart2",
+              "interface": "uart",
+              "signal": "TX"
+            }
+          ],
+          "default_fn": "i2c4_scl_m3"
+        },
+        {
+          "name": "GPIO3_C1",
+          "power_domain": "VCCIO5_VCC",
+          "alts": [
+            {
+              "fn": "gpio3_c1",
+              "controller_ref": "gpio3",
+              "interface": "gpio",
+              "signal": "GPIO3_C1"
+            },
+            {
+              "fn": "i2c5_sda_m3",
+              "controller_ref": "i2c5",
+              "interface": "i2c",
+              "signal": "SDA"
+            },
+            {
+              "fn": "can0_rx_m3",
+              "controller_ref": "can0",
+              "interface": "can",
+              "signal": "RX"
+            },
+            {
+              "fn": "uart11_rx_m0",
+              "controller_ref": "uart11",
+              "interface": "uart",
+              "signal": "RX"
+            }
+          ],
+          "default_fn": "gpio3"
+        },
+        {
+          "name": "GPIO3_C4",
+          "power_domain": "VCCIO5_VCC",
+          "alts": [
+            {
+              "fn": "gpio3_c4",
+              "controller_ref": "gpio3",
+              "interface": "gpio",
+              "signal": "GPIO3_C4"
+            },
+            {
+              "fn": "i2c5_scl_m3",
+              "controller_ref": "i2c5",
+              "interface": "i2c",
+              "signal": "SCL"
+            },
+            {
+              "fn": "can0_tx_m3",
+              "controller_ref": "can0",
+              "interface": "can",
+              "signal": "TX"
+            },
+            {
+              "fn": "uart11_tx_m0",
+              "controller_ref": "uart11",
+              "interface": "uart",
+              "signal": "TX"
+            }
+          ],
+          "default_fn": "gpio3"
+        },
+        {
+          "name": "GPIO3_C5",
+          "power_domain": "VCCIO5_VCC",
+          "alts": [
+            {
+              "fn": "gpio3_c5",
+              "controller_ref": "gpio3",
+              "interface": "gpio",
+              "signal": "GPIO3_C5"
+            }
+          ],
+          "default_fn": "gpio3"
+        },
+        {
+          "name": "GPIO3_C6",
+          "power_domain": "VCCIO5_VCC",
+          "alts": [
+            {
+              "fn": "gpio3_c6",
+              "controller_ref": "gpio3",
+              "interface": "gpio",
+              "signal": "GPIO3_C6"
+            },
+            {
+              "fn": "spi1_mosi_m2",
+              "controller_ref": "spi1",
+              "interface": "spi",
+              "signal": "MOSI"
+            },
+            {
+              "fn": "uart8_tx_m0",
+              "controller_ref": "uart8",
+              "interface": "uart",
+              "signal": "TX"
+            }
+          ],
+          "default_fn": "gpio3"
+        },
+        {
+          "name": "GPIO3_D4",
+          "power_domain": "VCCIO5_VCC",
+          "alts": [
+            {
+              "fn": "spi3_clk_m1",
+              "controller_ref": "spi3",
+              "interface": "spi",
+              "signal": "CLK"
+            },
+            {
+              "fn": "uart5_rx_m0",
+              "controller_ref": "uart5",
+              "interface": "uart",
+              "signal": "RX"
+            },
+            {
+              "fn": "i2c3_scl_m2",
+              "controller_ref": "i2c3",
+              "interface": "i2c",
+              "signal": "SCL"
+            },
+            {
+              "fn": "gpio3_d4",
+              "controller_ref": "gpio3",
+              "interface": "gpio",
+              "signal": "GPIO3_D4"
+            }
+          ],
+          "default_fn": "spi3_clk_m1"
+        },
+        {
+          "name": "GPIO3_D5",
+          "power_domain": "VCCIO5_VCC",
+          "alts": [
+            {
+              "fn": "spi3_miso_m1",
+              "controller_ref": "spi3",
+              "interface": "spi",
+              "signal": "MISO"
+            },
+            {
+              "fn": "uart5_tx_m0",
+              "controller_ref": "uart5",
+              "interface": "uart",
+              "signal": "TX"
+            },
+            {
+              "fn": "i2c3_sda_m2",
+              "controller_ref": "i2c3",
+              "interface": "i2c",
+              "signal": "SDA"
+            },
+            {
+              "fn": "gpio3_d5",
+              "controller_ref": "gpio3",
+              "interface": "gpio",
+              "signal": "GPIO3_D5"
+            }
+          ],
+          "default_fn": "spi3_miso_m1"
+        },
+        {
+          "name": "GPIO3_D6",
+          "power_domain": "VCCIO5_VCC",
+          "alts": [
+            {
+              "fn": "spi3_mosi_m1",
+              "controller_ref": "spi3",
+              "interface": "spi",
+              "signal": "MOSI"
+            },
+            {
+              "fn": "uart5_ctsn_m0",
+              "controller_ref": "uart5",
+              "interface": "uart",
+              "signal": "CTSN"
+            },
+            {
+              "fn": "pwm2_ch6_m3",
+              "controller_ref": "pwm2-ch6",
+              "interface": "pwm",
+              "signal": "PWM2_CH6"
+            },
+            {
+              "fn": "gpio3_d6",
+              "controller_ref": "gpio3",
+              "interface": "gpio",
+              "signal": "GPIO3_D6"
+            }
+          ],
+          "default_fn": "spi3_mosi_m1"
+        },
+        {
+          "name": "GPIO3_D7",
+          "power_domain": "VCCIO5_VCC",
+          "alts": [
+            {
+              "fn": "spi3_csn1_m1",
+              "controller_ref": "spi3",
+              "interface": "spi",
+              "signal": "CSN1"
+            },
+            {
+              "fn": "uart5_rtsn_m0",
+              "controller_ref": "uart5",
+              "interface": "uart",
+              "signal": "RTSN"
+            },
+            {
+              "fn": "pwm2_ch7_m3",
+              "controller_ref": "pwm2-ch7",
+              "interface": "pwm",
+              "signal": "PWM2_CH7"
+            },
+            {
+              "fn": "gpio3_d7",
+              "controller_ref": "gpio3",
+              "interface": "gpio",
+              "signal": "GPIO3_D7"
+            }
+          ],
+          "default_fn": "spi3_csn1_m1"
+        },
+        {
+          "name": "GPIO4_A0",
+          "power_domain": "VCCIO5_VCC",
+          "alts": [
+            {
+              "fn": "uart3_tx_m1",
+              "controller_ref": "uart3",
+              "interface": "uart",
+              "signal": "TX"
+            },
+            {
+              "fn": "i2c7_scl_m2",
+              "controller_ref": "i2c7",
+              "interface": "i2c",
+              "signal": "SCL"
+            },
+            {
+              "fn": "gpio4_a0",
+              "controller_ref": "gpio4",
+              "interface": "gpio",
+              "signal": "GPIO4_A0"
+            }
+          ],
+          "default_fn": "gpio4"
+        },
+        {
+          "name": "GPIO4_A1",
+          "power_domain": "VCCIO5_VCC",
+          "alts": [
+            {
+              "fn": "uart3_rx_m1",
+              "controller_ref": "uart3",
+              "interface": "uart",
+              "signal": "RX"
+            },
+            {
+              "fn": "i2c7_sda_m2",
+              "controller_ref": "i2c7",
+              "interface": "i2c",
+              "signal": "SDA"
+            },
+            {
+              "fn": "gpio4_a1",
+              "controller_ref": "gpio4",
+              "interface": "gpio",
+              "signal": "GPIO4_A1"
+            }
+          ],
+          "default_fn": "gpio4"
+        },
+        {
+          "name": "GPIO4_A4",
+          "power_domain": "VCCIO6_VCC",
+          "alts": [
+            {
+              "fn": "can0_tx_m2",
+              "controller_ref": "can0",
+              "interface": "can",
+              "signal": "TX"
+            },
+            {
+              "fn": "uart6_tx_m0",
+              "controller_ref": "uart6",
+              "interface": "uart",
+              "signal": "TX"
+            },
+            {
+              "fn": "gpio4_a4",
+              "controller_ref": "gpio4",
+              "interface": "gpio",
+              "signal": "GPIO4_A4"
+            }
+          ],
+          "default_fn": "gpio4"
+        },
+        {
+          "name": "GPIO4_A6",
+          "power_domain": "VCCIO6_VCC",
+          "alts": [
+            {
+              "fn": "can0_rx_m2",
+              "controller_ref": "can0",
+              "interface": "can",
+              "signal": "RX"
+            },
+            {
+              "fn": "uart6_rx_m0",
+              "controller_ref": "uart6",
+              "interface": "uart",
+              "signal": "RX"
+            },
+            {
+              "fn": "gpio4_a6",
+              "controller_ref": "gpio4",
+              "interface": "gpio",
+              "signal": "GPIO4_A6"
+            }
+          ],
+          "default_fn": "gpio4"
+        },
+        {
+          "name": "GPIO4_A7",
+          "power_domain": "VCCIO6_VCC",
+          "alts": [
+            {
+              "fn": "pwm2_ch6_m0",
+              "controller_ref": "pwm2-ch6",
+              "interface": "pwm",
+              "signal": "PWM2_CH6"
+            },
+            {
+              "fn": "gpio4_a7",
+              "controller_ref": "gpio4",
+              "interface": "gpio",
+              "signal": "GPIO4_A7"
+            }
+          ],
+          "default_fn": "gpio4"
+        },
+        {
+          "name": "GPIO4_B4",
+          "power_domain": "VCCIO6_VCC",
+          "alts": [
+            {
+              "fn": "i2c3_sda_m0",
+              "controller_ref": "i2c3",
+              "interface": "i2c",
+              "signal": "SDA"
+            },
+            {
+              "fn": "uart2_rx_m1",
+              "controller_ref": "uart2",
+              "interface": "uart",
+              "signal": "RX"
+            },
+            {
+              "fn": "can1_rx_m2",
+              "controller_ref": "can1",
+              "interface": "can",
+              "signal": "RX"
+            },
+            {
+              "fn": "gpio4_b4",
+              "controller_ref": "gpio4",
+              "interface": "gpio",
+              "signal": "GPIO4_B4"
+            }
+          ],
+          "default_fn": "gpio4"
+        },
+        {
+          "name": "GPIO4_B5",
+          "power_domain": "VCCIO6_VCC",
+          "alts": [
+            {
+              "fn": "i2c3_scl_m0",
+              "controller_ref": "i2c3",
+              "interface": "i2c",
+              "signal": "SCL"
+            },
+            {
+              "fn": "uart2_tx_m1",
+              "controller_ref": "uart2",
+              "interface": "uart",
+              "signal": "TX"
+            },
+            {
+              "fn": "can1_tx_m2",
+              "controller_ref": "can1",
+              "interface": "can",
+              "signal": "TX"
+            },
+            {
+              "fn": "gpio4_b5",
+              "controller_ref": "gpio4",
+              "interface": "gpio",
+              "signal": "GPIO4_B5"
+            }
+          ],
+          "default_fn": "gpio4"
+        },
+        {
+          "name": "GPIO4_C7",
+          "power_domain": "VCCIO6_VCC",
+          "alts": [
+            {
+              "fn": "gpio4_c7",
+              "controller_ref": "gpio4",
+              "interface": "gpio",
+              "signal": "GPIO4_C7"
+            },
+            {
+              "fn": "pwm2_ch3_m1",
+              "controller_ref": "pwm2-ch3",
+              "interface": "pwm",
+              "signal": "PWM2_CH3"
+            },
+            {
+              "fn": "spi4_clk_m0",
+              "controller_ref": "spi4",
+              "interface": "spi",
+              "signal": "CLK"
+            },
+            {
+              "fn": "can1_rx_m1",
+              "controller_ref": "can1",
+              "interface": "can",
+              "signal": "RX"
+            }
+          ],
+          "default_fn": "gpio4"
+        }
+      ],
+      "boot_and_wdt": {
+        "boot_soc": "rk3576",
+        "internal_watchdog": "2ace0000.watchdog (snps,dw-wdt)",
+        "spl_loader": "spl-blobs",
+        "notes": "Internal Synopsys DW watchdog at 0x2ace0000; disabled in default vendor DTB on recomputer-rk3576-devkit."
+      }
+    }
+  },
+  "boards": {
+    "recomputer-rk3576-devkit": {
+      "id": "recomputer-rk3576-devkit",
+      "schema_version": "1.0.0",
+      "sources": [
+        {
+          "kind": "schematic",
+          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+          "locator": "P11-P31"
+        },
+        {
+          "kind": "armbian_source",
+          "path_or_url": "references/armbian-build/config/boards/recomputer-rk3576-devkit.conf",
+          "locator": "L1-L297"
+        },
+        {
+          "kind": "armbian_source",
+          "path_or_url": "references/armbian-build/config/bootscripts/boot-seeed-rk35xx.cmd",
+          "locator": "L74-L168"
+        },
+        {
+          "kind": "armbian_source",
+          "path_or_url": "references/armbian-build/config/sources/vendors/seeed-studio/recomputer-rk35xx-common.inc",
+          "locator": "L1-L552"
+        },
+        {
+          "kind": "device_tree",
+          "path_or_url": "references/armbian-build/patch/kernel/archive/rockchip64-7.4/dt/rk3576-recomputer-devkit.dts",
+          "locator": "L1-L1334"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "live 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "scope": {
+        "soc": "rk3576",
+        "board": "recomputer-rk3576-devkit"
+      },
+      "depends_on": [],
+      "identity": {
+        "commercial_name": "Seeed Studio reComputer RK3576 DevKit",
+        "vendor": "seeed",
+        "soc_ref": "rk3576",
+        "aliases": [
+          "reComputer RK3576",
+          "seeed,recomputer rk3576 devkit",
+          "seeed,recomputer-rk3576-devkit"
+        ],
+        "not_applicable_to": [
+          {
+            "board": "recomputer-rk3576-module-devkit",
+            "reason": "SoM+carrier: EEPROM I2C2@0x50 (01A0), WQ9201S Wi-Fi/BT, different carrier"
+          },
+          {
+            "board": "recomputer-rk3576-industrial",
+            "reason": "Industrial: EEPROM I2C2@0x50 (02A0), PCF8563T WDT on I2C3, WQ9201S+HaLow, RS485/CAN"
+          }
+        ]
+      },
+      "onboard_occupied": [
+        {
+          "id": "occ-pmic-rk806",
+          "interface": "i2c",
+          "device": "RK806S-5 PMIC (U9)",
+          "reason": "System PMIC (rk806, gpiochip5) on 2ac40000.i2c",
+          "controller_ref": "i2c1",
+          "address": "0x23"
+        },
+        {
+          "id": "occ-eeprom-at24c256",
+          "interface": "i2c",
+          "device": "AT24C256C EEPROM (U2)",
+          "reason": "Board ID EEPROM (at24, 4-00572/nvmem 0600); WP PCA9535:3",
+          "controller_ref": "i2c4",
+          "address": "0x57"
+        },
+        {
+          "id": "occ-rtc-pcf8563",
+          "interface": "i2c",
+          "device": "PCF8563T RTC (U26)",
+          "reason": "RTC (rtc-pcf8563), INT GPIO0_A5, 32kHz out",
+          "controller_ref": "i2c4",
+          "address": "0x51"
+        },
+        {
+          "id": "occ-audio-es8311",
+          "interface": "i2c",
+          "device": "ES8311 CODEC (U3)",
+          "reason": "Audio CODEC I2C control (es8311)",
+          "controller_ref": "i2c4",
+          "address": "0x18"
+        },
+        {
+          "id": "occ-audio-sai1",
+          "interface": "i2s",
+          "device": "ES8311 I2S (U3)",
+          "reason": "SAI1 audio (2a610000.sai -> card0 rockchip-es8311)",
+          "controller_ref": "sai1"
+        },
+        {
+          "id": "occ-ioexp-pca9535",
+          "interface": "i2c",
+          "device": "PCA9535RGER (U21)",
+          "reason": "16-bit expander (pca953x, gpiochip6 base 493): USB EN, CSI0_IO1, WP, LTE_RST, LoRa CS, LED2",
+          "controller_ref": "i2c4",
+          "address": "0x21"
+        },
+        {
+          "id": "occ-usbc-pd-aw35615",
+          "interface": "i2c",
+          "device": "AW35615QNR PD (U36)",
+          "reason": "USB-C PD (typec_fusb302), INT GPIO0_B4",
+          "controller_ref": "i2c4",
+          "address": "0x22"
+        },
+        {
+          "id": "occ-spi-nor-fspi0",
+          "interface": "storage",
+          "device": "ZB25LQ128CSJG NOR (U20)",
+          "reason": "16MB SPI NOR (2a340000.spi -> spi5 /dev/mtd0)",
+          "controller_ref": "fspi0"
+        },
+        {
+          "id": "occ-wifi-sdio",
+          "interface": "sdio",
+          "device": "FCS960KAAMD Wi-Fi (U6)",
+          "reason": "AIC8800D80 SDIO 3.0 (2a320000.mmc -> mmc2/wlan0), REG_ON GPIO1_C6",
+          "controller_ref": "sdio"
+        },
+        {
+          "id": "occ-bt-uart4",
+          "interface": "uart",
+          "device": "FCS960KAAMD BT (U6)",
+          "reason": "AIC8800D80 HCI UART (2ad70000.serial -> /dev/ttyS4)",
+          "controller_ref": "uart4"
+        },
+        {
+          "id": "occ-gmac0-phy",
+          "interface": "ethernet",
+          "device": "RTL8211F-CG 0 (U15)",
+          "reason": "RGMII0 GbE (2a220000.ethernet -> end0), RST GPIO2_B3",
+          "controller_ref": "gmac0",
+          "address": "mdio:0x01"
+        },
+        {
+          "id": "occ-gmac1-phy",
+          "interface": "ethernet",
+          "device": "RTL8211F-CG 1 (U14)",
+          "reason": "RGMII1 GbE (2a230000.ethernet -> end1), RST GPIO2_B4",
+          "controller_ref": "gmac1",
+          "address": "mdio:0x00"
+        },
+        {
+          "id": "occ-debug-uart0",
+          "interface": "uart",
+          "device": "Debug UART0",
+          "reason": "Console (ttyFIQ0 vendor / ttyS0 edge, 1500000n8) on J3:8,10",
+          "controller_ref": "uart0"
+        },
+        {
+          "id": "occ-usb0-gadget",
+          "interface": "usb",
+          "device": "USB-C OTG Gadget",
+          "reason": "Vendor usbdevice-gadget-rk binds 23000000.usb -> usb0 + ttyGS0",
+          "controller_ref": "usb0"
+        }
+      ],
+      "onboard_controls": [
+        {
+          "id": "ctrl-led-rgb-r",
+          "kind": "led",
+          "label": "LED2 Red",
+          "controller_ref": "i2c4",
+          "gpio_or_node": "pca9535@4-0021:8 (gpiochip6:8; edge red:indicator)",
+          "active_state": "high"
+        },
+        {
+          "id": "ctrl-led-rgb-b",
+          "kind": "led",
+          "label": "LED2 Blue",
+          "controller_ref": "i2c4",
+          "gpio_or_node": "pca9535@4-0021:9 (gpiochip6:9; vendor user-led)",
+          "active_state": "high"
+        },
+        {
+          "id": "ctrl-led-rgb-g",
+          "kind": "led",
+          "label": "LED2 Green",
+          "controller_ref": "i2c4",
+          "gpio_or_node": "pca9535@4-0021:10 (gpiochip6:10; edge green:indicator)",
+          "active_state": "high"
+        },
+        {
+          "id": "ctrl-key-boot",
+          "kind": "key",
+          "label": "SW1 BOOT/MASKROM",
+          "controller_ref": "saradc",
+          "gpio_or_node": "2ae00000.adc in_voltage0_raw",
+          "active_state": "low"
+        },
+        {
+          "id": "ctrl-key-power",
+          "kind": "key",
+          "label": "SW2 POWER",
+          "controller_ref": "i2c1",
+          "gpio_or_node": "rk805-pwrkey (input: rk805 pwrkey)",
+          "active_state": "low"
+        },
+        {
+          "id": "ctrl-key-recovery",
+          "kind": "key",
+          "label": "SW3 RECOVERY",
+          "controller_ref": "saradc",
+          "gpio_or_node": "2ae00000.adc in_voltage1_raw (adc-keys)",
+          "active_state": "low"
+        },
+        {
+          "id": "ctrl-dip-sw4",
+          "kind": "dip_switch",
+          "label": "SW4 Mini-PCIe I2C",
+          "gpio_or_node": "I2C_SWITCH_EN -> U37 TCA9801 EN",
+          "active_state": "ON=bridged, OFF=isolated"
+        },
+        {
+          "id": "ctrl-fan-j9",
+          "kind": "fan",
+          "label": "J9 5V PWM Fan",
+          "controller_ref": "pwm0-ch0",
+          "gpio_or_node": "27330000.pwm (pwmchip0, GPIO3_B0/U29); tach GPIO3_C5; hwmon7",
+          "active_state": "high"
+        }
+      ],
+      "system_traits": {
+        "board_id": "recomputer-rk3576-devkit",
+        "boot_soc": "rk3576",
+        "boardfamily": "rk35xx",
+        "identity_eeprom": {
+          "present": true,
+          "i2c_controller": "2ac70000.i2c",
+          "bus_hint": 4,
+          "address": "0x57",
+          "magic_hex": "726b3335787830304130",
+          "board_code": "rk35xx00A0"
+        },
+        "hw_id": {
+          "method": "saradc",
+          "channel_or_gpios": "2ae00000.adc:/sys/bus/iio/devices/iio:device0/in_voltage2_raw"
+        },
+        "boot_media_topology": {
+          "spi_nor_present": true,
+          "uboot_env_location": "vendor: /dev/mmcblk1 (0x3f8000/0x3f0000, 0x8000); edge: /dev/mtd0 SPI NOR (0xc00000, 0x20000)",
+          "boot_order_vendor": [
+            "spi_nor_loader",
+            "sd (mmc 1)",
+            "nvme (pci enum + nvme 0/1)",
+            "usb"
+          ],
+          "boot_order_edge": [
+            "mmc0 (sd)",
+            "nvme",
+            "usb",
+            "pxe",
+            "dhcp"
+          ],
+          "storage_controllers": [
+            "2a340000.spi (FSPI0 /dev/mtd0 16MB SPI NOR)",
+            "2a310000.mmc (SDMMC0 MicroSD mmcblk1 vendor / mmcblk0 edge; no eMMC/UFS on v1.0)",
+            "2a200000.pcie (PCIe 2.1 x1 M.2 NVMe J20)"
+          ]
+        },
+        "dtb_and_overlays": {
+          "vendor_fdt": "rockchip/rk3576-recomputer-rk3576-devkit.dtb",
+          "edge_fdt": "rockchip/rk3576-recomputer-devkit.dtb",
+          "overlay_prefix": "recomputer-rk3576-devkit rk3576",
+          "default_overlays_vendor": []
+        },
+        "watchdog": {
+          "topology": "soc_internal",
+          "reset_persists_across_reboot": false,
+          "i2c_bus_and_addr": null,
+          "required_systemd_knobs": [
+            "Enable watchdog@2ace0000 (snps,dw-wdt) via DT overlay first (disabled in stock vendor DTB)",
+            "RuntimeWatchdogSec=15"
+          ]
+        },
+        "power_and_suspend": {
+          "default_allow_suspend": false,
+          "switched_peripheral_rails": [
+            "exp_3v3_en / vsys_3v3_exp (GPIO2_A7, 3.3V: J3, J6/J7/J10 MIPI, U21 PCA9535, U22/U5 TXS0108E, LED2, J21 Mini-PCIe)",
+            "vcc3v3_pcie (GPIO0_B5, 3.3V: J20 NVMe)",
+            "sdmmc_pwr / vcc3v3_sd_s0 (GPIO0_B6, 3.3V: J18 MicroSD)",
+            "vcc5v0_otg (GPIO2_B6, 5.0V 1.0A: J17 USB-C VBUS)",
+            "vcc5v0_usb30_host (PCA9535:1, 5.0V 1.45A: J16 USB3/2)",
+            "vcc5v0_host (PCA9535:2, 5.0V 1.0A: J15 USB2)",
+            "cam0_pwr / cam1_pwr (3.3V vendor regulators)"
+          ]
+        },
+        "recovery_controls": {
+          "maskrom_trigger": "Hold SW1 (BOOT/MASKROM, SARADC_IN0) on power-on via J17 USB-C",
+          "recovery_trigger": "Hold SW3 (RECOVERY, SARADC_IN1) on power-on",
+          "reset_trigger": "No populated tactile RESET key on v1.0 (R296/RESET_L pads only); cycle 12V DC"
+        },
+        "dkms_requirements": {
+          "install_headers_required": true,
+          "packages": [
+            "aic8800-sdio-dkms"
+          ]
+        }
+      },
+      "revisions": {
+        "v1.0": {
+          "id": "recomputer-rk3576-devkit-v1-0-pins",
+          "schema_version": "1.0.0",
+          "sources": [
+            {
+              "kind": "schematic",
+              "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+              "locator": "P11-P31"
+            },
+            {
+              "kind": "datasheet",
+              "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
+              "locator": "p.1, p.6, p.8"
+            },
+            {
+              "kind": "datasheet",
+              "path_or_url": "references/hardware/datasheets/pca9535.pdf",
+              "locator": "p.1, p.6"
+            },
+            {
+              "kind": "datasheet",
+              "path_or_url": "references/hardware/datasheets/tca9801.pdf",
+              "locator": "p.1, p.6"
+            },
+            {
+              "kind": "datasheet",
+              "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
+              "locator": "p.1"
+            },
+            {
+              "kind": "datasheet",
+              "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
+              "locator": "p.1-p.2"
+            },
+            {
+              "kind": "board_observation",
+              "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+              "locator": "live 6.1.172-vendor-rk35xx"
+            }
+          ],
+          "scope": {
+            "soc": "rk3576",
+            "board": "recomputer-rk3576-devkit",
+            "revision": "v1.0"
+          },
+          "depends_on": [],
+          "board_ref": "recomputer-rk3576-devkit",
+          "revision": "v1.0",
+          "connectors": [
+            {
+              "id": "j3-40pin",
+              "class": "pin_header",
+              "label": "40-Pin CM5 Header",
+              "interfaces": [
+                "gpio",
+                "i2c",
+                "spi",
+                "uart",
+                "can",
+                "pwm",
+                "i2s"
+              ],
+              "power_rails": [
+                {
+                  "name": "VSYS_3V3_EXP",
+                  "voltage": "3.3V",
+                  "switched": true
+                },
+                {
+                  "name": "VCC5V0_DEVICE_S0",
+                  "voltage": "5.0V",
+                  "switched": true
+                }
+              ],
+              "active_path_constraints": [
+                {
+                  "id": "ls-u22-txs0108e",
+                  "ic": "TXS0108ERGYR (U22)",
+                  "type": "level_shifter",
+                  "voltage_side_a": "1.8V",
+                  "voltage_side_b": "3.3V",
+                  "max_freq_hz": "70000000",
+                  "direction": "auto-bidir",
+                  "notes": "Pins 12,16,19,21,23,24,29,31: push-pull 70 Mbps, open-drain 0.8 Mbps; weak pull-ups, avoid heavy C-load/strong pull-down."
+                },
+                {
+                  "id": "ls-u5-txs0108e",
+                  "ic": "TXS0108ERGYR (U5)",
+                  "type": "level_shifter",
+                  "voltage_side_a": "1.8V",
+                  "voltage_side_b": "3.3V",
+                  "max_freq_hz": "800000",
+                  "direction": "auto-bidir",
+                  "notes": "Pins 7,27,28 + CSI/DSI IOs: I2C4 400 kHz max; avoid external pull-ups below 4.7k."
+                },
+                {
+                  "id": "exp-u21-pca9535",
+                  "ic": "PCA9535RGER (U21)",
+                  "type": "io_expander",
+                  "voltage_side_a": "3.3V",
+                  "max_freq_hz": "400000",
+                  "notes": "On I2C4@0x21 (gpiochip6 base 493, 25 mA/pin, no pull-ups/PWM/fast IRQ): 0=CSI0_IO1, 1=USB30_EN, 2=USB_EN, 3=WP, 4=LTE_RST, 7=LoRa_CS, 8-10=LED2 R/B/G, 5/6/11-15=NC."
+                }
+              ],
+              "silkscreen": "J3",
+              "pitch_mm": "2.54",
+              "voltage_nominal": "3.3V",
+              "pin_count": 40,
+              "connector_notes": "All 28 signals 3.3V (direct or via U22/U5 TXS0108E). Pins 27/28 share onboard I2C4 incl. U21 PCA9535@0x21.",
+              "header_pins": [
+                {
+                  "number": 1,
+                  "name": "3V3_EXP",
+                  "default_state": "power",
+                  "endpoint_kind": "power",
+                  "voltage": "3.3V",
+                  "conflict_group_ref": "cg-vsys-3v3-exp"
+                },
+                {
+                  "number": 2,
+                  "name": "5V0",
+                  "default_state": "power",
+                  "endpoint_kind": "power",
+                  "voltage": "5.0V"
+                },
+                {
+                  "number": 3,
+                  "name": "I2C3_SDA",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO4_B4",
+                  "bus_hint": "i2c-3",
+                  "controller_ref": "i2c3",
+                  "iomux_alts": [
+                    {
+                      "fn": "i2c3_sda_m0",
+                      "controller_ref": "i2c3",
+                      "interface": "i2c",
+                      "signal": "SDA"
+                    },
+                    {
+                      "fn": "uart2_rx_m1",
+                      "controller_ref": "uart2",
+                      "interface": "uart",
+                      "signal": "RX"
+                    }
+                  ]
+                },
+                {
+                  "number": 4,
+                  "name": "5V0",
+                  "default_state": "power",
+                  "endpoint_kind": "power",
+                  "voltage": "5.0V"
+                },
+                {
+                  "number": 5,
+                  "name": "I2C3_SCL",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO4_B5",
+                  "bus_hint": "i2c-3",
+                  "controller_ref": "i2c3",
+                  "iomux_alts": [
+                    {
+                      "fn": "i2c3_scl_m0",
+                      "controller_ref": "i2c3",
+                      "interface": "i2c",
+                      "signal": "SCL"
+                    },
+                    {
+                      "fn": "uart2_tx_m1",
+                      "controller_ref": "uart2",
+                      "interface": "uart",
+                      "signal": "TX"
+                    }
+                  ]
+                },
+                {
+                  "number": 6,
+                  "name": "GND",
+                  "default_state": "gnd",
+                  "endpoint_kind": "gnd",
+                  "voltage": "0V"
+                },
+                {
+                  "number": 7,
+                  "name": "GPIO3_C6",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO3_C6",
+                  "bus_hint": "gpiochip3:22",
+                  "controller_ref": "gpio3",
+                  "active_path_constraint_ref": "ls-u5-txs0108e",
+                  "iomux_alts": [
+                    {
+                      "fn": "uart8_tx_m0",
+                      "controller_ref": "uart8",
+                      "interface": "uart",
+                      "signal": "TX"
+                    }
+                  ]
+                },
+                {
+                  "number": 8,
+                  "name": "UART0_TX_DBG",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO0_D4",
+                  "bus_hint": "ttyFIQ0",
+                  "controller_ref": "uart0",
+                  "conflict_group_ref": "cg-uart0-debug",
+                  "iomux_alts": [
+                    {
+                      "fn": "uart0_tx_m0",
+                      "controller_ref": "uart0",
+                      "interface": "uart",
+                      "signal": "TX"
+                    }
+                  ]
+                },
+                {
+                  "number": 9,
+                  "name": "GND",
+                  "default_state": "gnd",
+                  "endpoint_kind": "gnd",
+                  "voltage": "0V"
+                },
+                {
+                  "number": 10,
+                  "name": "UART0_RX_DBG",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO0_D5",
+                  "bus_hint": "ttyFIQ0",
+                  "controller_ref": "uart0",
+                  "conflict_group_ref": "cg-uart0-debug",
+                  "iomux_alts": [
+                    {
+                      "fn": "uart0_rx_m0",
+                      "controller_ref": "uart0",
+                      "interface": "uart",
+                      "signal": "RX"
+                    }
+                  ]
+                },
+                {
+                  "number": 11,
+                  "name": "CAN0_RX",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO4_A6",
+                  "bus_hint": "can0",
+                  "controller_ref": "can0",
+                  "iomux_alts": [
+                    {
+                      "fn": "can0_rx_m2",
+                      "controller_ref": "can0",
+                      "interface": "can",
+                      "signal": "RX"
+                    },
+                    {
+                      "fn": "uart6_rx_m0",
+                      "controller_ref": "uart6",
+                      "interface": "uart",
+                      "signal": "RX"
+                    }
+                  ]
+                },
+                {
+                  "number": 12,
+                  "name": "UART3_TX",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO4_A0",
+                  "bus_hint": "ttyS3",
+                  "controller_ref": "uart3",
+                  "active_path_constraint_ref": "ls-u22-txs0108e",
+                  "iomux_alts": [
+                    {
+                      "fn": "uart3_tx_m1",
+                      "controller_ref": "uart3",
+                      "interface": "uart",
+                      "signal": "TX"
+                    }
+                  ]
+                },
+                {
+                  "number": 13,
+                  "name": "CAN0_TX",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO4_A4",
+                  "bus_hint": "can0",
+                  "controller_ref": "can0",
+                  "iomux_alts": [
+                    {
+                      "fn": "can0_tx_m2",
+                      "controller_ref": "can0",
+                      "interface": "can",
+                      "signal": "TX"
+                    },
+                    {
+                      "fn": "uart6_tx_m0",
+                      "controller_ref": "uart6",
+                      "interface": "uart",
+                      "signal": "TX"
+                    }
+                  ]
+                },
+                {
+                  "number": 14,
+                  "name": "GND",
+                  "default_state": "gnd",
+                  "endpoint_kind": "gnd",
+                  "voltage": "0V"
+                },
+                {
+                  "number": 15,
+                  "name": "GPIO2_B5",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO2_B5",
+                  "bus_hint": "gpiochip2:13",
+                  "controller_ref": "gpio2",
+                  "iomux_alts": [
+                    {
+                      "fn": "sai0_mclk_m0",
+                      "controller_ref": "sai0",
+                      "interface": "i2s",
+                      "signal": "MCLK"
+                    }
+                  ]
+                },
+                {
+                  "number": 16,
+                  "name": "UART3_RX",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO4_A1",
+                  "bus_hint": "ttyS3",
+                  "controller_ref": "uart3",
+                  "active_path_constraint_ref": "ls-u22-txs0108e",
+                  "iomux_alts": [
+                    {
+                      "fn": "uart3_rx_m1",
+                      "controller_ref": "uart3",
+                      "interface": "uart",
+                      "signal": "RX"
+                    }
+                  ]
+                },
+                {
+                  "number": 17,
+                  "name": "3V3_EXP",
+                  "default_state": "power",
+                  "endpoint_kind": "power",
+                  "voltage": "3.3V",
+                  "conflict_group_ref": "cg-vsys-3v3-exp"
+                },
+                {
+                  "number": 18,
+                  "name": "GPIO0_C6",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO0_C6",
+                  "bus_hint": "gpiochip0:22",
+                  "controller_ref": "gpio0",
+                  "iomux_alts": [
+                    {
+                      "fn": "spi0_csn0_m0",
+                      "controller_ref": "spi0",
+                      "interface": "spi",
+                      "signal": "CSN0"
+                    },
+                    {
+                      "fn": "sai0_sclk_m1",
+                      "controller_ref": "sai0",
+                      "interface": "i2s",
+                      "signal": "SCLK"
+                    }
+                  ]
+                },
+                {
+                  "number": 19,
+                  "name": "SPI3_MOSI/U5_CTS",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO3_D6",
+                  "bus_hint": "spidev3.1",
+                  "controller_ref": "spi3",
+                  "conflict_group_ref": "cg-spi3-uart5-mpcie",
+                  "active_path_constraint_ref": "ls-u22-txs0108e",
+                  "iomux_alts": [
+                    {
+                      "fn": "spi3_mosi_m1",
+                      "controller_ref": "spi3",
+                      "interface": "spi",
+                      "signal": "MOSI"
+                    },
+                    {
+                      "fn": "uart5_ctsn_m0",
+                      "controller_ref": "uart5",
+                      "interface": "uart",
+                      "signal": "CTSN"
+                    }
+                  ]
+                },
+                {
+                  "number": 20,
+                  "name": "GND",
+                  "default_state": "gnd",
+                  "endpoint_kind": "gnd",
+                  "voltage": "0V"
+                },
+                {
+                  "number": 21,
+                  "name": "SPI3_MISO/U5_TX",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO3_D5",
+                  "bus_hint": "spidev3.1",
+                  "controller_ref": "spi3",
+                  "conflict_group_ref": "cg-spi3-uart5-mpcie",
+                  "active_path_constraint_ref": "ls-u22-txs0108e",
+                  "iomux_alts": [
+                    {
+                      "fn": "spi3_miso_m1",
+                      "controller_ref": "spi3",
+                      "interface": "spi",
+                      "signal": "MISO"
+                    },
+                    {
+                      "fn": "uart5_tx_m0",
+                      "controller_ref": "uart5",
+                      "interface": "uart",
+                      "signal": "TX"
+                    }
+                  ]
+                },
+                {
+                  "number": 22,
+                  "name": "GPIO2_B0",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO2_B0",
+                  "bus_hint": "gpiochip2:8",
+                  "controller_ref": "gpio2",
+                  "iomux_alts": [
+                    {
+                      "fn": "uart1_tx_m1",
+                      "controller_ref": "uart1",
+                      "interface": "uart",
+                      "signal": "TX"
+                    },
+                    {
+                      "fn": "sai0_sdi0_m0",
+                      "controller_ref": "sai0",
+                      "interface": "i2s",
+                      "signal": "SDI0"
+                    }
+                  ]
+                },
+                {
+                  "number": 23,
+                  "name": "SPI3_CLK/U5_RX",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO3_D4",
+                  "bus_hint": "spidev3.1",
+                  "controller_ref": "spi3",
+                  "conflict_group_ref": "cg-spi3-uart5-mpcie",
+                  "active_path_constraint_ref": "ls-u22-txs0108e",
+                  "iomux_alts": [
+                    {
+                      "fn": "spi3_clk_m1",
+                      "controller_ref": "spi3",
+                      "interface": "spi",
+                      "signal": "CLK"
+                    },
+                    {
+                      "fn": "uart5_rx_m0",
+                      "controller_ref": "uart5",
+                      "interface": "uart",
+                      "signal": "RX"
+                    }
+                  ]
+                },
+                {
+                  "number": 24,
+                  "name": "SPI3_CS1/U5_RTS",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO3_D7",
+                  "bus_hint": "spidev3.1",
+                  "controller_ref": "spi3",
+                  "conflict_group_ref": "cg-spi3-uart5-mpcie",
+                  "active_path_constraint_ref": "ls-u22-txs0108e",
+                  "iomux_alts": [
+                    {
+                      "fn": "spi3_csn1_m1",
+                      "controller_ref": "spi3",
+                      "interface": "spi",
+                      "signal": "CSN1"
+                    },
+                    {
+                      "fn": "uart5_rtsn_m0",
+                      "controller_ref": "uart5",
+                      "interface": "uart",
+                      "signal": "RTSN"
+                    }
+                  ]
+                },
+                {
+                  "number": 25,
+                  "name": "GND",
+                  "default_state": "gnd",
+                  "endpoint_kind": "gnd",
+                  "voltage": "0V"
+                },
+                {
+                  "number": 26,
+                  "name": "GPIO0_C7",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO0_C7",
+                  "bus_hint": "gpiochip0:23",
+                  "controller_ref": "gpio0",
+                  "iomux_alts": [
+                    {
+                      "fn": "spi0_clk_m0",
+                      "controller_ref": "spi0",
+                      "interface": "spi",
+                      "signal": "CLK"
+                    },
+                    {
+                      "fn": "sai0_lrck_m1",
+                      "controller_ref": "sai0",
+                      "interface": "i2s",
+                      "signal": "LRCK"
+                    }
+                  ]
+                },
+                {
+                  "number": 27,
+                  "name": "I2C4_SDA",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO3_B7",
+                  "bus_hint": "i2c-4",
+                  "controller_ref": "i2c4",
+                  "conflict_group_ref": "cg-i2c4-onboard-mpcie",
+                  "active_path_constraint_ref": "ls-u5-txs0108e",
+                  "iomux_alts": [
+                    {
+                      "fn": "i2c4_sda_m3",
+                      "controller_ref": "i2c4",
+                      "interface": "i2c",
+                      "signal": "SDA"
+                    }
+                  ]
+                },
+                {
+                  "number": 28,
+                  "name": "I2C4_SCL",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO3_C0",
+                  "bus_hint": "i2c-4",
+                  "controller_ref": "i2c4",
+                  "conflict_group_ref": "cg-i2c4-onboard-mpcie",
+                  "active_path_constraint_ref": "ls-u5-txs0108e",
+                  "iomux_alts": [
+                    {
+                      "fn": "i2c4_scl_m3",
+                      "controller_ref": "i2c4",
+                      "interface": "i2c",
+                      "signal": "SCL"
+                    }
+                  ]
+                },
+                {
+                  "number": 29,
+                  "name": "GPIO3_C1",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO3_C1",
+                  "bus_hint": "gpiochip3:17",
+                  "controller_ref": "gpio3",
+                  "active_path_constraint_ref": "ls-u22-txs0108e",
+                  "iomux_alts": [
+                    {
+                      "fn": "i2c5_sda_m3",
+                      "controller_ref": "i2c5",
+                      "interface": "i2c",
+                      "signal": "SDA"
+                    }
+                  ]
+                },
+                {
+                  "number": 30,
+                  "name": "GND",
+                  "default_state": "gnd",
+                  "endpoint_kind": "gnd",
+                  "voltage": "0V"
+                },
+                {
+                  "number": 31,
+                  "name": "GPIO3_C4",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO3_C4",
+                  "bus_hint": "gpiochip3:20",
+                  "controller_ref": "gpio3",
+                  "active_path_constraint_ref": "ls-u22-txs0108e",
+                  "iomux_alts": [
+                    {
+                      "fn": "i2c5_scl_m3",
+                      "controller_ref": "i2c5",
+                      "interface": "i2c",
+                      "signal": "SCL"
+                    }
+                  ]
+                },
+                {
+                  "number": 32,
+                  "name": "GPIO0_D3",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO0_D3",
+                  "bus_hint": "gpiochip0:27",
+                  "controller_ref": "gpio0",
+                  "iomux_alts": [
+                    {
+                      "fn": "pwm2_ch0_m0",
+                      "controller_ref": "pwm2-ch0",
+                      "interface": "pwm",
+                      "signal": "PWM2_CH0"
+                    }
+                  ]
+                },
+                {
+                  "number": 33,
+                  "name": "PWM2_CH6",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO4_A7",
+                  "controller_ref": "pwm2-ch6",
+                  "iomux_alts": [
+                    {
+                      "fn": "pwm2_ch6_m0",
+                      "controller_ref": "pwm2-ch6",
+                      "interface": "pwm",
+                      "signal": "PWM2_CH6"
+                    }
+                  ]
+                },
+                {
+                  "number": 34,
+                  "name": "GND",
+                  "default_state": "gnd",
+                  "endpoint_kind": "gnd",
+                  "voltage": "0V"
+                },
+                {
+                  "number": 35,
+                  "name": "GPIO0_C4",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO0_C4",
+                  "bus_hint": "gpiochip0:20",
+                  "controller_ref": "gpio0",
+                  "iomux_alts": [
+                    {
+                      "fn": "uart10_tx_m2",
+                      "controller_ref": "uart10",
+                      "interface": "uart",
+                      "signal": "TX"
+                    },
+                    {
+                      "fn": "sai0_mclk_m1",
+                      "controller_ref": "sai0",
+                      "interface": "i2s",
+                      "signal": "MCLK"
+                    }
+                  ]
+                },
+                {
+                  "number": 36,
+                  "name": "GPIO4_C7",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO4_C7",
+                  "bus_hint": "gpiochip4:23",
+                  "controller_ref": "gpio4",
+                  "iomux_alts": [
+                    {
+                      "fn": "pwm2_ch3_m1",
+                      "controller_ref": "pwm2-ch3",
+                      "interface": "pwm",
+                      "signal": "PWM2_CH3"
+                    }
+                  ]
+                },
+                {
+                  "number": 37,
+                  "name": "GPIO0_C5",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO0_C5",
+                  "bus_hint": "gpiochip0:21",
+                  "controller_ref": "gpio0",
+                  "iomux_alts": [
+                    {
+                      "fn": "uart10_rx_m2",
+                      "controller_ref": "uart10",
+                      "interface": "uart",
+                      "signal": "RX"
+                    },
+                    {
+                      "fn": "sai0_sdo0_m1",
+                      "controller_ref": "sai0",
+                      "interface": "i2s",
+                      "signal": "SDO0"
+                    }
+                  ]
+                },
+                {
+                  "number": 38,
+                  "name": "CAN1_RX",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO3_A3",
+                  "bus_hint": "can1",
+                  "controller_ref": "can1",
+                  "iomux_alts": [
+                    {
+                      "fn": "can1_rx_m3",
+                      "controller_ref": "can1",
+                      "interface": "can",
+                      "signal": "RX"
+                    }
+                  ]
+                },
+                {
+                  "number": 39,
+                  "name": "GND",
+                  "default_state": "gnd",
+                  "endpoint_kind": "gnd",
+                  "voltage": "0V"
+                },
+                {
+                  "number": 40,
+                  "name": "CAN1_TX",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "3.3V",
+                  "soc_pad": "GPIO3_A2",
+                  "bus_hint": "can1",
+                  "controller_ref": "can1",
+                  "iomux_alts": [
+                    {
+                      "fn": "can1_tx_m3",
+                      "controller_ref": "can1",
+                      "interface": "can",
+                      "signal": "TX"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "j9-fan",
+              "class": "pin_header",
+              "label": "4-Pin 5V PWM Fan",
+              "interfaces": [
+                "fan",
+                "pwm"
+              ],
+              "power_rails": [
+                {
+                  "name": "VCC5V0_DEVICE_S0",
+                  "voltage": "5.0V",
+                  "switched": true
+                }
+              ],
+              "active_path_constraints": [
+                {
+                  "id": "ls-u29-sn74lvc1t45",
+                  "ic": "SN74LVC1T45DRLR (U29)",
+                  "type": "level_shifter",
+                  "voltage_side_a": "5.0V",
+                  "voltage_side_b": "1.8V",
+                  "direction": "B-to-A",
+                  "notes": "1.8V->5.0V unidirectional PWM buffer (datasheet 420 Mbps applies to 3.3V->5V only; 75 Mbps to 1.8V)."
+                },
+                {
+                  "id": "ls-q27-2sk3018",
+                  "ic": "2SK3018 (Q27)",
+                  "type": "mosfet_level_shifter",
+                  "voltage_side_a": "5.0V",
+                  "voltage_side_b": "1.8V",
+                  "direction": "open-drain",
+                  "notes": "NMOS tach isolator (G=1.8V, S=1.8V R413 pull-up, D=J9:2 5V-tolerant open-drain; R415 5V pull-up DNP)."
+                }
+              ],
+              "silkscreen": "J9",
+              "pitch_mm": "1.25",
+              "voltage_nominal": "5.0V",
+              "pin_count": 4,
+              "connector_notes": "5V PWM fan (P30); hwmon7 pwmfan.",
+              "header_pins": [
+                {
+                  "number": 1,
+                  "name": "FAN_PWM",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "5.0V",
+                  "soc_pad": "GPIO3_B0",
+                  "bus_hint": "pwmchip0",
+                  "controller_ref": "pwm0-ch0",
+                  "active_path_constraint_ref": "ls-u29-sn74lvc1t45"
+                },
+                {
+                  "number": 2,
+                  "name": "FAN_TACH",
+                  "default_state": "connected",
+                  "endpoint_kind": "soc_pad",
+                  "voltage": "1.8V_5.0V",
+                  "soc_pad": "GPIO3_C5",
+                  "bus_hint": "gpiochip3:21",
+                  "controller_ref": "gpio3",
+                  "active_path_constraint_ref": "ls-q27-2sk3018"
+                },
+                {
+                  "number": 3,
+                  "name": "5V0",
+                  "default_state": "power",
+                  "endpoint_kind": "power",
+                  "voltage": "5.0V"
+                },
+                {
+                  "number": 4,
+                  "name": "GND",
+                  "default_state": "gnd",
+                  "endpoint_kind": "gnd",
+                  "voltage": "0V"
+                }
+              ]
+            },
+            {
+              "id": "j8-rtc-bat",
+              "class": "pin_header",
+              "label": "2-Pin RTC Battery",
+              "interfaces": [
+                "rtc"
+              ],
+              "power_rails": [
+                {
+                  "name": "VDD_RTC",
+                  "voltage": "3.0V",
+                  "switched": false
+                }
+              ],
+              "active_path_constraints": [],
+              "silkscreen": "J8",
+              "pitch_mm": "1.25",
+              "voltage_nominal": "3.0V",
+              "pin_count": 2,
+              "connector_notes": "3V coin cell for U26 PCF8563T (P13).",
+              "header_pins": [
+                {
+                  "number": 1,
+                  "name": "VBAT_RTC",
+                  "default_state": "power",
+                  "endpoint_kind": "power",
+                  "voltage": "3.0V"
+                },
+                {
+                  "number": 2,
+                  "name": "GND",
+                  "default_state": "gnd",
+                  "endpoint_kind": "gnd",
+                  "voltage": "0V"
+                }
+              ]
+            },
+            {
+              "id": "j22-dc12v-aux",
+              "class": "pin_header",
+              "label": "4-Pin 12V Aux Power",
+              "interfaces": [],
+              "power_rails": [
+                {
+                  "name": "VCC12V_DCIN",
+                  "voltage": "12.0V",
+                  "switched": false
+                }
+              ],
+              "active_path_constraints": [],
+              "silkscreen": "J22",
+              "pitch_mm": "1.25",
+              "voltage_nominal": "12.0V",
+              "pin_count": 4,
+              "connector_notes": "12V DC aux power (P28; NOT Debug UART).",
+              "header_pins": [
+                {
+                  "number": 1,
+                  "name": "12V_DCIN",
+                  "default_state": "power",
+                  "endpoint_kind": "power",
+                  "voltage": "12.0V"
+                },
+                {
+                  "number": 2,
+                  "name": "12V_DCIN",
+                  "default_state": "power",
+                  "endpoint_kind": "power",
+                  "voltage": "12.0V"
+                },
+                {
+                  "number": 3,
+                  "name": "GND",
+                  "default_state": "gnd",
+                  "endpoint_kind": "gnd",
+                  "voltage": "0V"
+                },
+                {
+                  "number": 4,
+                  "name": "GND",
+                  "default_state": "gnd",
+                  "endpoint_kind": "gnd",
+                  "voltage": "0V"
+                }
+              ]
+            },
+            {
+              "id": "j5-poe-power",
+              "class": "pin_header",
+              "label": "PoE Module Power Header",
+              "interfaces": [
+                "ethernet"
+              ],
+              "power_rails": [
+                {
+                  "name": "POE_12V",
+                  "voltage": "12.0V",
+                  "switched": false
+                }
+              ],
+              "active_path_constraints": [],
+              "silkscreen": "J5/J11",
+              "pitch_mm": "2.54",
+              "voltage_nominal": "12.0V",
+              "pin_count": 8,
+              "connector_notes": "2x4P PoE 12V return header J5 (paired with J11 2x3P 48V taps, P25); pins 5-6 NC.",
+              "header_pins": [
+                {
+                  "number": 1,
+                  "name": "GND",
+                  "default_state": "gnd",
+                  "endpoint_kind": "gnd",
+                  "voltage": "0V"
+                },
+                {
+                  "number": 2,
+                  "name": "GND",
+                  "default_state": "gnd",
+                  "endpoint_kind": "gnd",
+                  "voltage": "0V"
+                },
+                {
+                  "number": 3,
+                  "name": "POE_12V",
+                  "default_state": "power",
+                  "endpoint_kind": "power",
+                  "voltage": "12.0V"
+                },
+                {
+                  "number": 4,
+                  "name": "POE_12V",
+                  "default_state": "power",
+                  "endpoint_kind": "power",
+                  "voltage": "12.0V"
+                },
+                {
+                  "number": 5,
+                  "name": "NC",
+                  "default_state": "nc_by_default",
+                  "endpoint_kind": "nc",
+                  "voltage": "0V"
+                },
+                {
+                  "number": 6,
+                  "name": "NC",
+                  "default_state": "nc_by_default",
+                  "endpoint_kind": "nc",
+                  "voltage": "0V"
+                },
+                {
+                  "number": 7,
+                  "name": "GND",
+                  "default_state": "gnd",
+                  "endpoint_kind": "gnd",
+                  "voltage": "0V"
+                },
+                {
+                  "number": 8,
+                  "name": "GND",
+                  "default_state": "gnd",
+                  "endpoint_kind": "gnd",
+                  "voltage": "0V"
+                }
+              ]
+            },
+            {
+              "id": "j10-csi0",
+              "class": "fpc_ribbon",
+              "label": "MIPI CSI0 22-Pin FPC",
+              "interfaces": [
+                "mipi_csi",
+                "i2c",
+                "gpio"
+              ],
+              "power_rails": [
+                {
+                  "name": "VSYS_3V3_EXP",
+                  "voltage": "3.3V",
+                  "switched": true
+                }
+              ],
+              "active_path_constraints": [
+                {
+                  "id": "csi0-pca9535-u5",
+                  "ic": "PCA9535 (U21) + TXS0108E (U5)",
+                  "type": "io_expander_and_level_shifter",
+                  "voltage_side_a": "1.8V",
+                  "voltage_side_b": "3.3V",
+                  "notes": "Pin 17=PCA9535@0x21:0; pin 18=GPIO3_C7 via U5."
+                }
+              ],
+              "silkscreen": "J10",
+              "pitch_mm": "0.5",
+              "voltage_nominal": "3.3V",
+              "pin_count": 22,
+              "connector_notes": "4-lane CSI0 (P20); enable cam0-rpi-v2/v3 overlay.",
+              "fpc_spec": {
+                "lanes": "4-lane D-PHY (2b030000.csi2-dphy0-hw; D0=2/3, D1=5/6, CLK=8/9, D2=11/12, D3=14/15)",
+                "mclk": "module-osc",
+                "i2c_controller_ref": "i2c7",
+                "fpc_pins": [
+                  {
+                    "number": 17,
+                    "name": "CSI0_IO1",
+                    "role": "gpio",
+                    "voltage": "3.3V",
+                    "notes": "PCA9535@0x21:0"
+                  },
+                  {
+                    "number": 18,
+                    "name": "CSI0_IO2",
+                    "role": "gpio",
+                    "voltage": "3.3V",
+                    "controller_ref": "gpio3"
+                  },
+                  {
+                    "number": 20,
+                    "name": "I2C7_SCL",
+                    "role": "i2c",
+                    "voltage": "3.3V",
+                    "controller_ref": "i2c7"
+                  },
+                  {
+                    "number": 21,
+                    "name": "I2C7_SDA",
+                    "role": "i2c",
+                    "voltage": "3.3V",
+                    "controller_ref": "i2c7"
+                  },
+                  {
+                    "number": 22,
+                    "name": "3V3_EXP",
+                    "role": "power",
+                    "voltage": "3.3V"
+                  }
+                ],
+                "control_gpios": [
+                  "CSI0_IO1: pca9535@4-0021:0 (gpiochip6:0)",
+                  "CSI0_IO2: GPIO3_C7 (gpiochip3:23 via U5)"
+                ]
+              }
+            },
+            {
+              "id": "j6-csi1",
+              "class": "fpc_ribbon",
+              "label": "MIPI CSI1 22-Pin FPC",
+              "interfaces": [
+                "mipi_csi",
+                "i2c",
+                "gpio"
+              ],
+              "power_rails": [
+                {
+                  "name": "VSYS_3V3_EXP",
+                  "voltage": "3.3V",
+                  "switched": true
+                }
+              ],
+              "active_path_constraints": [
+                {
+                  "id": "csi1-u5-txs0108e",
+                  "ic": "TXS0108E (U5)",
+                  "type": "level_shifter",
+                  "voltage_side_a": "1.8V",
+                  "voltage_side_b": "3.3V"
+                }
+              ],
+              "silkscreen": "J6",
+              "pitch_mm": "0.5",
+              "voltage_nominal": "3.3V",
+              "pin_count": 22,
+              "connector_notes": "4-lane CSI1 (P20); enable cam1-rpi-v2/v3 overlay.",
+              "fpc_spec": {
+                "lanes": "4-lane D-PHY (2b070000.csi2-dphy1-hw; D0=2/3, D1=5/6, CLK=8/9, D2=11/12, D3=14/15)",
+                "mclk": "module-osc",
+                "i2c_controller_ref": "i2c2",
+                "fpc_pins": [
+                  {
+                    "number": 17,
+                    "name": "CSI1_IO1",
+                    "role": "gpio",
+                    "voltage": "3.3V",
+                    "controller_ref": "gpio1"
+                  },
+                  {
+                    "number": 18,
+                    "name": "CSI1_IO2",
+                    "role": "gpio",
+                    "voltage": "3.3V",
+                    "controller_ref": "gpio1"
+                  },
+                  {
+                    "number": 20,
+                    "name": "I2C2_SCL",
+                    "role": "i2c",
+                    "voltage": "3.3V",
+                    "controller_ref": "i2c2"
+                  },
+                  {
+                    "number": 21,
+                    "name": "I2C2_SDA",
+                    "role": "i2c",
+                    "voltage": "3.3V",
+                    "controller_ref": "i2c2"
+                  },
+                  {
+                    "number": 22,
+                    "name": "3V3_EXP",
+                    "role": "power",
+                    "voltage": "3.3V"
+                  }
+                ],
+                "control_gpios": [
+                  "CSI1_IO1: GPIO1_D1 (gpiochip1:25 via U5)",
+                  "CSI1_IO2: GPIO1_D0 (gpiochip1:24 via U5)"
+                ]
+              }
+            },
+            {
+              "id": "j7-dsi",
+              "class": "fpc_ribbon",
+              "label": "MIPI DSI 22-Pin FPC",
+              "interfaces": [
+                "mipi_dsi",
+                "i2c",
+                "gpio"
+              ],
+              "power_rails": [
+                {
+                  "name": "VSYS_3V3_EXP",
+                  "voltage": "3.3V",
+                  "switched": true
+                }
+              ],
+              "active_path_constraints": [
+                {
+                  "id": "dsi-u5-txs0108e",
+                  "ic": "TXS0108E (U5)",
+                  "type": "level_shifter",
+                  "voltage_side_a": "1.8V",
+                  "voltage_side_b": "3.3V"
+                }
+              ],
+              "silkscreen": "J7",
+              "pitch_mm": "0.5",
+              "voltage_nominal": "3.3V",
+              "pin_count": 22,
+              "connector_notes": "4-lane DSI (P20); enable raspi-7inch-touchscreen overlay.",
+              "fpc_spec": {
+                "lanes": "4-lane D-PHY (27d80000.dsi; D0=2/3, D1=5/6, CLK=8/9, D2=11/12, D3=14/15)",
+                "i2c_controller_ref": "i2c0",
+                "fpc_pins": [
+                  {
+                    "number": 17,
+                    "name": "DSI_IO1",
+                    "role": "gpio",
+                    "voltage": "3.3V",
+                    "controller_ref": "gpio1"
+                  },
+                  {
+                    "number": 18,
+                    "name": "DSI_IO2",
+                    "role": "gpio",
+                    "voltage": "3.3V",
+                    "controller_ref": "gpio1"
+                  },
+                  {
+                    "number": 20,
+                    "name": "I2C0_SCL",
+                    "role": "i2c",
+                    "voltage": "3.3V",
+                    "controller_ref": "i2c0"
+                  },
+                  {
+                    "number": 21,
+                    "name": "I2C0_SDA",
+                    "role": "i2c",
+                    "voltage": "3.3V",
+                    "controller_ref": "i2c0"
+                  },
+                  {
+                    "number": 22,
+                    "name": "3V3_EXP",
+                    "role": "power",
+                    "voltage": "3.3V"
+                  }
+                ],
+                "control_gpios": [
+                  "DSI_IO1: GPIO1_D3 (gpiochip1:27 via U5)",
+                  "DSI_IO2: GPIO1_D2 (gpiochip1:26 via U5)"
+                ]
+              }
+            },
+            {
+              "id": "j20-m2-nvme",
+              "class": "expansion_slot",
+              "label": "M.2 Key-M NVMe Slot",
+              "interfaces": [
+                "pcie",
+                "storage"
+              ],
+              "power_rails": [
+                {
+                  "name": "VCC3V3_PCIE",
+                  "voltage": "3.3V",
+                  "switched": true
+                }
+              ],
+              "active_path_constraints": [],
+              "silkscreen": "J20",
+              "voltage_nominal": "3.3V",
+              "connector_notes": "PCIe 2.1 x1 NVMe (P19); vendor sets pcie_aspm=off.",
+              "slot_spec": {
+                "sim_slot": false,
+                "form_factor": "m.2-key-m",
+                "buses": [
+                  {
+                    "interface": "pcie",
+                    "controller_ref": "pcie0",
+                    "lanes": "x1",
+                    "bus_hint": "2a200000.pcie"
+                  }
+                ],
+                "control_gpios": [
+                  "PERSTN: GPIO2_B1",
+                  "PWREN: GPIO0_B5"
+                ],
+                "dip_switches": []
+              }
+            },
+            {
+              "id": "j21-mpcie",
+              "class": "expansion_slot",
+              "label": "Mini-PCIe (4G/LoRaWAN) + SIM",
+              "interfaces": [
+                "usb",
+                "spi",
+                "i2c",
+                "gpio"
+              ],
+              "power_rails": [
+                {
+                  "name": "VDD_LTE_3V3",
+                  "voltage": "3.3V",
+                  "switched": true
+                }
+              ],
+              "active_path_constraints": [
+                {
+                  "id": "buf-u37-tca9801",
+                  "ic": "TCA9801DGKR (U37)",
+                  "type": "i2c_buffer",
+                  "voltage_side_a": "3.3V",
+                  "voltage_side_b": "3.3V",
+                  "max_freq_hz": "400000",
+                  "direction": "bidir",
+                  "notes": "Bridges I2C4 to J21 when SW4=ON. B-side internal current source (no external B-side pull-ups; do not cascade another offset buffer)."
+                },
+                {
+                  "id": "mpcie-u22-spi3",
+                  "ic": "TXS0108ERGYR (U22)",
+                  "type": "level_shifter",
+                  "voltage_side_a": "1.8V",
+                  "voltage_side_b": "3.3V",
+                  "max_freq_hz": "70000000",
+                  "notes": "SPI3 on PCM pins shares U22 with J3:19,21,23,24."
+                }
+              ],
+              "silkscreen": "J21/J19",
+              "voltage_nominal": "3.3V",
+              "connector_notes": "USB 2.0 + SPI3 + gated I2C4 + SIM J19; NO PCIe lanes wired (P31).",
+              "slot_spec": {
+                "sim_slot": true,
+                "form_factor": "mini-pcie",
+                "buses": [
+                  {
+                    "interface": "usb",
+                    "controller_ref": "usb1",
+                    "bus_hint": "U12 GL852G P3"
+                  },
+                  {
+                    "interface": "spi",
+                    "controller_ref": "spi3",
+                    "bus_hint": "2ad20000.spi"
+                  },
+                  {
+                    "interface": "i2c",
+                    "controller_ref": "i2c4",
+                    "bus_hint": "i2c-4 via U37+SW4"
+                  }
+                ],
+                "control_gpios": [
+                  "LTE_RESET (PERST#): pca9535@4-0021:4",
+                  "LORAWAN_CS (UART_RTS): pca9535@4-0021:7",
+                  "LTE_LED_WWAN#: GPIO0_D0",
+                  "SX1261_BUSY: GPIO3_D0"
+                ],
+                "dip_switches": [
+                  {
+                    "ref": "SW4",
+                    "state": "ON",
+                    "effect": "Enables U37 TCA9801 bridging I2C4 to J21"
+                  },
+                  {
+                    "ref": "SW4",
+                    "state": "OFF",
+                    "effect": "Isolates J21 I2C from onboard I2C4"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "j18-microsd",
+              "class": "expansion_slot",
+              "label": "MicroSD / TF Slot",
+              "interfaces": [
+                "storage"
+              ],
+              "power_rails": [
+                {
+                  "name": "VCC3V3_SD_S0",
+                  "voltage": "3.3V",
+                  "max_current_ma": 1446,
+                  "switched": true
+                },
+                {
+                  "name": "VCCIO_SD_S0",
+                  "voltage": "1.8V_3.3V",
+                  "switched": true
+                }
+              ],
+              "active_path_constraints": [],
+              "silkscreen": "J18",
+              "voltage_nominal": "3.3V",
+              "connector_notes": "4-bit SD 3.0 SDR104 (P17); no eMMC/UFS on v1.0.",
+              "slot_spec": {
+                "sim_slot": false,
+                "form_factor": "microsd",
+                "buses": [
+                  {
+                    "interface": "storage",
+                    "controller_ref": "sdmmc0",
+                    "lanes": "4-bit",
+                    "bus_hint": "mmcblk1 (vendor) / mmcblk0 (edge)"
+                  }
+                ],
+                "control_gpios": [
+                  "PWREN: GPIO0_B6",
+                  "DET_L: GPIO0_A7"
+                ],
+                "dip_switches": []
+              }
+            },
+            {
+              "id": "j17-usbc-otg",
+              "class": "standard_port",
+              "label": "USB-C 3.2 Gen1 DRD + DP Alt",
+              "interfaces": [
+                "usb",
+                "dp",
+                "audio"
+              ],
+              "power_rails": [
+                {
+                  "name": "VBUS5V0_TYPEC",
+                  "voltage": "5.0V",
+                  "max_current_ma": 1000,
+                  "switched": true
+                }
+              ],
+              "active_path_constraints": [],
+              "silkscreen": "J17",
+              "voltage_nominal": "5.0V",
+              "connector_notes": "OTG + DP 1.4 Alt + MaskROM (P14); vendor gadget usb0 + ttyGS0.",
+              "port_spec": {
+                "controller_ref": "usb0",
+                "hub_or_phy": "U36 AW35615QNR (i2c4@0x22) + USBDP PHY",
+                "shared_with": "dp0 (27e40000.dp, card0-DP-1, ALSA card2)",
+                "max_capability": "USB 3.2 Gen1 5 Gbps + DP 1.4 Alt"
+              }
+            },
+            {
+              "id": "j16-usb3-stack",
+              "class": "standard_port",
+              "label": "Dual USB-A (USB 3.2 + USB 2.0)",
+              "interfaces": [
+                "usb"
+              ],
+              "power_rails": [
+                {
+                  "name": "VCC5V0_USB30_HOST",
+                  "voltage": "5.0V",
+                  "max_current_ma": 1446,
+                  "switched": true
+                }
+              ],
+              "active_path_constraints": [],
+              "silkscreen": "J16",
+              "voltage_nominal": "5.0V",
+              "connector_notes": "P0=USB3+USB2 (U12 P1), P1=USB2 (U12 P2) (P15).",
+              "port_spec": {
+                "controller_ref": "usb1",
+                "hub_or_phy": "U12 GL852G (P1-P2) + direct USB3 SS",
+                "shared_with": "J15 (U16) and J21 USB",
+                "max_capability": "1x 5 Gbps + 1x 480 Mbps"
+              }
+            },
+            {
+              "id": "j15-usb2-stack",
+              "class": "standard_port",
+              "label": "Dual USB 2.0 Type-A",
+              "interfaces": [
+                "usb"
+              ],
+              "power_rails": [
+                {
+                  "name": "VCC5V0_USB_HOST1",
+                  "voltage": "5.0V",
+                  "max_current_ma": 1000,
+                  "switched": true
+                }
+              ],
+              "active_path_constraints": [],
+              "silkscreen": "J15",
+              "voltage_nominal": "5.0V",
+              "connector_notes": "2x USB 2.0 via cascaded U16 GL852G (P15).",
+              "port_spec": {
+                "controller_ref": "usb1",
+                "hub_or_phy": "U12 GL852G (P4) -> U16 GL852G (P3-P4)",
+                "shared_with": "J16 USB2 and J21 USB",
+                "max_capability": "2x 480 Mbps shared"
+              }
+            },
+            {
+              "id": "j12-hdmi-tx",
+              "class": "standard_port",
+              "label": "HDMI 2.1 Type-A TX",
+              "interfaces": [
+                "hdmi",
+                "audio"
+              ],
+              "power_rails": [
+                {
+                  "name": "VCC5V_HDMI_TX",
+                  "voltage": "5.0V",
+                  "switched": false
+                }
+              ],
+              "active_path_constraints": [],
+              "silkscreen": "J12",
+              "voltage_nominal": "5.0V",
+              "connector_notes": "HDMI TX (P21); card0-HDMI-A-1, DDC i2c-10, ALSA card1.",
+              "port_spec": {
+                "controller_ref": "hdmi0",
+                "hub_or_phy": "HDPTX PHY (FRL EN GPIO4_C6)",
+                "max_capability": "HDMI 2.1 4K@120Hz (VP0), CEC, Audio"
+              }
+            },
+            {
+              "id": "j13-gbe0",
+              "class": "standard_port",
+              "label": "Gigabit Ethernet 0 (RJ45)",
+              "interfaces": [
+                "ethernet"
+              ],
+              "power_rails": [],
+              "active_path_constraints": [],
+              "silkscreen": "J13-P0",
+              "voltage_nominal": "3.3V",
+              "connector_notes": "GMAC0 RGMII (P23/P25); netdev end0.",
+              "port_spec": {
+                "controller_ref": "gmac0",
+                "hub_or_phy": "U15 RTL8211F-CG (MDIO 0x01, RST GPIO2_B3)",
+                "max_capability": "10/100/1000 Mbps"
+              }
+            },
+            {
+              "id": "j13-gbe1",
+              "class": "standard_port",
+              "label": "Gigabit Ethernet 1 (RJ45)",
+              "interfaces": [
+                "ethernet"
+              ],
+              "power_rails": [],
+              "active_path_constraints": [],
+              "silkscreen": "J13-P1",
+              "voltage_nominal": "3.3V",
+              "connector_notes": "GMAC1 RGMII (P24/P25); netdev end1.",
+              "port_spec": {
+                "controller_ref": "gmac1",
+                "hub_or_phy": "U14 RTL8211F-CG (MDIO 0x00, RST GPIO2_B4)",
+                "max_capability": "10/100/1000 Mbps"
+              }
+            },
+            {
+              "id": "j4-audio-jack",
+              "class": "standard_port",
+              "label": "3.5mm Headset Audio Jack",
+              "interfaces": [
+                "audio",
+                "i2s"
+              ],
+              "power_rails": [],
+              "active_path_constraints": [],
+              "silkscreen": "J4",
+              "voltage_nominal": "3.3V",
+              "connector_notes": "ES8311 headset (P26); ALSA card0 rockchip-es8311.",
+              "port_spec": {
+                "controller_ref": "sai1",
+                "hub_or_phy": "U3 ES8311 (i2c4@0x18), EN GPIO2_A6, DET GPIO2_B7",
+                "max_capability": "24-bit 8-96 kHz ADC/DAC"
+              }
+            }
+          ],
+          "conflict_groups": [
+            {
+              "id": "cg-spi3-uart5-mpcie",
+              "severity": "hard",
+              "description": "SPI3 (2ad20000.spi) and UART5 mux on J3:19,21,23,24 AND wire in parallel to J21 Mini-PCIe PCM.",
+              "members": [
+                {
+                  "connector_ref": "j3-40pin",
+                  "pin": "19,21,23,24",
+                  "signal": "SPI3_M1/UART5_M0"
+                },
+                {
+                  "connector_ref": "j21-mpcie",
+                  "pin": "PCM",
+                  "signal": "SPI3_M1"
+                }
+              ]
+            },
+            {
+              "id": "cg-i2c4-onboard-mpcie",
+              "severity": "hard",
+              "description": "I2C4 (2ac70000.i2c) on J3:27,28 shares bus with ES8311@0x18, PCA9535@0x21, AW35615@0x22, PCF8563@0x51, AT24C256@0x57, and J21 (SW4=ON).",
+              "members": [
+                {
+                  "connector_ref": "j3-40pin",
+                  "pin": "27,28",
+                  "signal": "I2C4_M3_3V3"
+                },
+                {
+                  "connector_ref": "j21-mpcie",
+                  "pin": "I2C",
+                  "signal": "MINIPCIE_I2C"
+                }
+              ]
+            },
+            {
+              "id": "cg-uart0-debug",
+              "severity": "warning",
+              "description": "J3:8,10 carry UART0 serial console (ttyFIQ0 vendor / ttyS0 edge, 1500000n8).",
+              "members": [
+                {
+                  "connector_ref": "j3-40pin",
+                  "pin": "8,10",
+                  "signal": "UART0_M0_DEBUG"
+                }
+              ]
+            },
+            {
+              "id": "cg-vsys-3v3-exp",
+              "severity": "warning",
+              "description": "VSYS_3V3_EXP (GPIO2_A7) supplies J3, J6/J7/J10 MIPI, U21 PCA9535, U22/U5 TXS0108E, LED2, and J21 Mini-PCIe.",
+              "members": [
+                {
+                  "connector_ref": "j3-40pin",
+                  "pin": "1,17",
+                  "signal": "VSYS_3V3_EXP"
+                },
+                {
+                  "connector_ref": "j10-csi0",
+                  "pin": "22",
+                  "signal": "VSYS_3V3_EXP"
+                },
+                {
+                  "connector_ref": "j6-csi1",
+                  "pin": "22",
+                  "signal": "VSYS_3V3_EXP"
+                },
+                {
+                  "connector_ref": "j7-dsi",
+                  "pin": "22",
+                  "signal": "VSYS_3V3_EXP"
+                },
+                {
+                  "connector_ref": "j21-mpcie",
+                  "pin": "VCC_3V3",
+                  "signal": "VDD_LTE_3V3"
+                }
+              ]
+            },
+            {
+              "id": "cg-usb1-hub-bandwidth",
+              "severity": "warning",
+              "description": "J16, J15 (via U16), and J21 share the single 480 Mbps USB1 USB 2.0 root via U12 GL852G.",
+              "members": [
+                {
+                  "connector_ref": "j16-usb3-stack",
+                  "signal": "U12_P1_P2"
+                },
+                {
+                  "connector_ref": "j15-usb2-stack",
+                  "signal": "U16_P3_P4"
+                },
+                {
+                  "connector_ref": "j21-mpcie",
+                  "signal": "U12_P3"
+                }
+              ]
+            }
+          ],
+          "dt_discrepancies": [
+            {
+              "id": "disc-vendor-40pin-disabled",
+              "branch": "vendor",
+              "status": "disabled_by_default",
+              "description": "Vendor DTB disables I2C3, UART3, UART5, CAN0, CAN1, PWM2_CH6; SPI3 (/dev/spidev3.1) is enabled.",
+              "connector_ref": "j3-40pin",
+              "resolution": "Enable recomputer-rk3576-devkit-40pin-* overlay."
+            },
+            {
+              "id": "disc-edge-spi3-disabled",
+              "branch": "edge",
+              "status": "disabled_by_default",
+              "description": "Edge DTS enables I2C3 by default while disabling SPI3 and UART5.",
+              "connector_ref": "j3-40pin",
+              "resolution": "Apply spi3/uart5 overlay on edge."
+            },
+            {
+              "id": "disc-edge-mpcie-spi3-disabled",
+              "branch": "edge",
+              "status": "disabled_by_default",
+              "description": "Edge DTS disables SPI3 (shared with J3) by default, leaving Mini-PCIe LoRaWAN SPI inactive.",
+              "connector_ref": "j21-mpcie",
+              "resolution": "Apply spi3 overlay on edge."
+            },
+            {
+              "id": "disc-vendor-gpio-line-names",
+              "branch": "vendor",
+              "status": "mismatch",
+              "description": "Vendor gpio-line-names have stale PIN_* labels (e.g. gpiochip1:22 'PIN_5' is wifi_reg_on, gpiochip2:14 'PIN_16' is vcc5v0-otg).",
+              "connector_ref": "j3-40pin",
+              "resolution": "Use schematic GPIOx_Yy bank/offset, not gpioinfo PIN_* labels."
+            },
+            {
+              "id": "disc-vendor-csi0-disabled",
+              "branch": "vendor",
+              "status": "disabled_by_default",
+              "description": "CSI0 (rkcif/rkisp/dphy0/i2c7) disabled by default; /dev/video* absent until overlay loaded.",
+              "connector_ref": "j10-csi0",
+              "resolution": "Enable cam0-rpi-v2 or cam0-rpi-v3 overlay."
+            },
+            {
+              "id": "disc-vendor-csi1-disabled",
+              "branch": "vendor",
+              "status": "disabled_by_default",
+              "description": "CSI1 (rkcif/rkisp/dphy1/i2c2) disabled by default; /dev/video* absent until overlay loaded.",
+              "connector_ref": "j6-csi1",
+              "resolution": "Enable cam1-rpi-v2 or cam1-rpi-v3 overlay."
+            },
+            {
+              "id": "disc-vendor-dsi-disabled",
+              "branch": "vendor",
+              "status": "disabled_by_default",
+              "description": "MIPI DSI (27d80000.dsi, i2c0) disabled by default in vendor DTB.",
+              "connector_ref": "j7-dsi",
+              "resolution": "Enable raspi-7inch-touchscreen overlay."
+            },
+            {
+              "id": "disc-vendor-usbc-gadget",
+              "branch": "vendor",
+              "status": "occupied_by_kernel",
+              "description": "Vendor binds J17 USB-C to usbdevice-gadget-rk (usb0 + ttyGS0).",
+              "connector_ref": "j17-usbc-otg",
+              "resolution": "Disable usbdevice.service for USB Host mode."
+            },
+            {
+              "id": "disc-vendor-hdmi-udev-name",
+              "branch": "vendor",
+              "status": "mismatch",
+              "description": "90-naming-audios.rules matches platform-hdmi0-sound, but live device is hdmi-sound (ALSA card1 rockchip-hdmi0).",
+              "connector_ref": "j12-hdmi-tx",
+              "resolution": "Match ALSA rockchip-hdmi0 or platform-hdmi-sound."
+            },
+            {
+              "id": "disc-vendor-watchdog-disabled",
+              "branch": "vendor",
+              "status": "disabled_by_default",
+              "description": "watchdog@2ace0000 disabled (/dev/watchdog* absent); LED2 exposes blue only (R/G raw on gpiochip6:8,10); EEPROM 4-00572/nvmem is 0600 (blank 0xFF falls back to armbianEnv.txt).",
+              "resolution": "Enable watchdog@2ace0000 via overlay; drive R/G LEDs via libgpiod."
+            }
+          ]
+        }
+      },
+      "images": {
+        "recomputer-rk3576-devkit-edge": {
+          "id": "recomputer-rk3576-devkit-edge",
+          "schema_version": "1.0.0",
+          "sources": [
+            {
+              "kind": "armbian_source",
+              "path_or_url": "references/armbian-build/config/boards/recomputer-rk3576-devkit.conf",
+              "locator": "L44-L88, L159-L297",
+              "note": "Non-vendor/edge branch DTB, mainline U-Boot v2026.07, SPI NOR fw_env.config, bluez"
+            },
+            {
+              "kind": "device_tree",
+              "path_or_url": "references/armbian-build/patch/kernel/archive/rockchip64-7.4/dt/rk3576-recomputer-devkit.dts",
+              "locator": "L1-L1334",
+              "note": "Mainline edge DTS: hyphenated compatible, i2c3 enabled, spi3/uart5 disabled, 3 RGB LEDs"
+            }
+          ],
+          "scope": {
+            "soc": "rk3576",
+            "board": "recomputer-rk3576-devkit",
+            "image": "recomputer-rk3576-devkit-edge",
+            "branch": "edge",
+            "note": "Documented from Armbian source and mainline DTS; not live-calibrated on physical board."
+          },
+          "depends_on": [],
+          "board_ref": "recomputer-rk3576-devkit",
+          "branch": "edge",
+          "kernel_version": "rockchip64-edge (mainline 7.3/7.4 series)",
+          "armbian_version": "26.x-edge (source-documented)",
+          "fdt_file": "rockchip/rk3576-recomputer-devkit.dtb",
+          "overlay_prefix": "recomputer-rk3576-devkit",
+          "default_overlays": [],
+          "preinstalled_packages": [
+            "aic8800-sdio-dkms",
+            "libubootenv-tool",
+            "rfkill",
+            "bluez",
+            "bluez-tools"
+          ],
+          "system_policies": [
+            "Mainline DT compatible uses hyphens: 'seeed,recomputer-rk3576-devkit' and 'rockchip,rk3576'; DTB filename differs from vendor (rk3576-recomputer-devkit.dtb)",
+            "Mainline U-Boot v2026.07 (recomputer-rk3576_defconfig) stores U-Boot env in SPI NOR (/dev/mtd0 offset 0xc00000 size 0x20000 via /etc/fw_env.config) and uses boot order mmc0 -> nvme -> usb -> pxe -> dhcp",
+            "Suspend and hibernation disabled via /etc/systemd/sleep.conf.d/nosuspend.conf (AllowSuspend=no)",
+            "Bluetooth uses stock Debian bluez + aic-bluetooth.service on /dev/ttyS4 (replaces vendor fcs960k-aic-bluez); no usbdevice-gadget-rk by default",
+            "Serial console uses standard uart0 (stdout-path serial0:1500000n8 -> ttyS0 on J3 pins 8/10) instead of vendor fiq_debugger ttyFIQ0",
+            "In mainline DTS, 40-pin i2c3 (2ac60000.i2c) is enabled by default while spi3 (2ad20000.spi) and uart5 (2ad80000.serial) are disabled by default",
+            "All three RGB channels of LED2 (PCA9535 lines 8/9/10) are bound to gpio-leds (red:indicator, blue:heartbeat, green:indicator)"
+          ]
+        },
+        "recomputer-rk3576-devkit-vendor": {
+          "id": "recomputer-rk3576-devkit-vendor",
+          "schema_version": "1.0.0",
+          "sources": [
+            {
+              "kind": "armbian_source",
+              "path_or_url": "references/armbian-build/config/boards/recomputer-rk3576-devkit.conf",
+              "locator": "L1-L172",
+              "note": "Vendor branch board configuration, GPU panfrost stack, udev audio naming, suspend disable"
+            },
+            {
+              "kind": "armbian_source",
+              "path_or_url": "references/armbian-build/config/bootscripts/boot-seeed-rk35xx.cmd",
+              "locator": "L1-L231",
+              "note": "Seeed vendor bootscript with EEPROM auto-DTB select and armbianEnv.txt.dist fallback"
+            },
+            {
+              "kind": "armbian_source",
+              "path_or_url": "references/armbian-build/config/sources/vendors/seeed-studio/recomputer-rk35xx-common.inc",
+              "locator": "L1-L552",
+              "note": "USB gadget ACM+RNDIS, fcs960k-aic-bluez, Mesa cleanup"
+            },
+            {
+              "kind": "board_observation",
+              "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+              "locator": "/etc/armbian-release, /boot/armbianEnv.txt, /boot/dtb/rockchip/overlay/",
+              "note": "Live calibration on Armbian 26.11.0-trunk / 6.1.172-vendor-rk35xx"
+            }
+          ],
+          "scope": {
+            "soc": "rk3576",
+            "board": "recomputer-rk3576-devkit",
+            "image": "recomputer-rk3576-devkit-vendor",
+            "branch": "vendor"
+          },
+          "depends_on": [],
+          "board_ref": "recomputer-rk3576-devkit",
+          "branch": "vendor",
+          "kernel_version": "6.1.172-vendor-rk35xx",
+          "armbian_version": "26.11.0-trunk",
+          "fdt_file": "rockchip/rk3576-recomputer-rk3576-devkit.dtb",
+          "overlay_prefix": "recomputer-rk3576-devkit rk3576",
+          "default_overlays": [],
+          "preinstalled_packages": [
+            "aic8800-sdio-dkms",
+            "usbdevice-gadget-rk",
+            "fcs960k-aic-bluez",
+            "camera-engine-rkaiq-rk3576",
+            "dnsmasq",
+            "net-tools",
+            "rfkill",
+            "pulseaudio-module-bluetooth",
+            "fail2ban",
+            "libegl-mesa0",
+            "gpiod",
+            "i2c-tools",
+            "alsa-utils"
+          ],
+          "system_policies": [
+            "DT compatible string uses spaces: 'seeed,recomputer rk3576 devkit' (followed by 'rockchip,rk3576'); match case-insensitively without assuming hyphens",
+            "GPU uses open-source panfrost (27800000.gpu -> /dev/dri/card2, renderD130) with Mesa userspace; closed libmali-bifrost is skipped and incompatible",
+            "Suspend and hibernation disabled via /etc/systemd/sleep.conf.d/nosuspend.conf and 00-disable.conf (AllowSuspend=no)",
+            "USB-C OTG (23000000.usb) runs usbdevice-gadget-rk by default: usb0 (192.168.42.1/24 + dnsmasq DHCP) and serial-getty@ttyGS0",
+            "Serial consoles: ttyFIQ0 (1500000n8 on J3 pins 8/10) and ttyGS0 (USB-C ACM); extraargs=pcie_aspm=off",
+            "40-pin SPI3 (/dev/spidev3.1 on 2ad20000.spi) is enabled by default; 40-pin I2C3, UART3, UART5, CAN0, CAN1, PWM2_CH6, CSI0/CSI1, and DSI are disabled by default until enabled via /boot/dtb/rockchip/overlay/recomputer-rk3576-devkit-*.dtbo",
+            "ALSA cards: card0 rockchip-es8311 (platform-es8311-sound), card1 rockchip-hdmi0 (platform-hdmi-sound; note udev rule 90-naming-audios.rules checks platform-hdmi0-sound), card2 rockchip-dp0 (platform-dp0-sound)",
+            "SPI NOR (/dev/mtd0, 16MB loader on 2a340000.spi / spi5) is exposed; /etc/fw_env.config targets /dev/mmcblk1 (0x3f8000/0x3f0000, size 0x8000)",
+            "Available board overlays: 40pin-can0, 40pin-can1, 40pin-i2c3, 40pin-pwm2-ch6, 40pin-uart3, 40pin-uart5, cam0-rpi-v2, cam0-rpi-v3, cam1-rpi-v2, cam1-rpi-v3, dp-4k, halow-wifi, raspi-7inch-touchscreen"
+          ]
+        }
+      },
+      "verified_records": []
+    }
+  },
+  "connectors_index": [
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j3-40pin",
+      "connector_class": "pin_header",
+      "label": "40-Pin CM5 Header",
+      "interfaces": [
+        "gpio",
+        "i2c",
+        "spi",
+        "uart",
+        "can",
+        "pwm",
+        "i2s"
+      ],
+      "voltage_nominal": "3.3V",
+      "support_state": "documented",
+      "related_topics": []
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j9-fan",
+      "connector_class": "pin_header",
+      "label": "4-Pin 5V PWM Fan",
+      "interfaces": [
+        "fan",
+        "pwm"
+      ],
+      "voltage_nominal": "5.0V",
+      "support_state": "documented",
+      "related_topics": []
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j8-rtc-bat",
+      "connector_class": "pin_header",
+      "label": "2-Pin RTC Battery",
+      "interfaces": [
+        "rtc"
+      ],
+      "voltage_nominal": "3.0V",
+      "support_state": "documented",
+      "related_topics": []
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j22-dc12v-aux",
+      "connector_class": "pin_header",
+      "label": "4-Pin 12V Aux Power",
+      "interfaces": [],
+      "voltage_nominal": "12.0V",
+      "support_state": "documented",
+      "related_topics": []
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j5-poe-power",
+      "connector_class": "pin_header",
+      "label": "PoE Module Power Header",
+      "interfaces": [
+        "ethernet"
+      ],
+      "voltage_nominal": "12.0V",
+      "support_state": "documented",
+      "related_topics": []
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j10-csi0",
+      "connector_class": "fpc_ribbon",
+      "label": "MIPI CSI0 22-Pin FPC",
+      "interfaces": [
+        "mipi_csi",
+        "i2c",
+        "gpio"
+      ],
+      "voltage_nominal": "3.3V",
+      "support_state": "documented",
+      "related_topics": []
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j6-csi1",
+      "connector_class": "fpc_ribbon",
+      "label": "MIPI CSI1 22-Pin FPC",
+      "interfaces": [
+        "mipi_csi",
+        "i2c",
+        "gpio"
+      ],
+      "voltage_nominal": "3.3V",
+      "support_state": "documented",
+      "related_topics": []
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j7-dsi",
+      "connector_class": "fpc_ribbon",
+      "label": "MIPI DSI 22-Pin FPC",
+      "interfaces": [
+        "mipi_dsi",
+        "i2c",
+        "gpio"
+      ],
+      "voltage_nominal": "3.3V",
+      "support_state": "documented",
+      "related_topics": []
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j20-m2-nvme",
+      "connector_class": "expansion_slot",
+      "label": "M.2 Key-M NVMe Slot",
+      "interfaces": [
+        "pcie",
+        "storage"
+      ],
+      "voltage_nominal": "3.3V",
+      "support_state": "documented",
+      "related_topics": []
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j21-mpcie",
+      "connector_class": "expansion_slot",
+      "label": "Mini-PCIe (4G/LoRaWAN) + SIM",
+      "interfaces": [
+        "usb",
+        "spi",
+        "i2c",
+        "gpio"
+      ],
+      "voltage_nominal": "3.3V",
+      "support_state": "documented",
+      "related_topics": []
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j18-microsd",
+      "connector_class": "expansion_slot",
+      "label": "MicroSD / TF Slot",
+      "interfaces": [
+        "storage"
+      ],
+      "voltage_nominal": "3.3V",
+      "support_state": "documented",
+      "related_topics": []
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j17-usbc-otg",
+      "connector_class": "standard_port",
+      "label": "USB-C 3.2 Gen1 DRD + DP Alt",
+      "interfaces": [
+        "usb",
+        "dp",
+        "audio"
+      ],
+      "voltage_nominal": "5.0V",
+      "support_state": "documented",
+      "related_topics": []
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j16-usb3-stack",
+      "connector_class": "standard_port",
+      "label": "Dual USB-A (USB 3.2 + USB 2.0)",
+      "interfaces": [
+        "usb"
+      ],
+      "voltage_nominal": "5.0V",
+      "support_state": "documented",
+      "related_topics": []
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j15-usb2-stack",
+      "connector_class": "standard_port",
+      "label": "Dual USB 2.0 Type-A",
+      "interfaces": [
+        "usb"
+      ],
+      "voltage_nominal": "5.0V",
+      "support_state": "documented",
+      "related_topics": []
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j12-hdmi-tx",
+      "connector_class": "standard_port",
+      "label": "HDMI 2.1 Type-A TX",
+      "interfaces": [
+        "hdmi",
+        "audio"
+      ],
+      "voltage_nominal": "5.0V",
+      "support_state": "documented",
+      "related_topics": []
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j13-gbe0",
+      "connector_class": "standard_port",
+      "label": "Gigabit Ethernet 0 (RJ45)",
+      "interfaces": [
+        "ethernet"
+      ],
+      "voltage_nominal": "3.3V",
+      "support_state": "documented",
+      "related_topics": []
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j13-gbe1",
+      "connector_class": "standard_port",
+      "label": "Gigabit Ethernet 1 (RJ45)",
+      "interfaces": [
+        "ethernet"
+      ],
+      "voltage_nominal": "3.3V",
+      "support_state": "documented",
+      "related_topics": []
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j4-audio-jack",
+      "connector_class": "standard_port",
+      "label": "3.5mm Headset Audio Jack",
+      "interfaces": [
+        "audio",
+        "i2s"
+      ],
+      "voltage_nominal": "3.3V",
+      "support_state": "documented",
+      "related_topics": []
+    }
+  ],
+  "peripherals": {},
+  "stacks": {},
+  "support_matrix": [
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j3-40pin",
+      "connector_class": "pin_header",
+      "image_id": null,
+      "peripheral_id": null,
+      "stack_id": null,
+      "support_state": "documented",
+      "verified_id": null,
+      "stale_deps": [],
+      "sources": [
+        {
+          "kind": "schematic",
+          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+          "locator": "P11-P31"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
+          "locator": "p.1, p.6, p.8"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
+          "locator": "p.1"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
+          "locator": "p.1-p.2"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "live 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "reason": "Schematic and datasheet documented; no physical external I/O record"
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j9-fan",
+      "connector_class": "pin_header",
+      "image_id": null,
+      "peripheral_id": null,
+      "stack_id": null,
+      "support_state": "documented",
+      "verified_id": null,
+      "stale_deps": [],
+      "sources": [
+        {
+          "kind": "schematic",
+          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+          "locator": "P11-P31"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
+          "locator": "p.1, p.6, p.8"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
+          "locator": "p.1"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
+          "locator": "p.1-p.2"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "live 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "reason": "Schematic and datasheet documented; no physical external I/O record"
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j8-rtc-bat",
+      "connector_class": "pin_header",
+      "image_id": null,
+      "peripheral_id": null,
+      "stack_id": null,
+      "support_state": "documented",
+      "verified_id": null,
+      "stale_deps": [],
+      "sources": [
+        {
+          "kind": "schematic",
+          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+          "locator": "P11-P31"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
+          "locator": "p.1, p.6, p.8"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
+          "locator": "p.1"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
+          "locator": "p.1-p.2"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "live 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "reason": "Schematic and datasheet documented; no physical external I/O record"
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j22-dc12v-aux",
+      "connector_class": "pin_header",
+      "image_id": null,
+      "peripheral_id": null,
+      "stack_id": null,
+      "support_state": "documented",
+      "verified_id": null,
+      "stale_deps": [],
+      "sources": [
+        {
+          "kind": "schematic",
+          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+          "locator": "P11-P31"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
+          "locator": "p.1, p.6, p.8"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
+          "locator": "p.1"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
+          "locator": "p.1-p.2"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "live 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "reason": "Schematic and datasheet documented; no physical external I/O record"
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j5-poe-power",
+      "connector_class": "pin_header",
+      "image_id": null,
+      "peripheral_id": null,
+      "stack_id": null,
+      "support_state": "documented",
+      "verified_id": null,
+      "stale_deps": [],
+      "sources": [
+        {
+          "kind": "schematic",
+          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+          "locator": "P11-P31"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
+          "locator": "p.1, p.6, p.8"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
+          "locator": "p.1"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
+          "locator": "p.1-p.2"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "live 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "reason": "Schematic and datasheet documented; no physical external I/O record"
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j10-csi0",
+      "connector_class": "fpc_ribbon",
+      "image_id": null,
+      "peripheral_id": null,
+      "stack_id": null,
+      "support_state": "documented",
+      "verified_id": null,
+      "stale_deps": [],
+      "sources": [
+        {
+          "kind": "schematic",
+          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+          "locator": "P11-P31"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
+          "locator": "p.1, p.6, p.8"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
+          "locator": "p.1"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
+          "locator": "p.1-p.2"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "live 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "reason": "Schematic and datasheet documented; no physical external I/O record"
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j6-csi1",
+      "connector_class": "fpc_ribbon",
+      "image_id": null,
+      "peripheral_id": null,
+      "stack_id": null,
+      "support_state": "documented",
+      "verified_id": null,
+      "stale_deps": [],
+      "sources": [
+        {
+          "kind": "schematic",
+          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+          "locator": "P11-P31"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
+          "locator": "p.1, p.6, p.8"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
+          "locator": "p.1"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
+          "locator": "p.1-p.2"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "live 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "reason": "Schematic and datasheet documented; no physical external I/O record"
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j7-dsi",
+      "connector_class": "fpc_ribbon",
+      "image_id": null,
+      "peripheral_id": null,
+      "stack_id": null,
+      "support_state": "documented",
+      "verified_id": null,
+      "stale_deps": [],
+      "sources": [
+        {
+          "kind": "schematic",
+          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+          "locator": "P11-P31"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
+          "locator": "p.1, p.6, p.8"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
+          "locator": "p.1"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
+          "locator": "p.1-p.2"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "live 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "reason": "Schematic and datasheet documented; no physical external I/O record"
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j20-m2-nvme",
+      "connector_class": "expansion_slot",
+      "image_id": null,
+      "peripheral_id": null,
+      "stack_id": null,
+      "support_state": "documented",
+      "verified_id": null,
+      "stale_deps": [],
+      "sources": [
+        {
+          "kind": "schematic",
+          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+          "locator": "P11-P31"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
+          "locator": "p.1, p.6, p.8"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
+          "locator": "p.1"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
+          "locator": "p.1-p.2"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "live 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "reason": "Schematic and datasheet documented; no physical external I/O record"
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j21-mpcie",
+      "connector_class": "expansion_slot",
+      "image_id": null,
+      "peripheral_id": null,
+      "stack_id": null,
+      "support_state": "documented",
+      "verified_id": null,
+      "stale_deps": [],
+      "sources": [
+        {
+          "kind": "schematic",
+          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+          "locator": "P11-P31"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
+          "locator": "p.1, p.6, p.8"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
+          "locator": "p.1"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
+          "locator": "p.1-p.2"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "live 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "reason": "Schematic and datasheet documented; no physical external I/O record"
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j18-microsd",
+      "connector_class": "expansion_slot",
+      "image_id": null,
+      "peripheral_id": null,
+      "stack_id": null,
+      "support_state": "documented",
+      "verified_id": null,
+      "stale_deps": [],
+      "sources": [
+        {
+          "kind": "schematic",
+          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+          "locator": "P11-P31"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
+          "locator": "p.1, p.6, p.8"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
+          "locator": "p.1"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
+          "locator": "p.1-p.2"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "live 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "reason": "Schematic and datasheet documented; no physical external I/O record"
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j17-usbc-otg",
+      "connector_class": "standard_port",
+      "image_id": null,
+      "peripheral_id": null,
+      "stack_id": null,
+      "support_state": "documented",
+      "verified_id": null,
+      "stale_deps": [],
+      "sources": [
+        {
+          "kind": "schematic",
+          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+          "locator": "P11-P31"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
+          "locator": "p.1, p.6, p.8"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
+          "locator": "p.1"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
+          "locator": "p.1-p.2"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "live 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "reason": "Schematic and datasheet documented; no physical external I/O record"
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j16-usb3-stack",
+      "connector_class": "standard_port",
+      "image_id": null,
+      "peripheral_id": null,
+      "stack_id": null,
+      "support_state": "documented",
+      "verified_id": null,
+      "stale_deps": [],
+      "sources": [
+        {
+          "kind": "schematic",
+          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+          "locator": "P11-P31"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
+          "locator": "p.1, p.6, p.8"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
+          "locator": "p.1"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
+          "locator": "p.1-p.2"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "live 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "reason": "Schematic and datasheet documented; no physical external I/O record"
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j15-usb2-stack",
+      "connector_class": "standard_port",
+      "image_id": null,
+      "peripheral_id": null,
+      "stack_id": null,
+      "support_state": "documented",
+      "verified_id": null,
+      "stale_deps": [],
+      "sources": [
+        {
+          "kind": "schematic",
+          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+          "locator": "P11-P31"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
+          "locator": "p.1, p.6, p.8"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
+          "locator": "p.1"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
+          "locator": "p.1-p.2"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "live 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "reason": "Schematic and datasheet documented; no physical external I/O record"
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j12-hdmi-tx",
+      "connector_class": "standard_port",
+      "image_id": null,
+      "peripheral_id": null,
+      "stack_id": null,
+      "support_state": "documented",
+      "verified_id": null,
+      "stale_deps": [],
+      "sources": [
+        {
+          "kind": "schematic",
+          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+          "locator": "P11-P31"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
+          "locator": "p.1, p.6, p.8"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
+          "locator": "p.1"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
+          "locator": "p.1-p.2"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "live 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "reason": "Schematic and datasheet documented; no physical external I/O record"
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j13-gbe0",
+      "connector_class": "standard_port",
+      "image_id": null,
+      "peripheral_id": null,
+      "stack_id": null,
+      "support_state": "documented",
+      "verified_id": null,
+      "stale_deps": [],
+      "sources": [
+        {
+          "kind": "schematic",
+          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+          "locator": "P11-P31"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
+          "locator": "p.1, p.6, p.8"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
+          "locator": "p.1"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
+          "locator": "p.1-p.2"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "live 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "reason": "Schematic and datasheet documented; no physical external I/O record"
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j13-gbe1",
+      "connector_class": "standard_port",
+      "image_id": null,
+      "peripheral_id": null,
+      "stack_id": null,
+      "support_state": "documented",
+      "verified_id": null,
+      "stale_deps": [],
+      "sources": [
+        {
+          "kind": "schematic",
+          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+          "locator": "P11-P31"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
+          "locator": "p.1, p.6, p.8"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
+          "locator": "p.1"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
+          "locator": "p.1-p.2"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "live 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "reason": "Schematic and datasheet documented; no physical external I/O record"
+    },
+    {
+      "soc": "rk3576",
+      "board": "recomputer-rk3576-devkit",
+      "revision": "v1.0",
+      "connector_id": "j4-audio-jack",
+      "connector_class": "standard_port",
+      "image_id": null,
+      "peripheral_id": null,
+      "stack_id": null,
+      "support_state": "documented",
+      "verified_id": null,
+      "stale_deps": [],
+      "sources": [
+        {
+          "kind": "schematic",
+          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
+          "locator": "P11-P31"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
+          "locator": "p.1, p.6, p.8"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
+          "locator": "p.1, p.6"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
+          "locator": "p.1"
+        },
+        {
+          "kind": "datasheet",
+          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
+          "locator": "p.1-p.2"
+        },
+        {
+          "kind": "board_observation",
+          "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
+          "locator": "live 6.1.172-vendor-rk35xx"
+        }
+      ],
+      "reason": "Schematic and datasheet documented; no physical external I/O record"
+    }
+  ]
+}

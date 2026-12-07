@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<image id="recomputer-rk3576-devkit-edge" schema_version="1.0.0" board_ref="recomputer-rk3576-devkit" branch="edge">
+  <sources>
+    <source kind="armbian_source" path_or_url="references/armbian-build/config/boards/recomputer-rk3576-devkit.conf" locator="L44-L88, L159-L297" note="Non-vendor/edge branch DTB, mainline U-Boot v2026.07, SPI NOR fw_env.config, bluez"/>
+    <source kind="device_tree" path_or_url="references/armbian-build/patch/kernel/archive/rockchip64-7.4/dt/rk3576-recomputer-devkit.dts" locator="L1-L1334" note="Mainline edge DTS: hyphenated compatible, i2c3 enabled, spi3/uart5 disabled, 3 RGB LEDs"/>
+  </sources>
+  <scope soc="rk3576" board="recomputer-rk3576-devkit" image="recomputer-rk3576-devkit-edge" branch="edge" note="Documented from Armbian source and mainline DTS; not live-calibrated on physical board."/>
+  <kernel_version>rockchip64-edge (mainline 7.3/7.4 series)</kernel_version>
+  <armbian_version>26.x-edge (source-documented)</armbian_version>
+  <fdt_file>rockchip/rk3576-recomputer-devkit.dtb</fdt_file>
+  <overlay_prefix>recomputer-rk3576-devkit</overlay_prefix>
+  <default_overlays/>
+  <preinstalled_packages>
+    <item>aic8800-sdio-dkms</item>
+    <item>libubootenv-tool</item>
+    <item>rfkill</item>
+    <item>bluez</item>
+    <item>bluez-tools</item>
+  </preinstalled_packages>
+  <system_policies>
+    <item>Mainline DT compatible uses hyphens: 'seeed,recomputer-rk3576-devkit' and 'rockchip,rk3576'; DTB filename differs from vendor (rk3576-recomputer-devkit.dtb)</item>
+    <item>Mainline U-Boot v2026.07 (recomputer-rk3576_defconfig) stores U-Boot env in SPI NOR (/dev/mtd0 offset 0xc00000 size 0x20000 via /etc/fw_env.config) and uses boot order mmc0 -> nvme -> usb -> pxe -> dhcp</item>
+    <item>Suspend and hibernation disabled via /etc/systemd/sleep.conf.d/nosuspend.conf (AllowSuspend=no)</item>
+    <item>Bluetooth uses stock Debian bluez + aic-bluetooth.service on /dev/ttyS4 (replaces vendor fcs960k-aic-bluez); no usbdevice-gadget-rk by default</item>
+    <item>Serial console uses standard uart0 (stdout-path serial0:1500000n8 -> ttyS0 on J3 pins 8/10) instead of vendor fiq_debugger ttyFIQ0</item>
+    <item>In mainline DTS, 40-pin i2c3 (2ac60000.i2c) is enabled by default while spi3 (2ad20000.spi) and uart5 (2ad80000.serial) are disabled by default</item>
+    <item>All three RGB channels of LED2 (PCA9535 lines 8/9/10) are bound to gpio-leds (red:indicator, blue:heartbeat, green:indicator)</item>
+  </system_policies>
+</image>
