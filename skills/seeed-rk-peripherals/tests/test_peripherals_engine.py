@@ -911,7 +911,7 @@ class TestPeripheralsEngine(unittest.TestCase):
 
     def test_static_security_and_stdlib_only_invariants(self) -> None:
         """Verify zero third-party imports, zero shell=True, zero forbidden probe commands."""
-        local_modules = {"_core", "cli", "maintain"}
+        local_modules = {"_core", "_probe", "_xml_archive", "cli", "maintain"}
         stdlib_names = set(getattr(sys, "stdlib_module_names", set())) | set(sys.builtin_module_names)
         # Python 3.9 compatibility fallback when sys.stdlib_module_names is absent
         stdlib_dir = Path(sysconfig.get_paths()["stdlib"])
@@ -947,15 +947,12 @@ class TestPeripheralsEngine(unittest.TestCase):
                             f"Third-party from-import '{top}' in {pyf}",
                         )
 
-        # No shell=True in scripts/
+        # No shell=True and no forbidden probe commands anywhere in scripts/
         for pyf in SCRIPTS_DIR.glob("*.py"):
             src = pyf.read_text(encoding="utf-8")
             self.assertNotIn("shell=True", src, f"Forbidden shell=True in {pyf}")
-
-        # No forbidden probe commands in scripts/cli.py
-        cli_src = (SCRIPTS_DIR / "cli.py").read_text(encoding="utf-8")
-        for forbidden in ("armbian-ota", "i2cdetect", "i2cset", "i2cget", "gpioset", "fw_setenv"):
-            self.assertNotIn(forbidden, cli_src, f"Forbidden command '{forbidden}' found in cli.py")
+            for forbidden in ("armbian-ota", "i2cdetect", "i2cset", "i2cget", "gpioset", "fw_setenv"):
+                self.assertNotIn(forbidden, src, f"Forbidden command '{forbidden}' found in {pyf}")
 
 
 if __name__ == "__main__":
