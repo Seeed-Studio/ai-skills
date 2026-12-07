@@ -8,7 +8,7 @@ description: |
   component roles, root schematic selection in hierarchical designs, and Chinese terms such as
   原理图分析, 拓扑提取, 器件角色, 信号流, 电源树.
 
-compatibility: Requires python3. KiCad projects also require kicad-cli on PATH. Optional but often needed: pcbparts MCP, pdf skill, and ee-datasheet-master.
+compatibility: "Requires python3. KiCad projects also require kicad-cli on PATH. Optional but often needed: pcbparts MCP, pdf skill, and ee-datasheet-master."
 ---
 
 # Schematic Analyzer

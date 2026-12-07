@@ -26,3 +26,10 @@ Thumbs.db
 *.tmp
 *.bak
 *.log
+
+# Local reference repositories and hardware datasheets
+references/
+
+# Local skill symlinks
+.agents/skills/ee-datasheet-master
+.agents/skills/schematic-analyzer
