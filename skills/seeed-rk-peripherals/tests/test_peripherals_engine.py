@@ -1,0 +1,962 @@
+"""Pure-stdlib unit test suite for seeed-rk-peripherals schemas, maintain.py, and cli.py.
+
+Runs cleanly under `python3 -I -S -m unittest discover -s skills/seeed-rk-peripherals/tests -v`.
+Uses synthetic temp fixtures only (no production RK3576/RK3588 schematic data).
+"""
+
+from __future__ import annotations
+
+import ast
+import json
+import os
+import shutil
+import subprocess
+import sys
+import sysconfig
+import tempfile
+import unittest
+from pathlib import Path
+from typing import Any, Dict, List
+
+TESTS_DIR = Path(__file__).resolve().parent
+SKILL_ROOT = TESTS_DIR.parent
+SCRIPTS_DIR = SKILL_ROOT / "scripts"
+SCHEMAS_DIR = SKILL_ROOT / "assets" / "schemas"
+
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+import _core  # noqa: E402
+import cli  # noqa: E402
+import maintain  # noqa: E402
+
+
+def _write(path: Path, content: str) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    return path
+
+
+def _build_synthetic_skills_tree(root: Path, *, include_system: bool = False) -> Path:
+    """Create a complete valid synthetic skills/ tree with multi-rev board & 4 connector classes."""
+    skills_dir = root / "skills"
+    peri = skills_dir / "seeed-rk-peripherals"
+    shutil.copytree(SCHEMAS_DIR, peri / "assets" / "schemas")
+
+    # SKILL.md (valid Agent Skills 1.0, < 250 lines, no maintain.py)
+    _write(
+        peri / "SKILL.md",
+        """---
+name: seeed-rk-peripherals
+description: Synthetic test skill for Seeed RK peripherals.
+---
+
+# Seeed RK Peripherals (Test Fixture)
+
+- See [I2C Bus Guide](references/i2c-guide.md)
+- See [Support Matrix](references/SUPPORT.md)
+""",
+    )
+
+    # Valid topic
+    _write(
+        peri / "references" / "i2c-guide.md",
+        """---
+topic_id: i2c-guide
+skill: seeed-rk-peripherals
+title: Synthetic I2C Guide
+covers_journeys:
+  - UJ-1
+peripheral_queries:
+  - "--interface i2c"
+decision_axes:
+  - voltage_domain
+interfaces:
+  - i2c
+  - gpio
+---
+
+# Synthetic I2C Guide
+
+## Overview
+
+Use `cli.py lookup` to inspect I2C controller paths.
+""",
+    )
+
+    # SoC XML
+    soc_path = _write(
+        peri / "assets" / "data" / "socs" / "rk-synth.xml",
+        """<?xml version="1.0" encoding="UTF-8"?>
+<soc id="rk-synth" schema_version="1.0.0">
+  <name>Rockchip Synth SoC</name>
+  <sources>
+    <source kind="datasheet" path_or_url="datasheets/rk-synth.pdf" locator="p.12"/>
+  </sources>
+  <controllers>
+    <controller id="i2c1" type="i2c" mmio="fe5a0000.i2c" compatible="rockchip,rk3399-i2c" bus_hint="1" max_freq_hz="400000"/>
+    <controller id="i2c4" type="i2c" mmio="fe5d0000.i2c" compatible="rockchip,rk3399-i2c" bus_hint="4"/>
+    <controller id="gpio0" type="gpio" mmio="fdd60000.gpio" compatible="rockchip,gpio-bank"/>
+    <controller id="pcie0" type="pcie" mmio="fe150000.pcie"/>
+    <controller id="usb0" type="usb" mmio="fc000000.usb"/>
+  </controllers>
+  <pads>
+    <pad name="GPIO0_A1" power_domain="VCCIO_3V3" default_fn="gpio0">
+      <alt fn="i2c1_sda" controller_ref="i2c1" interface="i2c" signal="SDA"/>
+    </pad>
+  </pads>
+  <boot_and_wdt boot_soc="rksynth" internal_watchdog="dw_wdt"/>
+</soc>
+""",
+    )
+
+    # Board XML (with sibling isolation)
+    board_path = _write(
+        peri / "assets" / "data" / "boards" / "seeed" / "synth-devkit" / "board.xml",
+        """<?xml version="1.0" encoding="UTF-8"?>
+<board id="synth-devkit" schema_version="1.0.0">
+  <sources>
+    <source kind="schematic" path_or_url="schematics/synth-devkit.xml" locator="sheet 1"/>
+  </sources>
+  <identity>
+    <commercial_name>Seeed Synth DevKit</commercial_name>
+    <vendor>seeed</vendor>
+    <soc_ref>rk-synth</soc_ref>
+    <aliases><alias>synth-dk</alias></aliases>
+    <not_applicable_to>
+      <board reason="Different carrier pinout and EEPROM bus">synth-industrial</board>
+    </not_applicable_to>
+  </identity>
+  <onboard_occupied>
+    <item id="occ-eeprom" controller_ref="i2c4" interface="i2c" address="0x57" device="AT24C256" reason="Board identity EEPROM"/>
+  </onboard_occupied>
+  <onboard_controls>
+    <control id="ctrl-led0" kind="led" label="USER_LED" controller_ref="gpio0" gpio_or_node="gpiochip0:5" active_state="high"/>
+  </onboard_controls>
+  <system_traits>
+    <boot_soc>rksynth</boot_soc>
+    <boardfamily>rk35xx</boardfamily>
+    <identity_eeprom present="true" i2c_controller="fe5d0000.i2c" bus_hint="4" address="0x57" magic_hex="726b" board_code="synth00A0"/>
+    <hw_id method="saradc" channel_or_gpios="in_voltage2_raw"/>
+    <boot_media_topology spi_nor_present="true" uboot_env_location="spi_nor">
+      <boot_order_vendor><item>emmc</item><item>nvme</item></boot_order_vendor>
+      <boot_order_edge><item>emmc</item><item>sd</item></boot_order_edge>
+      <storage_controllers><item>fe2e0000.mmc</item></storage_controllers>
+    </boot_media_topology>
+    <dtb_and_overlays vendor_fdt="rockchip/rk-synth-vendor.dtb" edge_fdt="rockchip/rk-synth-edge.dtb" overlay_prefix="rk-synth">
+      <default_overlays_vendor><item>rk-synth-i2c1</item></default_overlays_vendor>
+    </dtb_and_overlays>
+    <watchdog topology="soc_internal" reset_persists_across_reboot="false">
+      <required_systemd_knobs><item>RuntimeWatchdogSec=15</item></required_systemd_knobs>
+    </watchdog>
+    <power_and_suspend default_allow_suspend="false">
+      <switched_peripheral_rails><item>vcc3v3_pcie</item></switched_peripheral_rails>
+    </power_and_suspend>
+    <recovery_controls maskrom_trigger="Hold MASKROM button on power-on" recovery_trigger="Hold RECOV button" reset_trigger="Press RESET"/>
+    <dkms_requirements install_headers_required="true">
+      <packages><item>aic8800-dkms</item></packages>
+    </dkms_requirements>
+  </system_traits>
+</board>
+""",
+    )
+
+    # Pins XML rev v1.0 (all 4 connector classes)
+    pins_v1_path = _write(
+        peri / "assets" / "data" / "boards" / "seeed" / "synth-devkit" / "revisions" / "v1.0" / "pins.xml",
+        """<?xml version="1.0" encoding="UTF-8"?>
+<pins id="synth-devkit-v1-0-pins" schema_version="1.0.0" board_ref="synth-devkit" revision="v1.0">
+  <sources>
+    <source kind="schematic" path_or_url="schematics/synth-devkit-v1.0.xml" locator="sheet 4-10"/>
+  </sources>
+  <connectors>
+    <connector id="j1-40pin" class="pin_header" label="40-Pin Header" silkscreen="J1" pin_count="4" pitch_mm="2.54" voltage_nominal="3.3V" notes="Synthetic header notes">
+      <interfaces>
+        <interface>i2c</interface>
+        <interface>gpio</interface>
+      </interfaces>
+      <power_rails>
+        <rail name="VCC_3V3" voltage="3.3V" max_current_ma="500" switched="false"/>
+      </power_rails>
+      <active_path_constraints>
+        <constraint id="ls-txs0108" ic="TXS0108E" type="level_shifter" voltage_side_a="1.8V" voltage_side_b="3.3V" max_freq_hz="400000" notes="Weak internal pull-ups; avoid heavy capacitive loads"/>
+      </active_path_constraints>
+      <header_pins>
+        <pin number="1" name="3V3" net="VCC_3V3" default_state="power" endpoint_kind="power" voltage="3.3V"/>
+        <pin number="2" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" voltage="0V"/>
+        <pin number="3" name="I2C1_SDA" net="I2C1_SDA_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_A1" controller_ref="i2c1" bus_hint="i2c-1" voltage="3.3V" conflict_group_ref="cg-i2c1" active_path_constraint_ref="ls-txs0108">
+          <iomux_alts>
+            <alt fn="i2c1_sda" interface="i2c" signal="SDA" controller_ref="i2c1"/>
+            <alt fn="gpio0_a1" interface="gpio" signal="GPIO0_A1" controller_ref="gpio0"/>
+          </iomux_alts>
+        </pin>
+        <pin number="4" name="EXP_IO0" net="PCA_P00" default_state="nc_by_default" endpoint_kind="io_expander" expander_ref="pca9535@0x21" expander_line="0" voltage="3.3V"/>
+      </header_pins>
+    </connector>
+    <connector id="j2-csi0" class="fpc_ribbon" label="MIPI CSI0" silkscreen="J2" pin_count="22" pitch_mm="0.5" voltage_nominal="1.8V">
+      <interfaces><interface>mipi_csi</interface><interface>i2c</interface></interfaces>
+      <fpc_spec lanes="4-lane" i2c_controller_ref="i2c1" mclk="24MHz">
+        <fpc_pins>
+          <pin number="1" name="GND" role="gnd" voltage="0V"/>
+          <pin number="2" name="CAM_SDA" role="i2c" voltage="1.8V" controller_ref="i2c1"/>
+        </fpc_pins>
+        <control_gpios><item>CAM0_RESET_L</item></control_gpios>
+      </fpc_spec>
+    </connector>
+    <connector id="j3-mpcie" class="expansion_slot" label="Mini-PCIe" silkscreen="J3" voltage_nominal="3.3V">
+      <interfaces><interface>pcie</interface><interface>usb</interface></interfaces>
+      <slot_spec sim_slot="true" form_factor="mini-pcie">
+        <buses>
+          <bus interface="pcie" controller_ref="pcie0" lanes="x1" bus_hint="pcie0"/>
+          <bus interface="usb" controller_ref="usb0" bus_hint="usb2"/>
+        </buses>
+        <dip_switches>
+          <switch ref="SW1" state="ON" effect="Routes USB2 to Mini-PCIe"/>
+        </dip_switches>
+      </slot_spec>
+    </connector>
+    <connector id="j4-usbc" class="standard_port" label="USB-C OTG" silkscreen="J4" voltage_nominal="5.0V">
+      <interfaces><interface>usb</interface></interfaces>
+      <port_spec controller_ref="usb0" max_capability="USB 3.0 DRD"/>
+    </connector>
+  </connectors>
+  <conflict_groups>
+    <conflict_group id="cg-i2c1" severity="warning" description="I2C1 shared between J1 header and J2 CSI0">
+      <members>
+        <member connector_ref="j1-40pin" pin="3" signal="I2C1_SDA"/>
+        <member connector_ref="j2-csi0" pin="2" signal="CAM_SDA"/>
+      </members>
+    </conflict_group>
+  </conflict_groups>
+  <dt_discrepancies>
+    <discrepancy id="disc-i2c1" branch="vendor" connector_ref="j1-40pin" status="disabled_by_default" description="i2c1 disabled in default vendor DTB" resolution="Enable rk-synth-i2c1 overlay"/>
+  </dt_discrepancies>
+</pins>
+""",
+    )
+
+    # Stack XML
+    _write(
+        peri / "assets" / "data" / "stacks" / "libi2c-stack.xml",
+        """<?xml version="1.0" encoding="UTF-8"?>
+<stack id="libi2c-stack" schema_version="1.0.0">
+  <id>libi2c-stack</id>
+  <name>Linux I2C User-Space Tools</name>
+  <kind>c_library</kind>
+  <supported_versions><item>4.3</item></supported_versions>
+  <apt_or_repo_packages><item>libi2c-dev</item></apt_or_repo_packages>
+  <build_dependencies><item>gcc</item></build_dependencies>
+  <compatible_branches><item>vendor</item><item>edge</item></compatible_branches>
+  <entry_headers_or_cli><item>linux/i2c-dev.h</item></entry_headers_or_cli>
+  <sources>
+    <source kind="vendor_doc" path_or_url="https://docs.kernel.org/i2c/" locator="dev-interface"/>
+  </sources>
+</stack>
+""",
+    )
+
+    # Peripheral XMLs: one 3.3V compatible, one 5.0V conflicting
+    _write(
+        peri / "assets" / "data" / "peripherals" / "sensor-3v3.xml",
+        """<?xml version="1.0" encoding="UTF-8"?>
+<peripheral id="sensor-3v3" schema_version="1.0.0">
+  <name>Synth 3.3V I2C Sensor</name>
+  <model>SENS-33</model>
+  <hardware_revision>revA</hardware_revision>
+  <sources>
+    <source kind="datasheet" path_or_url="datasheets/sens33.pdf" locator="p.2"/>
+  </sources>
+  <interfaces><interface>i2c</interface></interfaces>
+  <electrical supply_voltage="3.3V" logic_voltage_nominal="3.3V" logic_voltage_min="3.0V" logic_voltage_max="3.6V" max_current_ma="20"/>
+  <protocol default_address="0x48" max_freq_hz="400000"/>
+  <software kernel_driver="lm75" dt_overlay="rk-synth-i2c1" stack_ref="libi2c-stack"/>
+  <verification_transaction>
+    <stimulus>Apply warm air to sensor probe</stimulus>
+    <command_or_entry>read /sys/bus/i2c/devices/1-0048/hwmon/*/temp1_input</command_or_entry>
+    <expected_external_observation>Temperature reading rises measurably above ambient</expected_external_observation>
+  </verification_transaction>
+</peripheral>
+""",
+    )
+
+    _write(
+        peri / "assets" / "data" / "peripherals" / "sensor-5v.xml",
+        """<?xml version="1.0" encoding="UTF-8"?>
+<peripheral id="sensor-5v" schema_version="1.0.0">
+  <name>Synth 5.0V-Only Sensor</name>
+  <model>SENS-50</model>
+  <hardware_revision>revA</hardware_revision>
+  <sources>
+    <source kind="datasheet" path_or_url="datasheets/sens50.pdf" locator="p.1"/>
+  </sources>
+  <interfaces><interface>i2c</interface></interfaces>
+  <electrical supply_voltage="5.0V" logic_voltage_nominal="5.0V" logic_voltage_min="4.5V" logic_voltage_max="5.5V" max_current_ma="50"/>
+  <verification_transaction>
+    <stimulus>External trigger</stimulus>
+    <command_or_entry>read sensor</command_or_entry>
+    <expected_external_observation>Valid 5V bus response</expected_external_observation>
+  </verification_transaction>
+</peripheral>
+""",
+    )
+
+    # Image XML
+    img_path = _write(
+        peri / "assets" / "data" / "images" / "synth-devkit-vendor.xml",
+        """<?xml version="1.0" encoding="UTF-8"?>
+<image id="synth-devkit-vendor" schema_version="1.0.0" board_ref="synth-devkit" branch="vendor">
+  <sources>
+    <source kind="armbian_source" path_or_url="config/boards/synth-devkit.conf" locator="L1-L20"/>
+  </sources>
+  <kernel_version>6.1.172-vendor-rk35xx</kernel_version>
+  <armbian_version>26.11.0-trunk</armbian_version>
+  <fdt_file>rockchip/rk-synth-vendor.dtb</fdt_file>
+  <overlay_prefix>rk-synth</overlay_prefix>
+  <default_overlays><item>rk-synth-i2c1</item></default_overlays>
+</image>
+""",
+    )
+
+    # Verified XML with exact C14N SHA-256 of pins_v1_path and board_path
+    pins_sha = _core.xml_c14n_sha256(pins_v1_path.read_bytes())
+    board_sha = _core.xml_c14n_sha256(board_path.read_bytes())
+    _write(
+        peri / "assets" / "data" / "verified" / "case-sens33-v1.xml",
+        f"""<?xml version="1.0" encoding="UTF-8"?>
+<verified id="case-sens33-v1" schema_version="1.0.0">
+  <sources>
+    <source kind="board_observation" path_or_url="lab/log-001.txt" locator="run-1"/>
+  </sources>
+  <depends_on>
+    <dep ref="synth-devkit-v1-0-pins" sha256="{pins_sha}"/>
+    <dep ref="synth-devkit" sha256="{board_sha}"/>
+  </depends_on>
+  <binding board_ref="synth-devkit" revision="v1.0" image_ref="synth-devkit-vendor" connector_ref="j1-40pin" peripheral_ref="sensor-3v3" stack_ref="libi2c-stack"/>
+  <operating_conditions>Room temp 25C, 3.3V rail, rk-synth-i2c1 overlay active</operating_conditions>
+  <verification_transaction>
+    <stimulus>Apply warm air to sensor probe</stimulus>
+    <command_or_entry>cat /sys/bus/i2c/devices/1-0048/hwmon/hwmon0/temp1_input</command_or_entry>
+    <expected_external_observation>Reading increased from 25100 to 34200 mC</expected_external_observation>
+  </verification_transaction>
+  <observed_external_result physical_io_confirmed="true">Measured 25.1C ambient rising to 34.2C under heat gun</observed_external_result>
+  <recorded_at>2026-12-07</recorded_at>
+  <recorded_by>test-harness</recorded_by>
+</verified>
+""",
+    )
+
+    if include_system:
+        sys_dir = skills_dir / "seeed-rk-system"
+        _write(
+            sys_dir / "SKILL.md",
+            """---
+name: seeed-rk-system
+description: Synthetic system skill for route validation.
+---
+
+# Seeed RK System
+
+- [OTA Guide](references/ota-guide.md#recovery-flow)
+""",
+        )
+        _write(
+            sys_dir / "references" / "ota-guide.md",
+            """---
+topic_id: ota-guide
+skill: seeed-rk-system
+title: OTA Guide
+covers_journeys:
+  - UJ-9
+peripheral_queries:
+  - "--fields system-traits"
+decision_axes:
+  - boot_media_topology
+entry_materials:
+  - live_device
+---
+
+# OTA Guide
+
+## Recovery Flow
+
+Inspect boot media topology first.
+""",
+        )
+
+    _ = (soc_path, img_path)
+    return skills_dir
+
+
+class TestPeripheralsEngine(unittest.TestCase):
+    def test_e02_req_01_valid_and_invalid_checks(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            skills_dir = _build_synthetic_skills_tree(Path(td), include_system=False)
+            ok, _arch, _topics, errors, _warns, infos = maintain.run_check(skills_dir)
+            self.assertTrue(ok, f"Expected valid fixture to pass, errors={errors}")
+            # E02-REQ-01a: absent seeed-rk-system yields info skip notice
+            self.assertTrue(any("seeed-rk-system" in i for i in infos))
+
+            # 1) Missing not_applicable_to -> fail
+            board_xml = skills_dir / "seeed-rk-peripherals/assets/data/boards/seeed/synth-devkit/board.xml"
+            orig_board = board_xml.read_text(encoding="utf-8")
+            board_xml.write_text(
+                orig_board.replace(
+                    "<not_applicable_to>\n      <board reason=\"Different carrier pinout and EEPROM bus\">synth-industrial</board>\n    </not_applicable_to>",
+                    "",
+                ),
+                encoding="utf-8",
+            )
+            ok, _, _, errors, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok)
+            self.assertTrue(any("not_applicable_to" in e for e in errors))
+            board_xml.write_text(orig_board, encoding="utf-8")
+
+            # 2) Dangling controller_ref -> fail
+            pins_xml = skills_dir / "seeed-rk-peripherals/assets/data/boards/seeed/synth-devkit/revisions/v1.0/pins.xml"
+            orig_pins = pins_xml.read_text(encoding="utf-8")
+            pins_xml.write_text(orig_pins.replace('controller_ref="i2c1"', 'controller_ref="i2c99"'), encoding="utf-8")
+            ok, _, _, errors, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok)
+            self.assertTrue(any("i2c99" in e for e in errors))
+            pins_xml.write_text(orig_pins, encoding="utf-8")
+
+            # 3) Bad frontmatter (missing interfaces) -> fail
+            topic_md = skills_dir / "seeed-rk-peripherals/references/i2c-guide.md"
+            orig_topic = topic_md.read_text(encoding="utf-8")
+            topic_md.write_text(orig_topic.replace("interfaces:\n  - i2c\n  - gpio\n", ""), encoding="utf-8")
+            ok, _, _, errors, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok)
+            self.assertTrue(any("interfaces" in e for e in errors))
+
+            # 4) Topic > 30 KB -> fail
+            topic_md.write_text(orig_topic + ("x" * 31000) + "\n", encoding="utf-8")
+            ok, _, _, errors, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok)
+            self.assertTrue(any("30 KB" in e for e in errors))
+            topic_md.write_text(orig_topic, encoding="utf-8")
+
+            # 5) SKILL.md > 500 lines -> fail
+            skill_md = skills_dir / "seeed-rk-peripherals/SKILL.md"
+            orig_skill = skill_md.read_text(encoding="utf-8")
+            skill_md.write_text(orig_skill + ("\nline" * 505), encoding="utf-8")
+            ok, _, _, errors, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok)
+            self.assertTrue(any("500" in e for e in errors))
+
+            # 6) SKILL.md mentioning maintain.py -> fail
+            skill_md.write_text(orig_skill + "\nRun maintain.py build\n", encoding="utf-8")
+            ok, _, _, errors, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok)
+            self.assertTrue(any("maintain.py" in e for e in errors))
+            skill_md.write_text(orig_skill, encoding="utf-8")
+
+            # 7) CLI exit code verification under python3 -I -S (E02-REQ-01 & E02-REQ-01a)
+            proc_ok = subprocess.run(
+                [sys.executable, "-I", "-S", str(SCRIPTS_DIR / "maintain.py"), "check", "--skills-dir", str(skills_dir)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_ok.returncode, 0, proc_ok.stderr)
+            self.assertIn("seeed-rk-system", proc_ok.stdout)
+
+            # Invalid CLI run returns non-zero with structured error on stderr
+            skill_md.write_text(orig_skill + "\nRun maintain.py check\n", encoding="utf-8")
+            proc_bad = subprocess.run(
+                [sys.executable, "-I", "-S", str(SCRIPTS_DIR / "maintain.py"), "check", "--skills-dir", str(skills_dir)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(proc_bad.returncode, 0)
+            self.assertIn("[ERROR]", proc_bad.stderr)
+            skill_md.write_text(orig_skill, encoding="utf-8")
+
+    def test_e02_req_01a_system_routing_and_anchors(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            skills_dir = _build_synthetic_skills_tree(Path(td), include_system=True)
+            ok, _, _, errors, _, _ = maintain.run_check(skills_dir)
+            self.assertTrue(ok, f"Expected valid system routes to pass, errors={errors}")
+
+            # Break anchor in seeed-rk-system/SKILL.md
+            sys_skill = skills_dir / "seeed-rk-system/SKILL.md"
+            sys_skill.write_text(
+                sys_skill.read_text(encoding="utf-8").replace("#recovery-flow", "#nonexistent-anchor"),
+                encoding="utf-8",
+            )
+            ok, _, _, errors, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok)
+            self.assertTrue(any("nonexistent-anchor" in e for e in errors))
+
+    def test_e02_req_02_and_03_build_svg_and_stale_downgrade(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            skills_dir = _build_synthetic_skills_tree(Path(td), include_system=False)
+            peri = skills_dir / "seeed-rk-peripherals"
+
+            ok, generated, errors, _warns, _infos = maintain.run_build(skills_dir)
+            self.assertTrue(ok, f"Build failed: {errors}")
+
+            # Check catalog.json
+            cat_path = peri / "assets" / "catalog.json"
+            self.assertTrue(cat_path.is_file())
+            catalog = json.loads(cat_path.read_text(encoding="utf-8"))
+            for key in _core.CATALOG_TOP_LEVEL_FIELDS:
+                self.assertIn(key, catalog)
+
+            # Check pin_header ONLY SVG generation (j1-40pin yes; j2-csi0, j3-mpcie, j4-usbc no)
+            wiring_dir = peri / "assets" / "wiring"
+            svgs = sorted(p.name for p in wiring_dir.glob("*.svg"))
+            self.assertEqual(svgs, ["synth-devkit-v1.0-j1-40pin.svg"])
+            svg_text = (wiring_dir / svgs[0]).read_text(encoding="utf-8")
+            self.assertIn("<svg ", svg_text)
+            self.assertIn("I2C1_SDA", svg_text)
+
+            # Check SUPPORT.md & initial validated state
+            support_md = (peri / "references" / "SUPPORT.md").read_text(encoding="utf-8")
+            self.assertIn("`validated`: 1", support_md)
+            self.assertIn("`stale_needs_retest`: 0", support_md)
+
+            # E02-REQ-03 / INV-2: Modify upstream pins.xml -> verified XML untouched, derived state stale_needs_retest
+            verified_xml = peri / "assets/data/verified/case-sens33-v1.xml"
+            verified_before = verified_xml.read_text(encoding="utf-8")
+            pins_xml = peri / "assets/data/boards/seeed/synth-devkit/revisions/v1.0/pins.xml"
+            pins_xml.write_text(
+                pins_xml.read_text(encoding="utf-8").replace("Synthetic header notes", "Updated header notes v2"),
+                encoding="utf-8",
+            )
+
+            ok2, _gen2, errors2, warns2, _ = maintain.run_build(skills_dir)
+            self.assertTrue(ok2, f"Build after upstream change should succeed with stale downgrade: {errors2}")
+            self.assertTrue(any("stale_needs_retest" in w for w in warns2))
+            self.assertEqual(verified_xml.read_text(encoding="utf-8"), verified_before)
+
+            catalog2 = json.loads(cat_path.read_text(encoding="utf-8"))
+            v_states = [
+                row["support_state"]
+                for row in catalog2["support_matrix"]
+                if row.get("verified_id") == "case-sens33-v1"
+            ]
+            self.assertEqual(v_states, ["stale_needs_retest"])
+            support_md2 = (peri / "references" / "SUPPORT.md").read_text(encoding="utf-8")
+            self.assertIn("`stale_needs_retest`: 1", support_md2)
+            self.assertIn("`validated`: 0", support_md2)
+
+            # Build aborts before writing outputs if check fails
+            cat_path.unlink()
+            board_xml = peri / "assets/data/boards/seeed/synth-devkit/board.xml"
+            board_xml.write_text("<board><broken", encoding="utf-8")
+            ok3, _, errors3, _, _ = maintain.run_build(skills_dir)
+            self.assertFalse(ok3)
+            self.assertTrue(len(errors3) > 0)
+            self.assertFalse(cat_path.exists())
+
+    def test_e02_req_04_04a_05_lookup_system_traits_compaction_and_hard_blocks(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            skills_dir = _build_synthetic_skills_tree(Path(td), include_system=False)
+            peri = skills_dir / "seeed-rk-peripherals"
+            ok, _, errors, _, _ = maintain.run_build(skills_dir)
+            self.assertTrue(ok, errors)
+            catalog = _core.load_catalog(peri)
+
+            # 1) Targeted lookup <= 15 KB, exact-scope validated vs broader documented, and board summary <= 40 KB
+            res_exact = cli.run_lookup(
+                catalog,
+                board="synth-devkit",
+                revision="v1.0",
+                connector="j1-40pin",
+                interface="i2c",
+                peripheral="sensor-3v3",
+                image="synth-devkit-vendor",
+                fields="pins",
+            )
+            self.assertEqual(res_exact["status"], "ok")
+            self.assertEqual(res_exact["support_state"], "validated")
+            self.assertLessEqual(cli._json_bytes(res_exact), cli.TARGETED_MAX_BYTES)
+            self.assertIn("references/i2c-guide.md", res_exact["related_topics"])
+            self.assertTrue(len(res_exact["sources"]) >= 1)
+
+            # Omitting --image or querying an unverified interface must NOT claim validated (INV-1 / INV-2 / AD-4)
+            res_no_img = cli.run_lookup(
+                catalog,
+                board="synth-devkit",
+                revision="v1.0",
+                connector="j1-40pin",
+                interface="i2c",
+                fields="pins",
+            )
+            self.assertEqual(res_no_img["status"], "ok")
+            self.assertEqual(res_no_img["support_state"], "documented")
+
+            res_gpio = cli.run_lookup(
+                catalog,
+                board="synth-devkit",
+                revision="v1.0",
+                connector="j1-40pin",
+                interface="gpio",
+                image="synth-devkit-vendor",
+                fields="pins",
+            )
+            self.assertEqual(res_gpio["support_state"], "documented")
+
+            summary_res = cli.run_lookup(
+                catalog,
+                board="synth-devkit",
+                revision="v1.0",
+                fields="summary",
+            )
+            self.assertEqual(summary_res["status"], "ok")
+            self.assertEqual(summary_res["support_state"], "documented")
+            self.assertLessEqual(cli._json_bytes(summary_res), cli.SUMMARY_MAX_BYTES)
+            self.assertEqual(len(summary_res["data"]["connectors"]), 4)
+
+            # Pure SoC lookup works when --board omitted and fields=summary (AD-3)
+            soc_only = cli.run_lookup(catalog, soc="rk-synth", fields="summary")
+            self.assertEqual(soc_only["status"], "ok")
+            self.assertEqual(soc_only["scope"]["soc"], "rk-synth")
+            self.assertEqual(soc_only["scope"]["board"], "")
+            self.assertIn("soc", soc_only["data"])
+
+            # Omitting --board for board-level query blocks even with single archived board when siblings exist (INV-5)
+            no_board = cli.run_lookup(catalog, soc="rk-synth", fields="pins")
+            self.assertEqual(no_board["status"], "ambiguous_hard_block")
+            self.assertTrue(len(no_board["block_actions"]) > 0)
+            self.assertTrue(len(no_board["ambiguous_candidates"]) >= 1)
+
+            # Peripheral on interface-incompatible connector -> excluded (not documented)
+            incompat = cli.run_lookup(
+                catalog,
+                board="synth-devkit",
+                revision="v1.0",
+                connector="j3-mpcie",
+                peripheral="sensor-3v3",
+                fields="pins",
+            )
+            self.assertEqual(incompat["support_state"], "excluded")
+            self.assertTrue(len(incompat["block_actions"]) > 0)
+
+            # Board-wide 5V I2C sensor query (no --connector) still blocks despite 5V USB-C port
+            vblock_wide = cli.run_lookup(
+                catalog,
+                board="synth-devkit",
+                revision="v1.0",
+                peripheral="sensor-5v",
+                fields="pins",
+            )
+            self.assertEqual(vblock_wide["status"], "ambiguous_hard_block")
+
+            # 2) --fields system-traits contains all required system_traits_payload keys
+            st = cli.run_lookup(catalog, board="synth-devkit", fields="system-traits")
+            self.assertEqual(st["status"], "ok")
+            expected_st_keys = {
+                "board_id",
+                "boot_soc",
+                "boardfamily",
+                "identity_eeprom",
+                "hw_id",
+                "boot_media_topology",
+                "dtb_and_overlays",
+                "watchdog",
+                "power_and_suspend",
+                "recovery_controls",
+                "dkms_requirements",
+            }
+            self.assertEqual(set(st["data"].keys()), expected_st_keys)
+
+            # 3) Voltage conflict -> ambiguous_hard_block (E02-REQ-05 / INV-3)
+            vblock = cli.run_lookup(
+                catalog,
+                board="synth-devkit",
+                revision="v1.0",
+                connector="j1-40pin",
+                peripheral="sensor-5v",
+                fields="pins",
+            )
+            self.assertEqual(vblock["status"], "ambiguous_hard_block")
+            self.assertTrue(len(vblock["block_actions"]) > 0)
+            self.assertTrue(len(vblock["ambiguous_candidates"]) > 0)
+            self.assertIsInstance(vblock["minimal_discriminating_check"], str)
+            self.assertTrue(len(vblock["sources"]) > 0)
+
+            # 4) Sibling board in not_applicable_to -> not_found + isolation warning (INV-5)
+            sib = cli.run_lookup(catalog, board="synth-industrial", fields="summary")
+            self.assertEqual(sib["status"], "not_found")
+            self.assertEqual(sib["support_state"], "unverified")
+            self.assertIn("not_applicable_isolation", sib["data"])
+
+            # 5) Multi-revision ambiguity when omitting --revision -> ambiguous_hard_block
+            pins_v2 = peri / "assets/data/boards/seeed/synth-devkit/revisions/v2.0/pins.xml"
+            pins_v1_text = (
+                peri / "assets/data/boards/seeed/synth-devkit/revisions/v1.0/pins.xml"
+            ).read_text(encoding="utf-8")
+            _write(
+                pins_v2,
+                pins_v1_text.replace('id="synth-devkit-v1-0-pins"', 'id="synth-devkit-v2-0-pins"')
+                .replace('revision="v1.0"', 'revision="v2.0"')
+                .replace('voltage_nominal="3.3V"', 'voltage_nominal="1.8V"'),
+            )
+            ok2, _, errors2, _, _ = maintain.run_build(skills_dir)
+            self.assertTrue(ok2, errors2)
+            catalog2 = _core.load_catalog(peri)
+            rblock = cli.run_lookup(catalog2, board="synth-devkit", connector="j1-40pin", fields="pins")
+            self.assertEqual(rblock["status"], "ambiguous_hard_block")
+            self.assertEqual(len(rblock["ambiguous_candidates"]), 2)
+            self.assertTrue(len(rblock["block_actions"]) > 0)
+            self.assertIsNotNone(rblock["minimal_discriminating_check"])
+
+            # 6) Compaction drops non_requested_iomux_alts -> bus_hint -> connector_notes
+            #    and NEVER truncates sources, conflict_groups, active_path_constraints, ambiguous_candidates
+            big_catalog = json.loads(json.dumps(catalog))
+            conn0 = big_catalog["boards"]["synth-devkit"]["revisions"]["v1.0"]["connectors"][0]
+            conn0["connector_notes"] = "N" * 6000
+            pin3 = conn0["header_pins"][2]
+            pin3["bus_hint"] = "B" * 6000
+            pin3["iomux_alts"] = [
+                {"fn": "i2c1_sda", "interface": "i2c", "signal": "SDA"},
+                *[{"fn": f"alt_{i}", "interface": "spi", "signal": "X" * 120} for i in range(60)],
+            ]
+            comp = cli.run_lookup(
+                big_catalog,
+                board="synth-devkit",
+                revision="v1.0",
+                connector="j1-40pin",
+                interface="i2c",
+                fields="pins",
+            )
+            self.assertLessEqual(cli._json_bytes(comp), cli.TARGETED_MAX_BYTES)
+            self.assertIn("_compacted_fields", comp["data"])
+            self.assertEqual(comp["data"]["_compacted_fields"][0], "non_requested_iomux_alts")
+            # Protected fields intact
+            self.assertTrue(len(comp["sources"]) >= 1)
+            self.assertEqual(len(comp["data"]["conflict_groups"]), 1)
+            self.assertEqual(len(comp["data"]["connectors"][0]["active_path_constraints"]), 1)
+
+            # 7) Compaction boundary: _compacted_fields overhead must never push response over max_bytes
+            boundary_env = {
+                "status": "ok",
+                "support_state": "documented",
+                "scope": {"soc": "rk-synth", "board": "synth-devkit", "revision": "v1.0", "image": None},
+                "block_actions": [],
+                "ambiguous_candidates": [],
+                "minimal_discriminating_check": None,
+                "sources": [],
+                "related_topics": [],
+                "data": {
+                    "connectors": [
+                        {
+                            "id": "j1",
+                            "header_pins": [
+                                {
+                                    "number": 1,
+                                    "bus_hint": "B" * 200,
+                                    "iomux_alts": [{"fn": "spi0", "interface": "spi"}],
+                                }
+                            ],
+                            "connector_notes": "N" * 500,
+                        }
+                    ]
+                },
+            }
+            # Choose cap right at Pass-1 size without _compacted_fields so Pass 1 + metadata overflows and triggers Pass 2
+            pass1_only = json.loads(json.dumps(boundary_env))
+            pass1_only["data"]["connectors"][0]["header_pins"][0].pop("iomux_alts")
+            tight_cap = cli._json_bytes(pass1_only) + 10
+            comp_tight = cli._compact_response(boundary_env, tight_cap, "i2c")
+            self.assertLessEqual(cli._json_bytes(comp_tight), tight_cap)
+            self.assertIn("bus_hint", comp_tight["data"]["_compacted_fields"])
+
+    def test_e02_req_06_06a_07_probe_host_guard_and_target_snapshot(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+
+            # 1) Host guard when /proc/device-tree/compatible is absent
+            called: List[Any] = []
+
+            def _fail_if_called(*args: Any, **kwargs: Any) -> Any:
+                called.append(args)
+                raise AssertionError("No commands should run on host_mismatch")
+
+            snap_missing = cli.collect_probe_snapshot(_root=root, _runner=_fail_if_called)
+            self.assertEqual(snap_missing["status"], "host_mismatch")
+            self.assertEqual(called, [])
+            self.assertEqual(_core.validate_probe_snapshot(snap_missing), [])
+
+            # 2) Host guard when compatible is non-Rockchip/Seeed x86/other
+            compat_path = root / "proc/device-tree/compatible"
+            compat_path.parent.mkdir(parents=True, exist_ok=True)
+            compat_path.write_bytes(b"dell,xps-15\x00intel,x86_64\x00")
+            snap_other = cli.collect_probe_snapshot(_root=root, _runner=_fail_if_called)
+            self.assertEqual(snap_other["status"], "host_mismatch")
+            self.assertEqual(called, [])
+            self.assertEqual(_core.validate_probe_snapshot(snap_other), [])
+
+            # 3) Target board with space-containing compatible string, restricted node, and command timeout
+            compat_path.write_bytes(b"seeed,recomputer rk3576 devkit\x00rockchip,rk3576\x00")
+            (root / "proc/device-tree/model").write_bytes(b"Seeed reComputer RK3576 DevKit\x00")
+            _write(root / "etc/armbian-release", "BOARD=recomputer-rk3576-devkit\nBRANCH=vendor\n")
+            _write(root / "proc/cmdline", "root=UUID=1234 console=ttyFIQ0,1500000")
+            # Restricted EEPROM file (chmod 000 if non-root), plus an unrelated OTP nvmem sorted earlier
+            otp = root / "sys/bus/nvmem/devices/0-otp0/nvmem"
+            otp.parent.mkdir(parents=True, exist_ok=True)
+            otp.write_bytes(b"OTP_DATA")
+            nvmem = root / "sys/bus/nvmem/devices/4-00572/nvmem"
+            nvmem.parent.mkdir(parents=True, exist_ok=True)
+            nvmem.write_bytes(b"rk35xx00A0")
+            os.chmod(nvmem, 0o000)
+
+            # Synthetic gpiochip symlink matching /sys/class/gpio/gpiochip32 -> /sys/bus/gpio/devices/gpiochip1
+            gpio_dev_parent = root / "sys/devices/platform/pinctrl/2ae10000.gpio"
+            gpio_bus_target = gpio_dev_parent / "gpiochip1"
+            gpio_bus_target.mkdir(parents=True, exist_ok=True)
+            (root / "sys/bus/gpio/devices").mkdir(parents=True, exist_ok=True)
+            (root / "sys/bus/gpio/devices/gpiochip1").symlink_to(gpio_bus_target)
+            gpio_class_dir = root / "sys/class/gpio/gpiochip32"
+            gpio_class_dir.mkdir(parents=True, exist_ok=True)
+            (gpio_class_dir / "device").symlink_to(gpio_dev_parent)
+            _write(gpio_class_dir / "label", "gpio1\n")
+            _write(gpio_class_dir / "ngpio", "32\n")
+
+            class _FakeProc:
+                def __init__(self, stdout: str, rc: int = 0) -> None:
+                    self.stdout = stdout
+                    self.returncode = rc
+
+            def _fake_runner(argv: List[str], **kwargs: Any) -> Any:
+                self.assertFalse(kwargs.get("shell", False))
+                cmd = argv[0]
+                if cmd == "uname":
+                    return _FakeProc("6.1.172-vendor-rk35xx\n")
+                if cmd == "findmnt":
+                    raise subprocess.TimeoutExpired(argv, timeout=1)
+                if cmd == "lsmod":
+                    return _FakeProc("Module Size Used\npanfrost 100 0\n")
+                if cmd == "dpkg-query":
+                    return _FakeProc("python3\t3.12.3\n", rc=1)
+                raise AssertionError(f"Unexpected command: {argv}")
+
+            try:
+                snap_ok = cli.collect_probe_snapshot(timeout=2, _root=root, _runner=_fake_runner)
+            finally:
+                os.chmod(nvmem, 0o644)
+
+            self.assertEqual(snap_ok["status"], "ok")
+            self.assertEqual(_core.validate_probe_snapshot(snap_ok), [])
+            self.assertEqual(
+                snap_ok["identity"]["compatible"]["value"],
+                ["seeed,recomputer rk3576 devkit", "rockchip,rk3576"],
+            )
+            self.assertEqual(snap_ok["os_and_image"]["kernel_release"]["value"], "6.1.172-vendor-rk35xx")
+            self.assertEqual(snap_ok["os_and_image"]["armbian_image_release"]["state"], "not_present")
+            self.assertEqual(snap_ok["boot_and_storage"]["root_source"]["state"], "unknown")
+            self.assertEqual(snap_ok["controller_nodes"]["gpiochips"]["state"], "observed")
+            gchips = snap_ok["controller_nodes"]["gpiochips"]["value"]
+            self.assertEqual(len(gchips), 1)
+            self.assertEqual(gchips[0]["chip"], "gpiochip1")
+            self.assertEqual(gchips[0]["label"], "gpio1")
+            self.assertEqual(gchips[0]["ngpio"], 32)
+            if os.geteuid() != 0:
+                self.assertEqual(snap_ok["identity"]["eeprom_board_code"]["state"], "permission_denied")
+
+            # 4) No -0057/-0050 EEPROM (only 0-otp0) -> not_present (never misreport OTP); findmnt rc=1 -> unknown
+            nvmem.unlink()
+
+            def _fake_runner_fail_findmnt(argv: List[str], **kwargs: Any) -> Any:
+                if argv[0] == "findmnt":
+                    return _FakeProc("", rc=1)
+                return _fake_runner(argv, **kwargs)
+
+            snap_no_eeprom = cli.collect_probe_snapshot(timeout=2, _root=root, _runner=_fake_runner_fail_findmnt)
+            self.assertEqual(snap_no_eeprom["identity"]["eeprom_board_code"]["state"], "not_present")
+            self.assertIsNone(snap_no_eeprom["identity"]["eeprom_board_code"]["value"])
+            self.assertEqual(snap_no_eeprom["boot_and_storage"]["root_source"]["state"], "unknown")
+            self.assertEqual(_core.validate_probe_snapshot(snap_no_eeprom), [])
+
+    def test_frontmatter_multiline_maintain_flag_order_and_cross_refs(self) -> None:
+        # 1) Multiline YAML block scalar (description: |) and nested map in frontmatter
+        md = (
+            "---\n"
+            "name: seeed-rk-peripherals\n"
+            "description: |\n"
+            "  Line one with: colon.\n"
+            "  Line two.\n"
+            "metadata:\n"
+            "  author: seeed\n"
+            "---\n"
+            "# Body\n"
+        )
+        meta, _body, errs = _core.parse_markdown_frontmatter(md)
+        self.assertEqual(errs, [])
+        assert meta is not None
+        self.assertEqual(meta["description"], "Line one with: colon.\nLine two.")
+        self.assertEqual(meta["metadata"], {"author": "seeed"})
+
+        with tempfile.TemporaryDirectory() as td:
+            skills_dir = _build_synthetic_skills_tree(Path(td), include_system=False)
+            # 2) --skills-dir before subcommand works
+            proc = subprocess.run(
+                [sys.executable, "-I", "-S", str(SCRIPTS_DIR / "maintain.py"), "--skills-dir", str(skills_dir), "check"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+
+            # 3) Dangling controller_ref inside soc.xml pad alt is caught
+            soc_xml = skills_dir / "seeed-rk-peripherals/assets/data/socs/rk-synth.xml"
+            orig_soc = soc_xml.read_text(encoding="utf-8")
+            soc_xml.write_text(orig_soc.replace('controller_ref="i2c1"', 'controller_ref="i2c99"'), encoding="utf-8")
+            ok, _, _, errs_soc, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok)
+            self.assertTrue(any("i2c99" in e for e in errs_soc))
+            soc_xml.write_text(orig_soc, encoding="utf-8")
+
+    def test_static_security_and_stdlib_only_invariants(self) -> None:
+        """Verify zero third-party imports, zero shell=True, zero forbidden probe commands."""
+        local_modules = {"_core", "cli", "maintain"}
+        stdlib_names = set(getattr(sys, "stdlib_module_names", set())) | set(sys.builtin_module_names)
+        # Python 3.9 compatibility fallback when sys.stdlib_module_names is absent
+        stdlib_dir = Path(sysconfig.get_paths()["stdlib"])
+        if stdlib_dir.is_dir():
+            for entry in stdlib_dir.iterdir():
+                if entry.suffix == ".py":
+                    stdlib_names.add(entry.stem)
+                elif entry.is_dir() and (entry / "__init__.py").is_file():
+                    stdlib_names.add(entry.name)
+        stdlib_names.add("__future__")
+
+        py_files = list(SCRIPTS_DIR.glob("*.py")) + list(TESTS_DIR.glob("*.py"))
+        self.assertTrue(len(py_files) >= 4)
+
+        for pyf in py_files:
+            src = pyf.read_text(encoding="utf-8")
+            tree = ast.parse(src, filename=str(pyf))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    for alias in node.names:
+                        top = alias.name.split(".")[0]
+                        self.assertIn(
+                            top,
+                            stdlib_names | local_modules,
+                            f"Third-party import '{top}' in {pyf}",
+                        )
+                elif isinstance(node, ast.ImportFrom):
+                    if node.module:
+                        top = node.module.split(".")[0]
+                        self.assertIn(
+                            top,
+                            stdlib_names | local_modules,
+                            f"Third-party from-import '{top}' in {pyf}",
+                        )
+
+        # No shell=True in scripts/
+        for pyf in SCRIPTS_DIR.glob("*.py"):
+            src = pyf.read_text(encoding="utf-8")
+            self.assertNotIn("shell=True", src, f"Forbidden shell=True in {pyf}")
+
+        # No forbidden probe commands in scripts/cli.py
+        cli_src = (SCRIPTS_DIR / "cli.py").read_text(encoding="utf-8")
+        for forbidden in ("armbian-ota", "i2cdetect", "i2cset", "i2cget", "gpioset", "fw_setenv"):
+            self.assertNotIn(forbidden, cli_src, f"Forbidden command '{forbidden}' found in cli.py")
+
+
+if __name__ == "__main__":
+    unittest.main()

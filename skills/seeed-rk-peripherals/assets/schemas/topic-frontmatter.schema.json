@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seeedstudio.com/schemas/seeed-rk-peripherals/topic-frontmatter.schema.json",
+  "title": "Seeed RK Skill Reference Topic Frontmatter",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "topic_id",
+    "skill",
+    "title",
+    "covers_journeys",
+    "peripheral_queries",
+    "decision_axes"
+  ],
+  "properties": {
+    "topic_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "skill": {
+      "type": "string",
+      "enum": ["seeed-rk-peripherals", "seeed-rk-system"]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "covers_journeys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "peripheral_queries": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "decision_axes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "interfaces": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": [
+          "gpio",
+          "pwm",
+          "adc",
+          "i2c",
+          "spi",
+          "uart",
+          "can",
+          "i2s",
+          "audio",
+          "mipi_csi",
+          "mipi_dsi",
+          "hdmi",
+          "dp",
+          "pcie",
+          "usb",
+          "sdio",
+          "ethernet",
+          "storage",
+          "rtc",
+          "led",
+          "key",
+          "fan"
+        ]
+      }
+    },
+    "entry_materials": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": ["source_tree", "image_artifact", "live_device"]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "skill": { "const": "seeed-rk-peripherals" } }
+      },
+      "then": {
+        "required": ["interfaces"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "skill": { "const": "seeed-rk-system" } }
+      },
+      "then": {
+        "required": ["entry_materials"],
+        "not": {
+          "required": ["interfaces"]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           elementFormDefault="qualified">
+
+  <xs:include schemaLocation="common-types.xsd"/>
+
+  <xs:simpleType name="StackKindType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="c_library"/>
+      <xs:enumeration value="python_sdk"/>
+      <xs:enumeration value="cli_tool"/>
+      <xs:enumeration value="kernel_subsystem"/>
+      <xs:enumeration value="gstreamer_plugin"/>
+      <xs:enumeration value="other"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="peripheral">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="name" type="NonEmptyStringType"/>
+        <xs:element name="model" type="NonEmptyStringType"/>
+        <xs:element name="hardware_revision" type="NonEmptyStringType"/>
+        <xs:element name="sources" type="SourcesType"/>
+        <xs:element name="scope" type="ScopeType" minOccurs="0"/>
+        <xs:element name="depends_on" type="DependsOnType" minOccurs="0"/>
+        <xs:element name="interfaces">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="interface" type="InterfaceType" minOccurs="1" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="electrical">
+          <xs:complexType>
+            <xs:attribute name="supply_voltage" type="NonEmptyStringType" use="required"/>
+            <xs:attribute name="logic_voltage_nominal" type="NonEmptyStringType" use="required"/>
+            <xs:attribute name="logic_voltage_min" type="xs:string" use="optional"/>
+            <xs:attribute name="logic_voltage_max" type="xs:string" use="optional"/>
+            <xs:attribute name="max_current_ma" type="xs:integer" use="optional"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="protocol" minOccurs="0">
+          <xs:complexType>
+            <xs:attribute name="default_address" type="xs:string" use="optional"/>
+            <xs:attribute name="max_freq_hz" type="xs:string" use="optional"/>
+            <xs:attribute name="notes" type="xs:string" use="optional"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="software" minOccurs="0">
+          <xs:complexType>
+            <xs:attribute name="kernel_driver" type="xs:string" use="optional"/>
+            <xs:attribute name="dt_overlay" type="xs:string" use="optional"/>
+            <xs:attribute name="stack_ref" type="KebabIdType" use="optional"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="verification_transaction" type="VerificationTransactionType"/>
+        <xs:element name="exclusions" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="exclusion" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="board_ref" type="KebabIdType" use="required"/>
+                  <xs:attribute name="revision" type="xs:string" use="optional"/>
+                  <xs:attribute name="connector_ref" type="KebabIdType" use="optional"/>
+                  <xs:attribute name="reason" type="NonEmptyStringType" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="id" type="KebabIdType" use="required"/>
+      <xs:attribute name="schema_version" type="NonEmptyStringType" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="stack">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="id" type="KebabIdType"/>
+        <xs:element name="name" type="NonEmptyStringType"/>
+        <xs:element name="kind" type="StackKindType"/>
+        <xs:element name="supported_versions" type="StringListType"/>
+        <xs:element name="apt_or_repo_packages" type="StringListType"/>
+        <xs:element name="build_dependencies" type="StringListType"/>
+        <xs:element name="compatible_branches" type="StringListType"/>
+        <xs:element name="entry_headers_or_cli" type="StringListType"/>
+        <xs:element name="sources" type="SourcesType"/>
+        <xs:element name="scope" type="ScopeType" minOccurs="0"/>
+        <xs:element name="depends_on" type="DependsOnType" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="id" type="KebabIdType" use="required"/>
+      <xs:attribute name="schema_version" type="NonEmptyStringType" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

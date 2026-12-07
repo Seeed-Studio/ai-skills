@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           elementFormDefault="qualified">
+
+  <xs:include schemaLocation="common-types.xsd"/>
+
+  <xs:element name="soc">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="name" type="NonEmptyStringType"/>
+        <xs:element name="sources" type="SourcesType"/>
+        <xs:element name="scope" type="ScopeType" minOccurs="0"/>
+        <xs:element name="depends_on" type="DependsOnType" minOccurs="0"/>
+        <xs:element name="controllers">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="controller" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="id" type="KebabIdType" use="required"/>
+                  <xs:attribute name="type" type="InterfaceType" use="required"/>
+                  <xs:attribute name="mmio" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="compatible" type="xs:string" use="optional"/>
+                  <xs:attribute name="bus_hint" type="xs:string" use="optional"/>
+                  <xs:attribute name="max_freq_hz" type="xs:string" use="optional"/>
+                  <xs:attribute name="dma" type="xs:string" use="optional"/>
+                  <xs:attribute name="irq" type="xs:string" use="optional"/>
+                  <xs:attribute name="notes" type="xs:string" use="optional"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="pads">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="pad" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="alt" minOccurs="0" maxOccurs="unbounded">
+                      <xs:complexType>
+                        <xs:attribute name="fn" type="NonEmptyStringType" use="required"/>
+                        <xs:attribute name="controller_ref" type="KebabIdType" use="optional"/>
+                        <xs:attribute name="interface" type="InterfaceType" use="optional"/>
+                        <xs:attribute name="signal" type="xs:string" use="optional"/>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="name" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="power_domain" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="default_fn" type="xs:string" use="optional"/>
+                  <xs:attribute name="notes" type="xs:string" use="optional"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="boot_and_wdt" minOccurs="0">
+          <xs:complexType>
+            <xs:attribute name="boot_soc" type="BootSocType" use="required"/>
+            <xs:attribute name="internal_watchdog" type="xs:string" use="optional"/>
+            <xs:attribute name="spl_loader" type="xs:string" use="optional"/>
+            <xs:attribute name="notes" type="xs:string" use="optional"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="id" type="KebabIdType" use="required"/>
+      <xs:attribute name="schema_version" type="NonEmptyStringType" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           elementFormDefault="qualified">
+
+  <xs:include schemaLocation="common-types.xsd"/>
+
+  <xs:element name="image">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="sources" type="SourcesType"/>
+        <xs:element name="scope" type="ScopeType" minOccurs="0"/>
+        <xs:element name="depends_on" type="DependsOnType" minOccurs="0"/>
+        <xs:element name="kernel_version" type="NonEmptyStringType"/>
+        <xs:element name="armbian_version" type="NonEmptyStringType"/>
+        <xs:element name="fdt_file" type="NonEmptyStringType"/>
+        <xs:element name="overlay_prefix" type="NonEmptyStringType"/>
+        <xs:element name="default_overlays" type="StringListType" minOccurs="0"/>
+        <xs:element name="preinstalled_packages" type="StringListType" minOccurs="0"/>
+        <xs:element name="system_policies" type="StringListType" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="id" type="KebabIdType" use="required"/>
+      <xs:attribute name="schema_version" type="NonEmptyStringType" use="required"/>
+      <xs:attribute name="board_ref" type="KebabIdType" use="required"/>
+      <xs:attribute name="branch" type="NonEmptyStringType" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="verified">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="sources" type="SourcesType"/>
+        <xs:element name="scope" type="ScopeType" minOccurs="0"/>
+        <xs:element name="depends_on" type="DependsOnType"/>
+        <xs:element name="binding">
+          <xs:complexType>
+            <xs:attribute name="board_ref" type="KebabIdType" use="required"/>
+            <xs:attribute name="revision" type="NonEmptyStringType" use="required"/>
+            <xs:attribute name="image_ref" type="KebabIdType" use="required"/>
+            <xs:attribute name="connector_ref" type="KebabIdType" use="required"/>
+            <xs:attribute name="peripheral_ref" type="KebabIdType" use="optional"/>
+            <xs:attribute name="stack_ref" type="KebabIdType" use="optional"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="operating_conditions" type="NonEmptyStringType"/>
+        <xs:element name="verification_transaction" type="VerificationTransactionType"/>
+        <xs:element name="observed_external_result">
+          <xs:complexType>
+            <xs:simpleContent>
+              <xs:extension base="NonEmptyStringType">
+                <xs:attribute name="physical_io_confirmed" type="xs:boolean" use="required"/>
+              </xs:extension>
+            </xs:simpleContent>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="recorded_at" type="xs:string" minOccurs="0"/>
+        <xs:element name="recorded_by" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="id" type="KebabIdType" use="required"/>
+      <xs:attribute name="schema_version" type="NonEmptyStringType" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

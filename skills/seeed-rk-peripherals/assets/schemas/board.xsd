@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           elementFormDefault="qualified">
+
+  <xs:include schemaLocation="common-types.xsd"/>
+
+  <xs:simpleType name="HwIdMethodType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="none"/>
+      <xs:enumeration value="saradc"/>
+      <xs:enumeration value="gpio_strap"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="WatchdogTopologyType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="soc_internal"/>
+      <xs:enumeration value="external_i2c_pcf8563t"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ControlKindType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="led"/>
+      <xs:enumeration value="key"/>
+      <xs:enumeration value="dip_switch"/>
+      <xs:enumeration value="fan"/>
+      <xs:enumeration value="other"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="board">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="sources" type="SourcesType"/>
+        <xs:element name="scope" type="ScopeType" minOccurs="0"/>
+        <xs:element name="depends_on" type="DependsOnType" minOccurs="0"/>
+        <xs:element name="identity">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="commercial_name" type="NonEmptyStringType"/>
+              <xs:element name="vendor" type="KebabIdType"/>
+              <xs:element name="soc_ref" type="KebabIdType"/>
+              <xs:element name="aliases" minOccurs="0">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="alias" type="NonEmptyStringType" minOccurs="0" maxOccurs="unbounded"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="not_applicable_to">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="board" minOccurs="1" maxOccurs="unbounded">
+                      <xs:complexType>
+                        <xs:simpleContent>
+                          <xs:extension base="NonEmptyStringType">
+                            <xs:attribute name="reason" type="xs:string" use="optional"/>
+                          </xs:extension>
+                        </xs:simpleContent>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="onboard_occupied">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="item" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="id" type="KebabIdType" use="required"/>
+                  <xs:attribute name="controller_ref" type="KebabIdType" use="optional"/>
+                  <xs:attribute name="interface" type="InterfaceType" use="required"/>
+                  <xs:attribute name="address" type="xs:string" use="optional"/>
+                  <xs:attribute name="device" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="reason" type="NonEmptyStringType" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="onboard_controls">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="control" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="id" type="KebabIdType" use="required"/>
+                  <xs:attribute name="kind" type="ControlKindType" use="required"/>
+                  <xs:attribute name="label" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="controller_ref" type="KebabIdType" use="optional"/>
+                  <xs:attribute name="gpio_or_node" type="xs:string" use="optional"/>
+                  <xs:attribute name="active_state" type="xs:string" use="optional"/>
+                  <xs:attribute name="notes" type="xs:string" use="optional"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="system_traits">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="boot_soc" type="BootSocType"/>
+              <xs:element name="boardfamily" type="NonEmptyStringType"/>
+              <xs:element name="identity_eeprom">
+                <xs:complexType>
+                  <xs:attribute name="present" type="xs:boolean" use="required"/>
+                  <xs:attribute name="i2c_controller" type="xs:string" use="optional"/>
+                  <xs:attribute name="bus_hint" type="xs:integer" use="optional"/>
+                  <xs:attribute name="address" type="xs:string" use="optional"/>
+                  <xs:attribute name="magic_hex" type="xs:string" use="optional"/>
+                  <xs:attribute name="board_code" type="xs:string" use="optional"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="hw_id">
+                <xs:complexType>
+                  <xs:attribute name="method" type="HwIdMethodType" use="required"/>
+                  <xs:attribute name="channel_or_gpios" type="xs:string" use="optional"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="boot_media_topology">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="boot_order_vendor" type="StringListType"/>
+                    <xs:element name="boot_order_edge" type="StringListType"/>
+                    <xs:element name="storage_controllers" type="StringListType"/>
+                  </xs:sequence>
+                  <xs:attribute name="spi_nor_present" type="xs:boolean" use="required"/>
+                  <xs:attribute name="uboot_env_location" type="NonEmptyStringType" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="dtb_and_overlays">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="default_overlays_vendor" type="StringListType"/>
+                  </xs:sequence>
+                  <xs:attribute name="vendor_fdt" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="edge_fdt" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="overlay_prefix" type="NonEmptyStringType" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="watchdog">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="required_systemd_knobs" type="StringListType"/>
+                  </xs:sequence>
+                  <xs:attribute name="topology" type="WatchdogTopologyType" use="required"/>
+                  <xs:attribute name="reset_persists_across_reboot" type="xs:boolean" use="required"/>
+                  <xs:attribute name="i2c_bus_and_addr" type="xs:string" use="optional"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="power_and_suspend">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="switched_peripheral_rails" type="StringListType"/>
+                  </xs:sequence>
+                  <xs:attribute name="default_allow_suspend" type="xs:boolean" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="recovery_controls">
+                <xs:complexType>
+                  <xs:attribute name="maskrom_trigger" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="recovery_trigger" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="reset_trigger" type="xs:string" use="optional"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="dkms_requirements">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="packages" type="StringListType"/>
+                  </xs:sequence>
+                  <xs:attribute name="install_headers_required" type="xs:boolean" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="id" type="KebabIdType" use="required"/>
+      <xs:attribute name="schema_version" type="NonEmptyStringType" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

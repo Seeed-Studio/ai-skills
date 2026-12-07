@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           elementFormDefault="qualified">
+
+  <xs:simpleType name="KebabIdType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[a-z0-9]+(-[a-z0-9]+)*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Sha256HexType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9a-f]{64}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="BootSocType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="rk[0-9a-z]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="SupportStateType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="validated"/>
+      <xs:enumeration value="documented"/>
+      <xs:enumeration value="excluded"/>
+      <xs:enumeration value="unverified"/>
+      <xs:enumeration value="stale_needs_retest"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="InterfaceType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="gpio"/>
+      <xs:enumeration value="pwm"/>
+      <xs:enumeration value="adc"/>
+      <xs:enumeration value="i2c"/>
+      <xs:enumeration value="spi"/>
+      <xs:enumeration value="uart"/>
+      <xs:enumeration value="can"/>
+      <xs:enumeration value="i2s"/>
+      <xs:enumeration value="audio"/>
+      <xs:enumeration value="mipi_csi"/>
+      <xs:enumeration value="mipi_dsi"/>
+      <xs:enumeration value="hdmi"/>
+      <xs:enumeration value="dp"/>
+      <xs:enumeration value="pcie"/>
+      <xs:enumeration value="usb"/>
+      <xs:enumeration value="sdio"/>
+      <xs:enumeration value="ethernet"/>
+      <xs:enumeration value="storage"/>
+      <xs:enumeration value="rtc"/>
+      <xs:enumeration value="led"/>
+      <xs:enumeration value="key"/>
+      <xs:enumeration value="fan"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="SourceKindType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="schematic"/>
+      <xs:enumeration value="datasheet"/>
+      <xs:enumeration value="armbian_source"/>
+      <xs:enumeration value="device_tree"/>
+      <xs:enumeration value="vendor_doc"/>
+      <xs:enumeration value="board_observation"/>
+      <xs:enumeration value="other"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="NonEmptyStringType">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="SourceType">
+    <xs:attribute name="kind" type="SourceKindType" use="required"/>
+    <xs:attribute name="path_or_url" type="NonEmptyStringType" use="required"/>
+    <xs:attribute name="locator" type="NonEmptyStringType" use="required"/>
+    <xs:attribute name="note" type="xs:string" use="optional"/>
+  </xs:complexType>
+
+  <xs:complexType name="SourcesType">
+    <xs:sequence>
+      <xs:element name="source" type="SourceType" minOccurs="1" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ScopeType">
+    <xs:attribute name="soc" type="KebabIdType" use="optional"/>
+    <xs:attribute name="board" type="KebabIdType" use="optional"/>
+    <xs:attribute name="revision" type="xs:string" use="optional"/>
+    <xs:attribute name="image" type="KebabIdType" use="optional"/>
+    <xs:attribute name="branch" type="xs:string" use="optional"/>
+    <xs:attribute name="note" type="xs:string" use="optional"/>
+  </xs:complexType>
+
+  <xs:complexType name="DepType">
+    <xs:attribute name="ref" type="NonEmptyStringType" use="required"/>
+    <xs:attribute name="sha256" type="Sha256HexType" use="required"/>
+    <xs:attribute name="kind" type="xs:string" use="optional"/>
+  </xs:complexType>
+
+  <xs:complexType name="DependsOnType">
+    <xs:sequence>
+      <xs:element name="dep" type="DepType" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="StringListType">
+    <xs:sequence>
+      <xs:element name="item" type="NonEmptyStringType" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="VerificationTransactionType">
+    <xs:sequence>
+      <xs:element name="stimulus" type="NonEmptyStringType"/>
+      <xs:element name="command_or_entry" type="NonEmptyStringType"/>
+      <xs:element name="expected_external_observation" type="NonEmptyStringType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+</xs:schema>
