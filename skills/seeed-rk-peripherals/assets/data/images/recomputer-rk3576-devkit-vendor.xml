@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <image id="recomputer-rk3576-devkit-vendor" schema_version="1.0.0" board_ref="recomputer-rk3576-devkit" branch="vendor">
+  <!-- Maintainer provenance (build-time only; facts distilled into this XML):
+       - armbian_source: references/armbian-build/config/boards/recomputer-rk3576-devkit.conf (L1-L172; GPU panfrost stack, udev audio naming, suspend disable)
+       - armbian_source: references/armbian-build/config/bootscripts/boot-seeed-rk35xx.cmd (L1-L231; EEPROM auto-DTB select, armbianEnv.txt.dist fallback)
+       - armbian_source: references/armbian-build/config/sources/vendors/seeed-studio/recomputer-rk35xx-common.inc (L1-L552; USB gadget ACM+RNDIS, fcs960k-aic-bluez, Mesa cleanup)
+  -->
   <sources>
-    <source kind="armbian_source" path_or_url="references/armbian-build/config/boards/recomputer-rk3576-devkit.conf" locator="L1-L172" note="Vendor branch board configuration, GPU panfrost stack, udev audio naming, suspend disable"/>
-    <source kind="armbian_source" path_or_url="references/armbian-build/config/bootscripts/boot-seeed-rk35xx.cmd" locator="L1-L231" note="Seeed vendor bootscript with EEPROM auto-DTB select and armbianEnv.txt.dist fallback"/>
-    <source kind="armbian_source" path_or_url="references/armbian-build/config/sources/vendors/seeed-studio/recomputer-rk35xx-common.inc" locator="L1-L552" note="USB gadget ACM+RNDIS, fcs960k-aic-bluez, Mesa cleanup"/>
     <source kind="board_observation" path_or_url="assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json" locator="/etc/armbian-release, /boot/armbianEnv.txt, /boot/dtb/rockchip/overlay/" note="Live calibration on Armbian 26.11.0-trunk / 6.1.172-vendor-rk35xx"/>
   </sources>
   <scope soc="rk3576" board="recomputer-rk3576-devkit" image="recomputer-rk3576-devkit-vendor" branch="vendor"/>

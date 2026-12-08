@@ -21,7 +21,7 @@
         <xs:element name="name" type="NonEmptyStringType"/>
         <xs:element name="model" type="NonEmptyStringType"/>
         <xs:element name="hardware_revision" type="NonEmptyStringType"/>
-        <xs:element name="sources" type="SourcesType"/>
+        <xs:element name="sources" type="SourcesType" minOccurs="0"/>
         <xs:element name="scope" type="ScopeType" minOccurs="0"/>
         <xs:element name="depends_on" type="DependsOnType" minOccurs="0"/>
         <xs:element name="interfaces">
@@ -86,7 +86,7 @@
         <xs:element name="build_dependencies" type="StringListType"/>
         <xs:element name="compatible_branches" type="StringListType"/>
         <xs:element name="entry_headers_or_cli" type="StringListType"/>
-        <xs:element name="sources" type="SourcesType"/>
+        <xs:element name="sources" type="SourcesType" minOccurs="0"/>
         <xs:element name="scope" type="ScopeType" minOccurs="0"/>
         <xs:element name="depends_on" type="DependsOnType" minOccurs="0"/>
       </xs:sequence>

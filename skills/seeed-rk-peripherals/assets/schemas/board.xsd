@@ -32,7 +32,7 @@
   <xs:element name="board">
     <xs:complexType>
       <xs:sequence>
-        <xs:element name="sources" type="SourcesType"/>
+        <xs:element name="sources" type="SourcesType" minOccurs="0"/>
         <xs:element name="scope" type="ScopeType" minOccurs="0"/>
         <xs:element name="depends_on" type="DependsOnType" minOccurs="0"/>
         <xs:element name="identity">

@@ -1,16 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <pins id="recomputer-rk3576-devkit-v1-0-pins" schema_version="1.0.0" board_ref="recomputer-rk3576-devkit" revision="v1.0">
+  <!-- Maintainer provenance (build-time only; facts distilled into this XML):
+       - schematic: references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml (P11-P31)
+       - datasheet: references/hardware/datasheets/txs0108e.pdf (p.1, p.6, p.8)
+       - datasheet: references/hardware/datasheets/pca9535.pdf (p.1, p.6)
+       - datasheet: references/hardware/datasheets/tca9801.pdf (p.1, p.6)
+       - datasheet: references/hardware/datasheets/sn74lvc1t45.pdf (p.1, p.13, p.15)
+       - datasheet: references/hardware/datasheets/SY6280AAC.pdf (p.1-p.2)
+  -->
   <sources>
-    <source kind="schematic" path_or_url="references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml" locator="P11-P31"/>
-    <source kind="datasheet" path_or_url="references/hardware/datasheets/txs0108e.pdf" locator="p.1, p.6, p.8"/>
-    <source kind="datasheet" path_or_url="references/hardware/datasheets/pca9535.pdf" locator="p.1, p.6"/>
-    <source kind="datasheet" path_or_url="references/hardware/datasheets/tca9801.pdf" locator="p.1, p.6"/>
-    <source kind="datasheet" path_or_url="references/hardware/datasheets/sn74lvc1t45.pdf" locator="p.1"/>
-    <source kind="datasheet" path_or_url="references/hardware/datasheets/SY6280AAC.pdf" locator="p.1-p.2"/>
     <source kind="board_observation" path_or_url="assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json" locator="live 6.1.172-vendor-rk35xx"/>
   </sources>
   <scope soc="rk3576" board="recomputer-rk3576-devkit" revision="v1.0"/>
   <connectors>
+    <!-- Schematic P16 (40-pin CM5 header, U21/U22/U5) -->
     <connector id="j3-40pin" class="pin_header" label="40-Pin CM5 Header" silkscreen="J3" pin_count="40" pitch_mm="2.54" voltage_nominal="3.3V" notes="All 28 signals 3.3V (direct or via U22/U5 TXS0108E). Pins 27/28 share onboard I2C4 incl. U21 PCA9535@0x21.">
       <interfaces>
         <interface>gpio</interface>
@@ -130,7 +133,8 @@
       </header_pins>
     </connector>
 
-    <connector id="j9-fan" class="pin_header" label="4-Pin 5V PWM Fan" silkscreen="J9" pin_count="4" pitch_mm="1.25" voltage_nominal="5.0V" notes="5V PWM fan (P30); hwmon7 pwmfan.">
+    <!-- Schematic P30 (37.LED&FAN) -->
+    <connector id="j9-fan" class="pin_header" label="4-Pin 5V PWM Fan" silkscreen="J9" pin_count="4" pitch_mm="1.25" voltage_nominal="5.0V" notes="5V PWM fan; hwmon7 pwmfan.">
       <interfaces><interface>fan</interface><interface>pwm</interface></interfaces>
       <power_rails><rail name="VCC5V0_DEVICE_S0" voltage="5.0V" switched="true"/></power_rails>
       <active_path_constraints>
@@ -145,7 +149,8 @@
       </header_pins>
     </connector>
 
-    <connector id="j8-rtc-bat" class="pin_header" label="2-Pin RTC Battery" silkscreen="J8" pin_count="2" pitch_mm="1.25" voltage_nominal="3.0V" notes="3V coin cell for U26 PCF8563T (P13).">
+    <!-- Schematic P13 (RTC) -->
+    <connector id="j8-rtc-bat" class="pin_header" label="2-Pin RTC Battery" silkscreen="J8" pin_count="2" pitch_mm="1.25" voltage_nominal="3.0V" notes="3V coin cell for U26 PCF8563T.">
       <interfaces><interface>rtc</interface></interfaces>
       <power_rails><rail name="VDD_RTC" voltage="3.0V" switched="false"/></power_rails>
       <header_pins>
@@ -154,7 +159,8 @@
       </header_pins>
     </connector>
 
-    <connector id="j22-dc12v-aux" class="pin_header" label="4-Pin 12V Aux Power" silkscreen="J22" pin_count="4" pitch_mm="1.25" voltage_nominal="12.0V" notes="12V DC aux power (P28; NOT Debug UART).">
+    <!-- Schematic P28 (Power) -->
+    <connector id="j22-dc12v-aux" class="pin_header" label="4-Pin 12V Aux Power" silkscreen="J22" pin_count="4" pitch_mm="1.25" voltage_nominal="12.0V" notes="12V DC aux power (NOT Debug UART).">
       <interfaces/>
       <power_rails><rail name="VCC12V_DCIN" voltage="12.0V" switched="false"/></power_rails>
       <header_pins>
@@ -165,7 +171,8 @@
       </header_pins>
     </connector>
 
-    <connector id="j5-poe-power" class="pin_header" label="PoE Module Power Header" silkscreen="J5/J11" pin_count="8" pitch_mm="2.54" voltage_nominal="12.0V" notes="2x4P PoE 12V return header J5 (paired with J11 2x3P 48V taps, P25); pins 5-6 NC.">
+    <!-- Schematic P25 (PoE) -->
+    <connector id="j5-poe-power" class="pin_header" label="PoE Module Power Header" silkscreen="J5/J11" pin_count="8" pitch_mm="2.54" voltage_nominal="12.0V" notes="2x4P PoE 12V return header J5 (paired with J11 2x3P 48V taps); pins 5-6 NC.">
       <interfaces><interface>ethernet</interface></interfaces>
       <power_rails><rail name="POE_12V" voltage="12.0V" switched="false"/></power_rails>
       <header_pins>
@@ -180,7 +187,8 @@
       </header_pins>
     </connector>
 
-    <connector id="j10-csi0" class="fpc_ribbon" label="MIPI CSI0 22-Pin FPC" silkscreen="J10" pin_count="22" pitch_mm="0.5" voltage_nominal="3.3V" notes="4-lane CSI0 (P20); enable cam0-rpi-v2/v3 overlay.">
+    <!-- Schematic P20 (MIPI CSI/DSI) -->
+    <connector id="j10-csi0" class="fpc_ribbon" label="MIPI CSI0 22-Pin FPC" silkscreen="J10" pin_count="22" pitch_mm="0.5" voltage_nominal="3.3V" notes="4-lane CSI0; enable cam0-rpi-v2/v3 overlay.">
       <interfaces><interface>mipi_csi</interface><interface>i2c</interface><interface>gpio</interface></interfaces>
       <power_rails><rail name="VSYS_3V3_EXP" voltage="3.3V" switched="true"/></power_rails>
       <active_path_constraints>
@@ -201,7 +209,8 @@
       </fpc_spec>
     </connector>
 
-    <connector id="j6-csi1" class="fpc_ribbon" label="MIPI CSI1 22-Pin FPC" silkscreen="J6" pin_count="22" pitch_mm="0.5" voltage_nominal="3.3V" notes="4-lane CSI1 (P20); enable cam1-rpi-v2/v3 overlay.">
+    <!-- Schematic P20 (MIPI CSI/DSI) -->
+    <connector id="j6-csi1" class="fpc_ribbon" label="MIPI CSI1 22-Pin FPC" silkscreen="J6" pin_count="22" pitch_mm="0.5" voltage_nominal="3.3V" notes="4-lane CSI1; enable cam1-rpi-v2/v3 overlay.">
       <interfaces><interface>mipi_csi</interface><interface>i2c</interface><interface>gpio</interface></interfaces>
       <power_rails><rail name="VSYS_3V3_EXP" voltage="3.3V" switched="true"/></power_rails>
       <active_path_constraints>
@@ -222,7 +231,8 @@
       </fpc_spec>
     </connector>
 
-    <connector id="j7-dsi" class="fpc_ribbon" label="MIPI DSI 22-Pin FPC" silkscreen="J7" pin_count="22" pitch_mm="0.5" voltage_nominal="3.3V" notes="4-lane DSI (P20); enable raspi-7inch-touchscreen overlay.">
+    <!-- Schematic P20 (MIPI CSI/DSI) -->
+    <connector id="j7-dsi" class="fpc_ribbon" label="MIPI DSI 22-Pin FPC" silkscreen="J7" pin_count="22" pitch_mm="0.5" voltage_nominal="3.3V" notes="4-lane DSI; enable raspi-7inch-touchscreen overlay.">
       <interfaces><interface>mipi_dsi</interface><interface>i2c</interface><interface>gpio</interface></interfaces>
       <power_rails><rail name="VSYS_3V3_EXP" voltage="3.3V" switched="true"/></power_rails>
       <active_path_constraints>
@@ -243,7 +253,8 @@
       </fpc_spec>
     </connector>
 
-    <connector id="j20-m2-nvme" class="expansion_slot" label="M.2 Key-M NVMe Slot" silkscreen="J20" voltage_nominal="3.3V" notes="PCIe 2.1 x1 NVMe (P19); vendor sets pcie_aspm=off.">
+    <!-- Schematic P19 (M.2 NVMe) -->
+    <connector id="j20-m2-nvme" class="expansion_slot" label="M.2 Key-M NVMe Slot" silkscreen="J20" voltage_nominal="3.3V" notes="PCIe 2.1 x1 NVMe; vendor sets pcie_aspm=off.">
       <interfaces><interface>pcie</interface><interface>storage</interface></interfaces>
       <power_rails><rail name="VCC3V3_PCIE" voltage="3.3V" switched="true"/></power_rails>
       <slot_spec sim_slot="false" form_factor="m.2-key-m">
@@ -252,7 +263,8 @@
       </slot_spec>
     </connector>
 
-    <connector id="j21-mpcie" class="expansion_slot" label="Mini-PCIe (4G/LoRaWAN) + SIM" silkscreen="J21/J19" voltage_nominal="3.3V" notes="USB 2.0 + SPI3 + gated I2C4 + SIM J19; NO PCIe lanes wired (P31).">
+    <!-- Schematic P31 (Mini-PCIe & SIM) -->
+    <connector id="j21-mpcie" class="expansion_slot" label="Mini-PCIe (4G/LoRaWAN) + SIM" silkscreen="J21/J19" voltage_nominal="3.3V" notes="USB 2.0 + SPI3 + gated I2C4 + SIM J19; NO PCIe lanes wired.">
       <interfaces><interface>usb</interface><interface>spi</interface><interface>i2c</interface><interface>gpio</interface></interfaces>
       <power_rails><rail name="VDD_LTE_3V3" voltage="3.3V" switched="true"/></power_rails>
       <active_path_constraints>
@@ -278,7 +290,8 @@
       </slot_spec>
     </connector>
 
-    <connector id="j18-microsd" class="expansion_slot" label="MicroSD / TF Slot" silkscreen="J18" voltage_nominal="3.3V" notes="4-bit SD 3.0 SDR104 (P17); no eMMC/UFS on v1.0.">
+    <!-- Schematic P17 (MicroSD) -->
+    <connector id="j18-microsd" class="expansion_slot" label="MicroSD / TF Slot" silkscreen="J18" voltage_nominal="3.3V" notes="4-bit SD 3.0 SDR104; no eMMC/UFS on v1.0.">
       <interfaces><interface>storage</interface></interfaces>
       <power_rails>
         <rail name="VCC3V3_SD_S0" voltage="3.3V" max_current_ma="1446" switched="true"/>
@@ -290,41 +303,48 @@
       </slot_spec>
     </connector>
 
-    <connector id="j17-usbc-otg" class="standard_port" label="USB-C 3.2 Gen1 DRD + DP Alt" silkscreen="J17" voltage_nominal="5.0V" notes="OTG + DP 1.4 Alt + MaskROM (P14); vendor gadget usb0 + ttyGS0.">
+    <!-- Schematic P14 (USB-C OTG / DP Alt) -->
+    <connector id="j17-usbc-otg" class="standard_port" label="USB-C 3.2 Gen1 DRD + DP Alt" silkscreen="J17" voltage_nominal="5.0V" notes="OTG + DP 1.4 Alt + MaskROM; vendor gadget usb0 + ttyGS0.">
       <interfaces><interface>usb</interface><interface>dp</interface><interface>audio</interface></interfaces>
       <power_rails><rail name="VBUS5V0_TYPEC" voltage="5.0V" max_current_ma="1000" switched="true"/></power_rails>
       <port_spec controller_ref="usb0" hub_or_phy="U36 AW35615QNR (i2c4@0x22) + USBDP PHY" shared_with="dp0 (27e40000.dp, card0-DP-1, ALSA card2)" max_capability="USB 3.2 Gen1 5 Gbps + DP 1.4 Alt"/>
     </connector>
 
-    <connector id="j16-usb3-stack" class="standard_port" label="Dual USB-A (USB 3.2 + USB 2.0)" silkscreen="J16" voltage_nominal="5.0V" notes="P0=USB3+USB2 (U12 P1), P1=USB2 (U12 P2) (P15).">
+    <!-- Schematic P15 (USB3/USB2 Host & Hub) -->
+    <connector id="j16-usb3-stack" class="standard_port" label="Dual USB-A (USB 3.2 + USB 2.0)" silkscreen="J16" voltage_nominal="5.0V" notes="P0=USB3+USB2 (U12 port 1), P1=USB2 (U12 port 2).">
       <interfaces><interface>usb</interface></interfaces>
       <power_rails><rail name="VCC5V0_USB30_HOST" voltage="5.0V" max_current_ma="1446" switched="true"/></power_rails>
       <port_spec controller_ref="usb1" hub_or_phy="U12 GL852G (P1-P2) + direct USB3 SS" shared_with="J15 (U16) and J21 USB" max_capability="1x 5 Gbps + 1x 480 Mbps"/>
     </connector>
 
-    <connector id="j15-usb2-stack" class="standard_port" label="Dual USB 2.0 Type-A" silkscreen="J15" voltage_nominal="5.0V" notes="2x USB 2.0 via cascaded U16 GL852G (P15).">
+    <!-- Schematic P15 (USB2 Host Hub) -->
+    <connector id="j15-usb2-stack" class="standard_port" label="Dual USB 2.0 Type-A" silkscreen="J15" voltage_nominal="5.0V" notes="2x USB 2.0 via cascaded U16 GL852G.">
       <interfaces><interface>usb</interface></interfaces>
       <power_rails><rail name="VCC5V0_USB_HOST1" voltage="5.0V" max_current_ma="1000" switched="true"/></power_rails>
       <port_spec controller_ref="usb1" hub_or_phy="U12 GL852G (P4) -> U16 GL852G (P3-P4)" shared_with="J16 USB2 and J21 USB" max_capability="2x 480 Mbps shared"/>
     </connector>
 
-    <connector id="j12-hdmi-tx" class="standard_port" label="HDMI 2.1 Type-A TX" silkscreen="J12" voltage_nominal="5.0V" notes="HDMI TX (P21); card0-HDMI-A-1, DDC i2c-10, ALSA card1.">
+    <!-- Schematic P21 (HDMI TX) -->
+    <connector id="j12-hdmi-tx" class="standard_port" label="HDMI 2.1 Type-A TX" silkscreen="J12" voltage_nominal="5.0V" notes="HDMI TX; card0-HDMI-A-1, DDC i2c-10, ALSA card1.">
       <interfaces><interface>hdmi</interface><interface>audio</interface></interfaces>
       <power_rails><rail name="VCC5V_HDMI_TX" voltage="5.0V" switched="false"/></power_rails>
       <port_spec controller_ref="hdmi0" hub_or_phy="HDPTX PHY (FRL EN GPIO4_C6)" max_capability="HDMI 2.1 4K@120Hz (VP0), CEC, Audio"/>
     </connector>
 
-    <connector id="j13-gbe0" class="standard_port" label="Gigabit Ethernet 0 (RJ45)" silkscreen="J13-P0" voltage_nominal="3.3V" notes="GMAC0 RGMII (P23/P25); netdev end0.">
+    <!-- Schematic P23/P25 (GMAC0 / RJ45) -->
+    <connector id="j13-gbe0" class="standard_port" label="Gigabit Ethernet 0 (RJ45)" silkscreen="J13-P0" voltage_nominal="3.3V" notes="GMAC0 RGMII; netdev end0.">
       <interfaces><interface>ethernet</interface></interfaces>
       <port_spec controller_ref="gmac0" hub_or_phy="U15 RTL8211F-CG (MDIO 0x01, RST GPIO2_B3)" max_capability="10/100/1000 Mbps"/>
     </connector>
 
-    <connector id="j13-gbe1" class="standard_port" label="Gigabit Ethernet 1 (RJ45)" silkscreen="J13-P1" voltage_nominal="3.3V" notes="GMAC1 RGMII (P24/P25); netdev end1.">
+    <!-- Schematic P24/P25 (GMAC1 / RJ45) -->
+    <connector id="j13-gbe1" class="standard_port" label="Gigabit Ethernet 1 (RJ45)" silkscreen="J13-P1" voltage_nominal="3.3V" notes="GMAC1 RGMII; netdev end1.">
       <interfaces><interface>ethernet</interface></interfaces>
       <port_spec controller_ref="gmac1" hub_or_phy="U14 RTL8211F-CG (MDIO 0x00, RST GPIO2_B4)" max_capability="10/100/1000 Mbps"/>
     </connector>
 
-    <connector id="j4-audio-jack" class="standard_port" label="3.5mm Headset Audio Jack" silkscreen="J4" voltage_nominal="3.3V" notes="ES8311 headset (P26); ALSA card0 rockchip-es8311.">
+    <!-- Schematic P26 (Audio ES8311) -->
+    <connector id="j4-audio-jack" class="standard_port" label="3.5mm Headset Audio Jack" silkscreen="J4" voltage_nominal="3.3V" notes="ES8311 headset; ALSA card0 rockchip-es8311.">
       <interfaces><interface>audio</interface><interface>i2s</interface></interfaces>
       <port_spec controller_ref="sai1" hub_or_phy="U3 ES8311 (i2c4@0x18), EN GPIO2_A6, DET GPIO2_B7" max_capability="24-bit 8-96 kHz ADC/DAC"/>
     </connector>

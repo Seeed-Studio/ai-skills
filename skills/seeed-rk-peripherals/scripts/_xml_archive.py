@@ -5,6 +5,7 @@ Internal module re-exported by _core.py. Python 3.9+ standard library only.
 
 from __future__ import annotations
 
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
@@ -106,24 +107,68 @@ def _parse_string_list(
     return items
 
 
-def _parse_sources(root: ET.Element, ctx: str, errors: List[str]) -> List[Dict[str, Any]]:
+_WIN_DRIVE_RE = re.compile(r"^[A-Za-z]:[\\/]")
+_UNSHIPPED_SOURCE_PREFIXES = (
+    "references/",
+    "./references/",
+    "/references/",
+    "../",
+    "/home/",
+    "/users/",
+    "/tmp/",
+)
+
+
+def _is_unshipped_source_path(val: str) -> bool:
+    norm = val.strip().replace("\\", "/")
+    low = norm.lower()
+    return low.startswith(_UNSHIPPED_SOURCE_PREFIXES) or bool(_WIN_DRIVE_RE.match(val.strip()))
+
+
+def _parse_sources(
+    root: ET.Element, ctx: str, errors: List[str], *, required: bool = False
+) -> List[Dict[str, Any]]:
     node = root.find("sources")
     if node is None:
-        errors.append(f"{ctx}: missing required <sources> element")
+        if required:
+            errors.append(f"{ctx}: missing required <sources> element")
         return []
     sources: List[Dict[str, Any]] = []
     for idx, src in enumerate(node.findall("source")):
         sctx = f"{ctx}/sources/source[{idx}]"
+        path_or_url = _req_attr(src, "path_or_url", sctx, errors)
+        if path_or_url and _is_unshipped_source_path(path_or_url):
+            errors.append(
+                f"{sctx}: path_or_url '{path_or_url}' points to an unshipped local/maintainer path; "
+                "distill facts into XML elements and keep build-time provenance in XML comments"
+            )
         entry: Dict[str, Any] = {
             "kind": _req_attr(src, "kind", sctx, errors, allowed=_core.VALID_SOURCE_KINDS),
-            "path_or_url": _req_attr(src, "path_or_url", sctx, errors),
+            "path_or_url": path_or_url,
             "locator": _req_attr(src, "locator", sctx, errors),
         }
         _copy_opt_attrs(entry, src, ("note",), sctx, errors)
         sources.append(entry)
-    if not sources:
+    if required and not sources:
         errors.append(f"{ctx}: <sources> must contain at least one <source>")
     return sources
+
+
+def _check_no_unshipped_references(root: ET.Element, ctx: str, errors: List[str]) -> None:
+    for elem in root.iter():
+        if elem.text and "references/" in elem.text.lower():
+            errors.append(
+                f"{ctx}/<{elem.tag}>: text references unshipped 'references/' path; "
+                "keep maintainer provenance in XML comments only"
+            )
+        for attr, val in elem.attrib.items():
+            if elem.tag == "source" and attr == "path_or_url":
+                continue
+            if "references/" in val.lower():
+                errors.append(
+                    f"{ctx}/<{elem.tag}>/@{attr}: references unshipped 'references/' path; "
+                    "keep maintainer provenance in XML comments only"
+                )
 
 
 def _parse_scope(root: ET.Element, ctx: str, errors: List[str]) -> Dict[str, Any]:
@@ -215,12 +260,19 @@ def _load_xml_root(
 
 
 def _parse_common_header(
-    root: ET.Element, rel_path: str, raw: bytes, errors: List[str], *, require_depends: bool = False
+    root: ET.Element,
+    rel_path: str,
+    raw: bytes,
+    errors: List[str],
+    *,
+    require_depends: bool = False,
+    require_sources: bool = False,
 ) -> Dict[str, Any]:
+    _check_no_unshipped_references(root, rel_path, errors)
     return {
         "id": _req_attr(root, "id", rel_path, errors, pattern=_core.KEBAB_RE),
         "schema_version": _req_attr(root, "schema_version", rel_path, errors),
-        "sources": _parse_sources(root, rel_path, errors),
+        "sources": _parse_sources(root, rel_path, errors, required=require_sources),
         "scope": _parse_scope(root, rel_path, errors),
         "depends_on": _parse_depends_on(root, require_depends, rel_path, errors),
         "_file": rel_path,
@@ -830,7 +882,7 @@ def parse_and_validate_verified(path: Path, rel_path: str) -> Tuple[Optional[Dic
     root, raw, errors = _load_xml_root(path, ("verified",))
     if root is None:
         return None, errors
-    rec = _parse_common_header(root, rel_path, raw, errors, require_depends=True)
+    rec = _parse_common_header(root, rel_path, raw, errors, require_depends=True, require_sources=True)
 
     bnode = root.find("binding")
     if bnode is None:

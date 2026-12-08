@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <image id="recomputer-rk3576-devkit-edge" schema_version="1.0.0" board_ref="recomputer-rk3576-devkit" branch="edge">
-  <sources>
-    <source kind="armbian_source" path_or_url="references/armbian-build/config/boards/recomputer-rk3576-devkit.conf" locator="L44-L88, L159-L297" note="Non-vendor/edge branch DTB, mainline U-Boot v2026.07, SPI NOR fw_env.config, bluez"/>
-    <source kind="device_tree" path_or_url="references/armbian-build/patch/kernel/archive/rockchip64-7.4/dt/rk3576-recomputer-devkit.dts" locator="L1-L1334" note="Mainline edge DTS: hyphenated compatible, i2c3 enabled, spi3/uart5 disabled, 3 RGB LEDs"/>
-  </sources>
-  <scope soc="rk3576" board="recomputer-rk3576-devkit" image="recomputer-rk3576-devkit-edge" branch="edge" note="Documented from Armbian source and mainline DTS; not live-calibrated on physical board."/>
+  <!-- Maintainer provenance (build-time only; facts distilled into this XML):
+       - armbian_source: references/armbian-build/config/boards/recomputer-rk3576-devkit.conf (L44-L88, L159-L297; non-vendor/edge DTB, mainline U-Boot v2026.07, SPI NOR fw_env.config, bluez)
+       - device_tree: references/armbian-build/patch/kernel/archive/rockchip64-7.4/dt/rk3576-recomputer-devkit.dts (L1-L1334; hyphenated compatible, i2c3 enabled, spi3/uart5 disabled, 3 RGB LEDs)
+  -->
+  <scope soc="rk3576" board="recomputer-rk3576-devkit" image="recomputer-rk3576-devkit-edge" branch="edge" note="Distilled from Armbian config and mainline DTS; not live-calibrated on physical board."/>
   <kernel_version>rockchip64-edge (mainline 7.3/7.4 series)</kernel_version>
   <armbian_version>26.x-edge (source-documented)</armbian_version>
   <fdt_file>rockchip/rk3576-recomputer-devkit.dtb</fdt_file>

@@ -93,6 +93,7 @@ class TestRk3576Archive(unittest.TestCase):
         self.assertIn("recomputer-rk3576-devkit-edge", images)
         self.assertEqual(images["recomputer-rk3576-devkit-vendor"]["fdt_file"], "rockchip/rk3576-recomputer-rk3576-devkit.dtb")
         self.assertEqual(images["recomputer-rk3576-devkit-edge"]["fdt_file"], "rockchip/rk3576-recomputer-devkit.dtb")
+        self.assertEqual(images["recomputer-rk3576-devkit-edge"]["sources"], [])
 
         # 2. 40-pin TXS0108E + PCA9535 constraints & conflict groups
         j3_resp = cli.run_lookup(
@@ -251,14 +252,29 @@ class TestRk3576Archive(unittest.TestCase):
         self.assertEqual(len(rk3576_rows), len(self.rev["connectors"]))
         self.assertTrue(all(r["support_state"] == "documented" for r in rk3576_rows))
 
-        # Summary & --fields all <= 40 KB with zero _budget_notice
+        # Zero unshipped references/ pointers anywhere in catalog.json or lookup outputs
+        catalog_text = (SKILL_ROOT / "assets" / "catalog.json").read_text(encoding="utf-8")
+        self.assertNotIn("references/", catalog_text.lower())
+
+        # Summary & --fields all <= 40 KB with zero _budget_notice and zero references/
         for fld in ("summary", "pins", "all"):
             resp = cli.run_lookup(self.catalog, board=BOARD_ID, revision=REVISION, fields=fld)
             self.assertEqual(resp["status"], "ok")
             self.assertEqual(resp["support_state"], "documented")
             self.assertLessEqual(cli._json_bytes(resp), cli.SUMMARY_MAX_BYTES, f"fields={fld} exceeded 40 KB")
             self.assertNotIn("_budget_notice", resp["data"], f"fields={fld} triggered budget notice")
+            self.assertNotIn("references/", json.dumps(resp).lower())
             self.assertTrue(len(resp["sources"]) > 0)
+
+        for fld in ("system-traits", "occupied"):
+            resp = cli.run_lookup(self.catalog, board=BOARD_ID, revision=REVISION, fields=fld)
+            self.assertEqual(resp["status"], "ok")
+            self.assertNotIn("references/", json.dumps(resp).lower())
+
+        for img_id in ("recomputer-rk3576-devkit-vendor", "recomputer-rk3576-devkit-edge"):
+            resp = cli.run_lookup(self.catalog, board=BOARD_ID, revision=REVISION, image=img_id, fields="summary")
+            self.assertEqual(resp["status"], "ok")
+            self.assertNotIn("references/", json.dumps(resp).lower())
 
         # Targeted queries <= 15 KB with zero _budget_notice
         for conn in self.rev["connectors"]:

@@ -7,18 +7,6 @@
       "schema_version": "1.0.0",
       "sources": [
         {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/RK3576 datasheet V1.5.pdf",
-          "locator": "Chapter 1.2 pp.13-22, Chapter 2.6 pp.28-39, Table 3-2 p.41",
-          "note": "RK3576 peripheral capabilities, pin list, and IO voltage domains"
-        },
-        {
-          "kind": "device_tree",
-          "path_or_url": "references/armbian-build/patch/kernel/archive/rockchip64-7.4/dt/rk3576-recomputer-devkit.dts",
-          "locator": "L1-L1334",
-          "note": "Mainline RK3576 controller labels and bindings"
-        },
-        {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
           "locator": "/proc/device-tree and /sys/devices/platform",
@@ -1264,31 +1252,6 @@
       "schema_version": "1.0.0",
       "sources": [
         {
-          "kind": "schematic",
-          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-          "locator": "P11-P31"
-        },
-        {
-          "kind": "armbian_source",
-          "path_or_url": "references/armbian-build/config/boards/recomputer-rk3576-devkit.conf",
-          "locator": "L1-L297"
-        },
-        {
-          "kind": "armbian_source",
-          "path_or_url": "references/armbian-build/config/bootscripts/boot-seeed-rk35xx.cmd",
-          "locator": "L74-L168"
-        },
-        {
-          "kind": "armbian_source",
-          "path_or_url": "references/armbian-build/config/sources/vendors/seeed-studio/recomputer-rk35xx-common.inc",
-          "locator": "L1-L552"
-        },
-        {
-          "kind": "device_tree",
-          "path_or_url": "references/armbian-build/patch/kernel/archive/rockchip64-7.4/dt/rk3576-recomputer-devkit.dts",
-          "locator": "L1-L1334"
-        },
-        {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
           "locator": "live 6.1.172-vendor-rk35xx"
@@ -1574,36 +1537,6 @@
           "id": "recomputer-rk3576-devkit-v1-0-pins",
           "schema_version": "1.0.0",
           "sources": [
-            {
-              "kind": "schematic",
-              "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-              "locator": "P11-P31"
-            },
-            {
-              "kind": "datasheet",
-              "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
-              "locator": "p.1, p.6, p.8"
-            },
-            {
-              "kind": "datasheet",
-              "path_or_url": "references/hardware/datasheets/pca9535.pdf",
-              "locator": "p.1, p.6"
-            },
-            {
-              "kind": "datasheet",
-              "path_or_url": "references/hardware/datasheets/tca9801.pdf",
-              "locator": "p.1, p.6"
-            },
-            {
-              "kind": "datasheet",
-              "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
-              "locator": "p.1"
-            },
-            {
-              "kind": "datasheet",
-              "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
-              "locator": "p.1-p.2"
-            },
             {
               "kind": "board_observation",
               "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
@@ -2407,7 +2340,7 @@
               "pitch_mm": "1.25",
               "voltage_nominal": "5.0V",
               "pin_count": 4,
-              "connector_notes": "5V PWM fan (P30); hwmon7 pwmfan.",
+              "connector_notes": "5V PWM fan; hwmon7 pwmfan.",
               "header_pins": [
                 {
                   "number": 1,
@@ -2466,7 +2399,7 @@
               "pitch_mm": "1.25",
               "voltage_nominal": "3.0V",
               "pin_count": 2,
-              "connector_notes": "3V coin cell for U26 PCF8563T (P13).",
+              "connector_notes": "3V coin cell for U26 PCF8563T.",
               "header_pins": [
                 {
                   "number": 1,
@@ -2501,7 +2434,7 @@
               "pitch_mm": "1.25",
               "voltage_nominal": "12.0V",
               "pin_count": 4,
-              "connector_notes": "12V DC aux power (P28; NOT Debug UART).",
+              "connector_notes": "12V DC aux power (NOT Debug UART).",
               "header_pins": [
                 {
                   "number": 1,
@@ -2552,7 +2485,7 @@
               "pitch_mm": "2.54",
               "voltage_nominal": "12.0V",
               "pin_count": 8,
-              "connector_notes": "2x4P PoE 12V return header J5 (paired with J11 2x3P 48V taps, P25); pins 5-6 NC.",
+              "connector_notes": "2x4P PoE 12V return header J5 (paired with J11 2x3P 48V taps); pins 5-6 NC.",
               "header_pins": [
                 {
                   "number": 1,
@@ -2642,7 +2575,7 @@
               "pitch_mm": "0.5",
               "voltage_nominal": "3.3V",
               "pin_count": 22,
-              "connector_notes": "4-lane CSI0 (P20); enable cam0-rpi-v2/v3 overlay.",
+              "connector_notes": "4-lane CSI0; enable cam0-rpi-v2/v3 overlay.",
               "fpc_spec": {
                 "lanes": "4-lane D-PHY (2b030000.csi2-dphy0-hw; D0=2/3, D1=5/6, CLK=8/9, D2=11/12, D3=14/15)",
                 "mclk": "module-osc",
@@ -2718,7 +2651,7 @@
               "pitch_mm": "0.5",
               "voltage_nominal": "3.3V",
               "pin_count": 22,
-              "connector_notes": "4-lane CSI1 (P20); enable cam1-rpi-v2/v3 overlay.",
+              "connector_notes": "4-lane CSI1; enable cam1-rpi-v2/v3 overlay.",
               "fpc_spec": {
                 "lanes": "4-lane D-PHY (2b070000.csi2-dphy1-hw; D0=2/3, D1=5/6, CLK=8/9, D2=11/12, D3=14/15)",
                 "mclk": "module-osc",
@@ -2794,7 +2727,7 @@
               "pitch_mm": "0.5",
               "voltage_nominal": "3.3V",
               "pin_count": 22,
-              "connector_notes": "4-lane DSI (P20); enable raspi-7inch-touchscreen overlay.",
+              "connector_notes": "4-lane DSI; enable raspi-7inch-touchscreen overlay.",
               "fpc_spec": {
                 "lanes": "4-lane D-PHY (27d80000.dsi; D0=2/3, D1=5/6, CLK=8/9, D2=11/12, D3=14/15)",
                 "i2c_controller_ref": "i2c0",
@@ -2858,7 +2791,7 @@
               "active_path_constraints": [],
               "silkscreen": "J20",
               "voltage_nominal": "3.3V",
-              "connector_notes": "PCIe 2.1 x1 NVMe (P19); vendor sets pcie_aspm=off.",
+              "connector_notes": "PCIe 2.1 x1 NVMe; vendor sets pcie_aspm=off.",
               "slot_spec": {
                 "sim_slot": false,
                 "form_factor": "m.2-key-m",
@@ -2917,7 +2850,7 @@
               ],
               "silkscreen": "J21/J19",
               "voltage_nominal": "3.3V",
-              "connector_notes": "USB 2.0 + SPI3 + gated I2C4 + SIM J19; NO PCIe lanes wired (P31).",
+              "connector_notes": "USB 2.0 + SPI3 + gated I2C4 + SIM J19; NO PCIe lanes wired.",
               "slot_spec": {
                 "sim_slot": true,
                 "form_factor": "mini-pcie",
@@ -2981,7 +2914,7 @@
               "active_path_constraints": [],
               "silkscreen": "J18",
               "voltage_nominal": "3.3V",
-              "connector_notes": "4-bit SD 3.0 SDR104 (P17); no eMMC/UFS on v1.0.",
+              "connector_notes": "4-bit SD 3.0 SDR104; no eMMC/UFS on v1.0.",
               "slot_spec": {
                 "sim_slot": false,
                 "form_factor": "microsd",
@@ -3020,7 +2953,7 @@
               "active_path_constraints": [],
               "silkscreen": "J17",
               "voltage_nominal": "5.0V",
-              "connector_notes": "OTG + DP 1.4 Alt + MaskROM (P14); vendor gadget usb0 + ttyGS0.",
+              "connector_notes": "OTG + DP 1.4 Alt + MaskROM; vendor gadget usb0 + ttyGS0.",
               "port_spec": {
                 "controller_ref": "usb0",
                 "hub_or_phy": "U36 AW35615QNR (i2c4@0x22) + USBDP PHY",
@@ -3046,7 +2979,7 @@
               "active_path_constraints": [],
               "silkscreen": "J16",
               "voltage_nominal": "5.0V",
-              "connector_notes": "P0=USB3+USB2 (U12 P1), P1=USB2 (U12 P2) (P15).",
+              "connector_notes": "P0=USB3+USB2 (U12 port 1), P1=USB2 (U12 port 2).",
               "port_spec": {
                 "controller_ref": "usb1",
                 "hub_or_phy": "U12 GL852G (P1-P2) + direct USB3 SS",
@@ -3072,7 +3005,7 @@
               "active_path_constraints": [],
               "silkscreen": "J15",
               "voltage_nominal": "5.0V",
-              "connector_notes": "2x USB 2.0 via cascaded U16 GL852G (P15).",
+              "connector_notes": "2x USB 2.0 via cascaded U16 GL852G.",
               "port_spec": {
                 "controller_ref": "usb1",
                 "hub_or_phy": "U12 GL852G (P4) -> U16 GL852G (P3-P4)",
@@ -3098,7 +3031,7 @@
               "active_path_constraints": [],
               "silkscreen": "J12",
               "voltage_nominal": "5.0V",
-              "connector_notes": "HDMI TX (P21); card0-HDMI-A-1, DDC i2c-10, ALSA card1.",
+              "connector_notes": "HDMI TX; card0-HDMI-A-1, DDC i2c-10, ALSA card1.",
               "port_spec": {
                 "controller_ref": "hdmi0",
                 "hub_or_phy": "HDPTX PHY (FRL EN GPIO4_C6)",
@@ -3116,7 +3049,7 @@
               "active_path_constraints": [],
               "silkscreen": "J13-P0",
               "voltage_nominal": "3.3V",
-              "connector_notes": "GMAC0 RGMII (P23/P25); netdev end0.",
+              "connector_notes": "GMAC0 RGMII; netdev end0.",
               "port_spec": {
                 "controller_ref": "gmac0",
                 "hub_or_phy": "U15 RTL8211F-CG (MDIO 0x01, RST GPIO2_B3)",
@@ -3134,7 +3067,7 @@
               "active_path_constraints": [],
               "silkscreen": "J13-P1",
               "voltage_nominal": "3.3V",
-              "connector_notes": "GMAC1 RGMII (P24/P25); netdev end1.",
+              "connector_notes": "GMAC1 RGMII; netdev end1.",
               "port_spec": {
                 "controller_ref": "gmac1",
                 "hub_or_phy": "U14 RTL8211F-CG (MDIO 0x00, RST GPIO2_B4)",
@@ -3153,7 +3086,7 @@
               "active_path_constraints": [],
               "silkscreen": "J4",
               "voltage_nominal": "3.3V",
-              "connector_notes": "ES8311 headset (P26); ALSA card0 rockchip-es8311.",
+              "connector_notes": "ES8311 headset; ALSA card0 rockchip-es8311.",
               "port_spec": {
                 "controller_ref": "sai1",
                 "hub_or_phy": "U3 ES8311 (i2c4@0x18), EN GPIO2_A6, DET GPIO2_B7",
@@ -3347,26 +3280,13 @@
         "recomputer-rk3576-devkit-edge": {
           "id": "recomputer-rk3576-devkit-edge",
           "schema_version": "1.0.0",
-          "sources": [
-            {
-              "kind": "armbian_source",
-              "path_or_url": "references/armbian-build/config/boards/recomputer-rk3576-devkit.conf",
-              "locator": "L44-L88, L159-L297",
-              "note": "Non-vendor/edge branch DTB, mainline U-Boot v2026.07, SPI NOR fw_env.config, bluez"
-            },
-            {
-              "kind": "device_tree",
-              "path_or_url": "references/armbian-build/patch/kernel/archive/rockchip64-7.4/dt/rk3576-recomputer-devkit.dts",
-              "locator": "L1-L1334",
-              "note": "Mainline edge DTS: hyphenated compatible, i2c3 enabled, spi3/uart5 disabled, 3 RGB LEDs"
-            }
-          ],
+          "sources": [],
           "scope": {
             "soc": "rk3576",
             "board": "recomputer-rk3576-devkit",
             "image": "recomputer-rk3576-devkit-edge",
             "branch": "edge",
-            "note": "Documented from Armbian source and mainline DTS; not live-calibrated on physical board."
+            "note": "Distilled from Armbian config and mainline DTS; not live-calibrated on physical board."
           },
           "depends_on": [],
           "board_ref": "recomputer-rk3576-devkit",
@@ -3397,24 +3317,6 @@
           "id": "recomputer-rk3576-devkit-vendor",
           "schema_version": "1.0.0",
           "sources": [
-            {
-              "kind": "armbian_source",
-              "path_or_url": "references/armbian-build/config/boards/recomputer-rk3576-devkit.conf",
-              "locator": "L1-L172",
-              "note": "Vendor branch board configuration, GPU panfrost stack, udev audio naming, suspend disable"
-            },
-            {
-              "kind": "armbian_source",
-              "path_or_url": "references/armbian-build/config/bootscripts/boot-seeed-rk35xx.cmd",
-              "locator": "L1-L231",
-              "note": "Seeed vendor bootscript with EEPROM auto-DTB select and armbianEnv.txt.dist fallback"
-            },
-            {
-              "kind": "armbian_source",
-              "path_or_url": "references/armbian-build/config/sources/vendors/seeed-studio/recomputer-rk35xx-common.inc",
-              "locator": "L1-L552",
-              "note": "USB gadget ACM+RNDIS, fcs960k-aic-bluez, Mesa cleanup"
-            },
             {
               "kind": "board_observation",
               "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
@@ -3757,36 +3659,6 @@
       "stale_deps": [],
       "sources": [
         {
-          "kind": "schematic",
-          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-          "locator": "P11-P31"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
-          "locator": "p.1, p.6, p.8"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
-          "locator": "p.1"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
-          "locator": "p.1-p.2"
-        },
-        {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
           "locator": "live 6.1.172-vendor-rk35xx"
@@ -3807,36 +3679,6 @@
       "verified_id": null,
       "stale_deps": [],
       "sources": [
-        {
-          "kind": "schematic",
-          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-          "locator": "P11-P31"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
-          "locator": "p.1, p.6, p.8"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
-          "locator": "p.1"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
-          "locator": "p.1-p.2"
-        },
         {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
@@ -3859,36 +3701,6 @@
       "stale_deps": [],
       "sources": [
         {
-          "kind": "schematic",
-          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-          "locator": "P11-P31"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
-          "locator": "p.1, p.6, p.8"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
-          "locator": "p.1"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
-          "locator": "p.1-p.2"
-        },
-        {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
           "locator": "live 6.1.172-vendor-rk35xx"
@@ -3909,36 +3721,6 @@
       "verified_id": null,
       "stale_deps": [],
       "sources": [
-        {
-          "kind": "schematic",
-          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-          "locator": "P11-P31"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
-          "locator": "p.1, p.6, p.8"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
-          "locator": "p.1"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
-          "locator": "p.1-p.2"
-        },
         {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
@@ -3961,36 +3743,6 @@
       "stale_deps": [],
       "sources": [
         {
-          "kind": "schematic",
-          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-          "locator": "P11-P31"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
-          "locator": "p.1, p.6, p.8"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
-          "locator": "p.1"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
-          "locator": "p.1-p.2"
-        },
-        {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
           "locator": "live 6.1.172-vendor-rk35xx"
@@ -4011,36 +3763,6 @@
       "verified_id": null,
       "stale_deps": [],
       "sources": [
-        {
-          "kind": "schematic",
-          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-          "locator": "P11-P31"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
-          "locator": "p.1, p.6, p.8"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
-          "locator": "p.1"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
-          "locator": "p.1-p.2"
-        },
         {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
@@ -4063,36 +3785,6 @@
       "stale_deps": [],
       "sources": [
         {
-          "kind": "schematic",
-          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-          "locator": "P11-P31"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
-          "locator": "p.1, p.6, p.8"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
-          "locator": "p.1"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
-          "locator": "p.1-p.2"
-        },
-        {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
           "locator": "live 6.1.172-vendor-rk35xx"
@@ -4113,36 +3805,6 @@
       "verified_id": null,
       "stale_deps": [],
       "sources": [
-        {
-          "kind": "schematic",
-          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-          "locator": "P11-P31"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
-          "locator": "p.1, p.6, p.8"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
-          "locator": "p.1"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
-          "locator": "p.1-p.2"
-        },
         {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
@@ -4165,36 +3827,6 @@
       "stale_deps": [],
       "sources": [
         {
-          "kind": "schematic",
-          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-          "locator": "P11-P31"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
-          "locator": "p.1, p.6, p.8"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
-          "locator": "p.1"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
-          "locator": "p.1-p.2"
-        },
-        {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
           "locator": "live 6.1.172-vendor-rk35xx"
@@ -4215,36 +3847,6 @@
       "verified_id": null,
       "stale_deps": [],
       "sources": [
-        {
-          "kind": "schematic",
-          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-          "locator": "P11-P31"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
-          "locator": "p.1, p.6, p.8"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
-          "locator": "p.1"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
-          "locator": "p.1-p.2"
-        },
         {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
@@ -4267,36 +3869,6 @@
       "stale_deps": [],
       "sources": [
         {
-          "kind": "schematic",
-          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-          "locator": "P11-P31"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
-          "locator": "p.1, p.6, p.8"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
-          "locator": "p.1"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
-          "locator": "p.1-p.2"
-        },
-        {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
           "locator": "live 6.1.172-vendor-rk35xx"
@@ -4317,36 +3889,6 @@
       "verified_id": null,
       "stale_deps": [],
       "sources": [
-        {
-          "kind": "schematic",
-          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-          "locator": "P11-P31"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
-          "locator": "p.1, p.6, p.8"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
-          "locator": "p.1"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
-          "locator": "p.1-p.2"
-        },
         {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
@@ -4369,36 +3911,6 @@
       "stale_deps": [],
       "sources": [
         {
-          "kind": "schematic",
-          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-          "locator": "P11-P31"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
-          "locator": "p.1, p.6, p.8"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
-          "locator": "p.1"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
-          "locator": "p.1-p.2"
-        },
-        {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
           "locator": "live 6.1.172-vendor-rk35xx"
@@ -4419,36 +3931,6 @@
       "verified_id": null,
       "stale_deps": [],
       "sources": [
-        {
-          "kind": "schematic",
-          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-          "locator": "P11-P31"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
-          "locator": "p.1, p.6, p.8"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
-          "locator": "p.1"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
-          "locator": "p.1-p.2"
-        },
         {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
@@ -4471,36 +3953,6 @@
       "stale_deps": [],
       "sources": [
         {
-          "kind": "schematic",
-          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-          "locator": "P11-P31"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
-          "locator": "p.1, p.6, p.8"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
-          "locator": "p.1"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
-          "locator": "p.1-p.2"
-        },
-        {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
           "locator": "live 6.1.172-vendor-rk35xx"
@@ -4521,36 +3973,6 @@
       "verified_id": null,
       "stale_deps": [],
       "sources": [
-        {
-          "kind": "schematic",
-          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-          "locator": "P11-P31"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
-          "locator": "p.1, p.6, p.8"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
-          "locator": "p.1"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
-          "locator": "p.1-p.2"
-        },
         {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
@@ -4573,36 +3995,6 @@
       "stale_deps": [],
       "sources": [
         {
-          "kind": "schematic",
-          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-          "locator": "P11-P31"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
-          "locator": "p.1, p.6, p.8"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
-          "locator": "p.1"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
-          "locator": "p.1-p.2"
-        },
-        {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",
           "locator": "live 6.1.172-vendor-rk35xx"
@@ -4623,36 +4015,6 @@
       "verified_id": null,
       "stale_deps": [],
       "sources": [
-        {
-          "kind": "schematic",
-          "path_or_url": "references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml",
-          "locator": "P11-P31"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/txs0108e.pdf",
-          "locator": "p.1, p.6, p.8"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/pca9535.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/tca9801.pdf",
-          "locator": "p.1, p.6"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/sn74lvc1t45.pdf",
-          "locator": "p.1"
-        },
-        {
-          "kind": "datasheet",
-          "path_or_url": "references/hardware/datasheets/SY6280AAC.pdf",
-          "locator": "p.1-p.2"
-        },
         {
           "kind": "board_observation",
           "path_or_url": "assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json",

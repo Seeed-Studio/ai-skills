@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <soc id="rk3576" schema_version="1.0.0">
+  <!-- Maintainer provenance (build-time only; facts distilled into this XML):
+       - datasheet: references/hardware/datasheets/RK3576 datasheet V1.5.pdf (Chapter 1.2 pp.13-22, Chapter 2.6 pp.28-39, Table 3-2 p.41; peripheral capabilities, pin list, IO voltage domains)
+       - device_tree: references/armbian-build/patch/kernel/archive/rockchip64-7.4/dt/rk3576-recomputer-devkit.dts (L1-L1334; mainline RK3576 controller labels and bindings)
+  -->
   <name>Rockchip RK3576</name>
   <sources>
-    <source kind="datasheet" path_or_url="references/hardware/datasheets/RK3576 datasheet V1.5.pdf" locator="Chapter 1.2 pp.13-22, Chapter 2.6 pp.28-39, Table 3-2 p.41" note="RK3576 peripheral capabilities, pin list, and IO voltage domains"/>
-    <source kind="device_tree" path_or_url="references/armbian-build/patch/kernel/archive/rockchip64-7.4/dt/rk3576-recomputer-devkit.dts" locator="L1-L1334" note="Mainline RK3576 controller labels and bindings"/>
     <source kind="board_observation" path_or_url="assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json" locator="/proc/device-tree and /sys/devices/platform" note="Verified physical MMIO node names on live RK3576 6.1.172-vendor-rk35xx"/>
   </sources>
   <scope soc="rk3576" note="SoC-level MMIO anchors and exposed pad IOMUX table; board-specific pin routing lives in boards/*/revisions/*/pins.xml"/>

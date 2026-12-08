@@ -450,6 +450,36 @@ class TestPeripheralsEngine(unittest.TestCase):
             self.assertTrue(any("maintain.py" in e for e in errors))
             skill_md.write_text(orig_skill, encoding="utf-8")
 
+            # 6b) Unshipped references/ paths in <source> or element text/attrs -> fail;
+            #     optional <sources> on <image> + references/ in XML comments -> pass
+            img_xml = skills_dir / "seeed-rk-peripherals/assets/data/images/synth-devkit-vendor.xml"
+            orig_img = img_xml.read_text(encoding="utf-8")
+            img_xml.write_text(
+                orig_img.replace('path_or_url="config/boards/synth-devkit.conf"', 'path_or_url="references/armbian-build/synth.conf"'),
+                encoding="utf-8",
+            )
+            ok, _, _, errors, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok)
+            self.assertTrue(any("unshipped" in e.lower() for e in errors))
+
+            img_xml.write_text(
+                orig_img.replace("</default_overlays>", "<item>see references/armbian-build/synth.conf</item></default_overlays>"),
+                encoding="utf-8",
+            )
+            ok, _, _, errors, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok)
+            self.assertTrue(any("references/" in e for e in errors))
+
+            no_src_img = (
+                "<image id=\"synth-devkit-vendor\" schema_version=\"1.0.0\" board_ref=\"synth-devkit\" branch=\"vendor\">\n"
+                "  <!-- Maintainer provenance: references/armbian-build/synth.conf L1-L20 -->\n"
+                + orig_img.split("</sources>\n", 1)[1]
+            )
+            img_xml.write_text(no_src_img, encoding="utf-8")
+            ok, _, _, errors, _, _ = maintain.run_check(skills_dir)
+            self.assertTrue(ok, f"Expected image without <sources> and with comment provenance to pass, errors={errors}")
+            img_xml.write_text(orig_img, encoding="utf-8")
+
             # 7) CLI exit code verification under python3 -I -S (E02-REQ-01 & E02-REQ-01a)
             proc_ok = subprocess.run(
                 [sys.executable, "-I", "-S", str(SCRIPTS_DIR / "maintain.py"), "check", "--skills-dir", str(skills_dir)],
