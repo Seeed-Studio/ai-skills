@@ -331,6 +331,26 @@ def collect_probe_snapshot(
     cmdline_val, cmdline_state = _read_text_file(_root / "proc/cmdline")
     armbian_env, armbian_env_state = _parse_kv_file(_root / "boot/armbianEnv.txt")
 
+    dt_sym_entries, dt_sym_state = _iter_dir_safe(_root / "proc/device-tree/__symbols__")
+    if dt_sym_entries is None:
+        dt_symbols_field = _field(
+            False if dt_sym_state == "not_present" else None, dt_sym_state, "/proc/device-tree/__symbols__"
+        )
+    else:
+        dt_symbols_field = _field(bool(dt_sym_entries), "observed", "/proc/device-tree/__symbols__")
+
+    user_ov_entries, user_ov_state = _iter_dir_safe(_root / "boot/overlay-user")
+    if user_ov_entries is None:
+        user_overlays_field = _field(
+            [] if user_ov_state == "not_present" else None, user_ov_state, "/boot/overlay-user"
+        )
+    else:
+        user_overlays_field = _field(
+            [p.name for p in user_ov_entries if p.name.endswith(".dtbo") and not p.is_dir()],
+            "observed",
+            "/boot/overlay-user",
+        )
+
     return {
         "status": "ok",
         "collected_at": collected_at,
@@ -352,6 +372,8 @@ def collect_probe_snapshot(
         },
         "devicetree_and_drivers": {
             "fdt_model": _field(model_val, model_state, "/proc/device-tree/model"),
+            "dt_symbols_present": dt_symbols_field,
+            "user_overlays_installed": user_overlays_field,
             "loaded_modules": modules_field,
         },
         "controller_nodes": _scan_controller_nodes(_root),

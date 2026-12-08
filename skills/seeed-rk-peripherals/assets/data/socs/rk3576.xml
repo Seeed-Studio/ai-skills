@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<soc id="rk3576" schema_version="1.0.0">
+<soc id="rk3576" schema_version="1.1.0">
   <!-- Maintainer provenance (build-time only; facts distilled into this XML):
        - datasheet: references/hardware/datasheets/RK3576 datasheet V1.5.pdf (Chapter 1.2 pp.13-22, Chapter 2.6 pp.28-39, Table 3-2 p.41; peripheral capabilities, pin list, IO voltage domains)
        - device_tree: references/armbian-build/patch/kernel/archive/rockchip64-7.4/dt/rk3576-recomputer-devkit.dts (L1-L1334; mainline RK3576 controller labels and bindings)
+       - device_tree_patch: references/armbian-build/patch/kernel/archive/rockchip64-6.18/rk3576-0008-arm64-dts-rk3576-add-pwm-nodes.patch (L23-L237; mainline PWM node labels)
+       - live_calibration: /proc/device-tree/__symbols__ and /boot/dtb/rockchip/overlay/*.dtbo on live 6.1.172-vendor-rk35xx
   -->
   <name>Rockchip RK3576</name>
   <sources>
@@ -10,217 +12,217 @@
   </sources>
   <scope soc="rk3576" note="SoC-level MMIO anchors and exposed pad IOMUX table; board-specific pin routing lives in boards/*/revisions/*/pins.xml"/>
   <controllers>
-    <controller id="gpio0" type="gpio" mmio="27320000.gpio" compatible="rockchip,gpio-bank" bus_hint="gpiochip0 (base 0, 32 lines)" notes="PMUIO0 (1.8V) + PMUIO1 (1.8V/3.3V)"/>
-    <controller id="gpio1" type="gpio" mmio="2ae10000.gpio" compatible="rockchip,gpio-bank" bus_hint="gpiochip1 (base 32, 32 lines)" notes="Includes VCCIO3 domain"/>
-    <controller id="gpio2" type="gpio" mmio="2ae20000.gpio" compatible="rockchip,gpio-bank" bus_hint="gpiochip2 (base 64, 32 lines)" notes="Includes VCCIO1 (SD) and VCCIO2 domains"/>
-    <controller id="gpio3" type="gpio" mmio="2ae30000.gpio" compatible="rockchip,gpio-bank" bus_hint="gpiochip3 (base 96, 32 lines)" notes="Includes VCCIO4 (A0-A7) and VCCIO5 (B0-D7)"/>
-    <controller id="gpio4" type="gpio" mmio="2ae40000.gpio" compatible="rockchip,gpio-bank" bus_hint="gpiochip4 (base 128, 32 lines)" notes="Includes VCCIO5 (A0-A1) and VCCIO6 (A2-D7)"/>
-    <controller id="i2c0" type="i2c" mmio="27300000.i2c" compatible="rockchip,rk3576-i2c" bus_hint="i2c-0" max_freq_hz="400000" notes="Master I2C, 7/10-bit addressing"/>
-    <controller id="i2c1" type="i2c" mmio="2ac40000.i2c" compatible="rockchip,rk3576-i2c" bus_hint="i2c-1" max_freq_hz="400000"/>
-    <controller id="i2c2" type="i2c" mmio="2ac50000.i2c" compatible="rockchip,rk3576-i2c" bus_hint="i2c-2" max_freq_hz="400000"/>
-    <controller id="i2c3" type="i2c" mmio="2ac60000.i2c" compatible="rockchip,rk3576-i2c" bus_hint="i2c-3" max_freq_hz="400000"/>
-    <controller id="i2c4" type="i2c" mmio="2ac70000.i2c" compatible="rockchip,rk3576-i2c" bus_hint="i2c-4" max_freq_hz="400000"/>
-    <controller id="i2c5" type="i2c" mmio="2ac80000.i2c" compatible="rockchip,rk3576-i2c" bus_hint="i2c-5" max_freq_hz="400000"/>
-    <controller id="i2c6" type="i2c" mmio="2ac90000.i2c" compatible="rockchip,rk3576-i2c" bus_hint="i2c-6" max_freq_hz="400000"/>
-    <controller id="i2c7" type="i2c" mmio="2aca0000.i2c" compatible="rockchip,rk3576-i2c" bus_hint="i2c-7" max_freq_hz="400000"/>
-    <controller id="i2c8" type="i2c" mmio="2acb0000.i2c" compatible="rockchip,rk3576-i2c" bus_hint="i2c-8" max_freq_hz="400000"/>
-    <controller id="spi0" type="spi" mmio="2acf0000.spi" compatible="rockchip,rk3066-spi" bus_hint="spi0" dma="yes"/>
-    <controller id="spi1" type="spi" mmio="2ad00000.spi" compatible="rockchip,rk3066-spi" bus_hint="spi1" dma="yes"/>
-    <controller id="spi2" type="spi" mmio="2ad10000.spi" compatible="rockchip,rk3066-spi" bus_hint="spi2" dma="yes"/>
-    <controller id="spi3" type="spi" mmio="2ad20000.spi" compatible="rockchip,rk3066-spi" bus_hint="spi3 /dev/spidev3.1" dma="yes"/>
-    <controller id="spi4" type="spi" mmio="2ad30000.spi" compatible="rockchip,rk3066-spi" bus_hint="spi4" dma="yes"/>
-    <controller id="fspi0" type="storage" mmio="2a340000.spi" compatible="rockchip,sfc" bus_hint="spi5 /dev/mtd0" max_freq_hz="50000000" notes="Serial Flash Controller 0 (1x/4x SPI NOR)"/>
-    <controller id="uart0" type="uart" mmio="2ad40000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyFIQ0 (vendor) / ttyS0 (edge)" max_freq_hz="8000000" notes="Debug console UART; owned by fiq_debugger.0 on vendor kernel"/>
-    <controller id="uart1" type="uart" mmio="27310000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyS1" max_freq_hz="8000000" dma="yes"/>
-    <controller id="uart2" type="uart" mmio="2ad50000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyS2" max_freq_hz="8000000" dma="yes"/>
-    <controller id="uart3" type="uart" mmio="2ad60000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyS3" max_freq_hz="8000000" dma="yes"/>
-    <controller id="uart4" type="uart" mmio="2ad70000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyS4" max_freq_hz="8000000" dma="yes"/>
-    <controller id="uart5" type="uart" mmio="2ad80000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyS5" max_freq_hz="8000000" dma="yes"/>
-    <controller id="uart6" type="uart" mmio="2ad90000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyS6" max_freq_hz="8000000" dma="yes"/>
-    <controller id="uart8" type="uart" mmio="2adb0000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyS8" max_freq_hz="8000000" dma="yes"/>
-    <controller id="uart10" type="uart" mmio="2afc0000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyS10" max_freq_hz="8000000" dma="yes"/>
-    <controller id="uart11" type="uart" mmio="2afd0000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyS11" max_freq_hz="8000000" dma="yes"/>
-    <controller id="can0" type="can" mmio="2ac00000.can" compatible="rockchip,rk3576-can" bus_hint="can0" notes="CAN 2.0B / CAN FD; requires external transceiver"/>
-    <controller id="can1" type="can" mmio="2ac10000.can" compatible="rockchip,rk3576-can" bus_hint="can1" notes="CAN 2.0B / CAN FD; requires external transceiver"/>
-    <controller id="pwm0-ch0" type="pwm" mmio="27330000.pwm" compatible="rockchip,rk3576-pwm" bus_hint="pwmchip0"/>
-    <controller id="pwm2-ch0" type="pwm" mmio="2ade0000.pwm" compatible="rockchip,rk3576-pwm"/>
-    <controller id="pwm2-ch3" type="pwm" mmio="2ade3000.pwm" compatible="rockchip,rk3576-pwm"/>
-    <controller id="pwm2-ch6" type="pwm" mmio="2ade6000.pwm" compatible="rockchip,rk3576-pwm"/>
-    <controller id="pwm2-ch7" type="pwm" mmio="2ade7000.pwm" compatible="rockchip,rk3576-pwm"/>
-    <controller id="saradc" type="adc" mmio="2ae00000.adc" compatible="rockchip,rk3576-saradc" bus_hint="iio:device0" notes="12-bit 8-channel SARADC, 1.8V reference"/>
-    <controller id="sai0" type="i2s" mmio="2a600000.sai" compatible="rockchip,rk3576-sai" dma="yes" notes="4-TX/4-RX Serial Audio Interface"/>
-    <controller id="sai1" type="i2s" mmio="2a610000.sai" compatible="rockchip,rk3576-sai" bus_hint="card0 rockchip-es8311" dma="yes" notes="4-TX/4-RX Serial Audio Interface"/>
-    <controller id="sai6" type="audio" mmio="27d50000.sai" compatible="rockchip,rk3576-sai" bus_hint="card1 rockchip-hdmi0" notes="HDMI TX internal audio link"/>
-    <controller id="csi2-dphy0" type="mipi_csi" mmio="2b030000.csi2-dphy0-hw" compatible="rockchip,rk3576-csi2-dphy-hw" notes="4-lane MIPI CSI-2 D-PHY RX0"/>
-    <controller id="csi2-dphy1" type="mipi_csi" mmio="2b070000.csi2-dphy1-hw" compatible="rockchip,rk3576-csi2-dphy-hw" notes="4-lane MIPI CSI-2 D-PHY RX1"/>
-    <controller id="dsi0" type="mipi_dsi" mmio="27d80000.dsi" compatible="rockchip,rk3576-mipi-dsi2" notes="MIPI DSI-2 v1.1 4-lane D-PHY TX"/>
-    <controller id="hdmi0" type="hdmi" mmio="27da0000.hdmi" compatible="rockchip,rk3576-dw-hdmi" bus_hint="card0-HDMI-A-1 / i2c-10" notes="HDMI 2.1 TX, VP0 up to 4K@120Hz"/>
-    <controller id="dp0" type="dp" mmio="27e40000.dp" compatible="rockchip,rk3576-dp" bus_hint="card0-DP-1 / i2c-11" notes="DisplayPort 1.4 TX over USB-C Alt Mode"/>
-    <controller id="pcie0" type="pcie" mmio="2a200000.pcie" compatible="rockchip,rk3576-pcie" notes="PCIe 2.1 x1 via combphy0_ps"/>
-    <controller id="usb0" type="usb" mmio="23000000.usb" compatible="rockchip,rk3576-dwc3" bus_hint="usb0 / ttyGS0 (gadget)" notes="USB 3.2 Gen1x1 + USB 2.0 DRD with DP Alt PHY"/>
-    <controller id="usb1" type="usb" mmio="23400000.usb" compatible="rockchip,rk3576-dwc3" notes="USB 3.2 Gen1x1 + USB 2.0 Host via combphy1_psu"/>
-    <controller id="gmac0" type="ethernet" mmio="2a220000.ethernet" compatible="rockchip,rk3576-gmac" bus_hint="end0" notes="10/100/1000 Mbps RGMII MAC 0"/>
-    <controller id="gmac1" type="ethernet" mmio="2a230000.ethernet" compatible="rockchip,rk3576-gmac" bus_hint="end1" notes="10/100/1000 Mbps RGMII MAC 1"/>
-    <controller id="sdmmc0" type="storage" mmio="2a310000.mmc" compatible="rockchip,rk3576-dw-mshc" bus_hint="mmcblk1 (vendor) / mmcblk0 (edge)" notes="4-bit SD 3.0 / SDR104 up to 200 MHz"/>
-    <controller id="sdio" type="sdio" mmio="2a320000.mmc" compatible="rockchip,rk3576-dw-mshc" bus_hint="mmc2 / wlan0" notes="4-bit SDIO 3.0 / SDR104"/>
+    <controller id="gpio0" type="gpio" mmio="27320000.gpio" compatible="rockchip,gpio-bank" bus_hint="gpiochip0 (base 0, 32 lines)" dt_label="&amp;gpio0" notes="PMUIO0 (1.8V) + PMUIO1 (1.8V/3.3V)"/>
+    <controller id="gpio1" type="gpio" mmio="2ae10000.gpio" compatible="rockchip,gpio-bank" bus_hint="gpiochip1 (base 32, 32 lines)" dt_label="&amp;gpio1" notes="Includes VCCIO3 domain"/>
+    <controller id="gpio2" type="gpio" mmio="2ae20000.gpio" compatible="rockchip,gpio-bank" bus_hint="gpiochip2 (base 64, 32 lines)" dt_label="&amp;gpio2" notes="Includes VCCIO1 (SD) and VCCIO2 domains"/>
+    <controller id="gpio3" type="gpio" mmio="2ae30000.gpio" compatible="rockchip,gpio-bank" bus_hint="gpiochip3 (base 96, 32 lines)" dt_label="&amp;gpio3" notes="Includes VCCIO4 (A0-A7) and VCCIO5 (B0-D7)"/>
+    <controller id="gpio4" type="gpio" mmio="2ae40000.gpio" compatible="rockchip,gpio-bank" bus_hint="gpiochip4 (base 128, 32 lines)" dt_label="&amp;gpio4" notes="Includes VCCIO5 (A0-A1) and VCCIO6 (A2-D7)"/>
+    <controller id="i2c0" type="i2c" mmio="27300000.i2c" compatible="rockchip,rk3576-i2c" bus_hint="i2c-0" max_freq_hz="400000" dt_label="&amp;i2c0" notes="Master I2C, 7/10-bit addressing"/>
+    <controller id="i2c1" type="i2c" mmio="2ac40000.i2c" compatible="rockchip,rk3576-i2c" bus_hint="i2c-1" max_freq_hz="400000" dt_label="&amp;i2c1"/>
+    <controller id="i2c2" type="i2c" mmio="2ac50000.i2c" compatible="rockchip,rk3576-i2c" bus_hint="i2c-2" max_freq_hz="400000" dt_label="&amp;i2c2"/>
+    <controller id="i2c3" type="i2c" mmio="2ac60000.i2c" compatible="rockchip,rk3576-i2c" bus_hint="i2c-3" max_freq_hz="400000" dt_label="&amp;i2c3" dt_binding_notes="Use pinctrl-0 = &lt;&amp;i2c3m0_xfer&gt; (J3:3,5) or &lt;&amp;i2c3m1_xfer&gt; (J3:18,26); never mix mux_groups."/>
+    <controller id="i2c4" type="i2c" mmio="2ac70000.i2c" compatible="rockchip,rk3576-i2c" bus_hint="i2c-4" max_freq_hz="400000" dt_label="&amp;i2c4" dt_binding_notes="Onboard active bus (i2c4m3_xfer); already okay in stock vendor/edge DTB."/>
+    <controller id="i2c5" type="i2c" mmio="2ac80000.i2c" compatible="rockchip,rk3576-i2c" bus_hint="i2c-5" max_freq_hz="400000" dt_label="&amp;i2c5" dt_binding_notes="Set pinctrl-0 = &lt;&amp;i2c5m3_xfer&gt; and status = 'okay' for J3:29,31."/>
+    <controller id="i2c6" type="i2c" mmio="2ac90000.i2c" compatible="rockchip,rk3576-i2c" bus_hint="i2c-6" max_freq_hz="400000" dt_label="&amp;i2c6"/>
+    <controller id="i2c7" type="i2c" mmio="2aca0000.i2c" compatible="rockchip,rk3576-i2c" bus_hint="i2c-7" max_freq_hz="400000" dt_label="&amp;i2c7"/>
+    <controller id="i2c8" type="i2c" mmio="2acb0000.i2c" compatible="rockchip,rk3576-i2c" bus_hint="i2c-8" max_freq_hz="400000" dt_label="&amp;i2c8"/>
+    <controller id="spi0" type="spi" mmio="2acf0000.spi" compatible="rockchip,rk3066-spi" bus_hint="spi0" dma="yes" dt_label="&amp;spi0"/>
+    <controller id="spi1" type="spi" mmio="2ad00000.spi" compatible="rockchip,rk3066-spi" bus_hint="spi1" dma="yes" dt_label="&amp;spi1"/>
+    <controller id="spi2" type="spi" mmio="2ad10000.spi" compatible="rockchip,rk3066-spi" bus_hint="spi2" dma="yes" dt_label="&amp;spi2"/>
+    <controller id="spi3" type="spi" mmio="2ad20000.spi" compatible="rockchip,rk3066-spi" bus_hint="spi3 /dev/spidev3.1" dma="yes" dt_label="&amp;spi3" dt_binding_notes="J3/J21 uses pinctrl-0 = &lt;&amp;spi3m1_pins &amp;spi3m1_csn1&gt;; stock rk3576-spi3-m0-spidev.dtbo targets m0, not J3 m1. Add child spidev node with compatible='spidev' and reg=&lt;1&gt;."/>
+    <controller id="spi4" type="spi" mmio="2ad30000.spi" compatible="rockchip,rk3066-spi" bus_hint="spi4" dma="yes" dt_label="&amp;spi4"/>
+    <controller id="fspi0" type="storage" mmio="2a340000.spi" compatible="rockchip,sfc" bus_hint="spi5 /dev/mtd0" max_freq_hz="50000000" dt_label="&amp;sfc0" notes="Serial Flash Controller 0 (1x/4x SPI NOR)"/>
+    <controller id="uart0" type="uart" mmio="2ad40000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyFIQ0 (vendor) / ttyS0 (edge)" max_freq_hz="8000000" dt_label="&amp;fiq_debugger" dt_label_edge="&amp;uart0" dt_binding_notes="Vendor binds console to &amp;fiq_debugger (ttyFIQ0); edge enables &amp;uart0 (ttyS0) with &amp;uart0m0_xfer." notes="Debug console UART; owned by fiq_debugger.0 on vendor kernel"/>
+    <controller id="uart1" type="uart" mmio="27310000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyS1" max_freq_hz="8000000" dma="yes" dt_label="&amp;uart1"/>
+    <controller id="uart2" type="uart" mmio="2ad50000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyS2" max_freq_hz="8000000" dma="yes" dt_label="&amp;uart2"/>
+    <controller id="uart3" type="uart" mmio="2ad60000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyS3" max_freq_hz="8000000" dma="yes" dt_label="&amp;uart3" dt_binding_notes="Set pinctrl-0 = &lt;&amp;uart3m1_xfer&gt; and status = 'okay' for J3:12,16."/>
+    <controller id="uart4" type="uart" mmio="2ad70000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyS4" max_freq_hz="8000000" dma="yes" dt_label="&amp;uart4"/>
+    <controller id="uart5" type="uart" mmio="2ad80000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyS5" max_freq_hz="8000000" dma="yes" dt_label="&amp;uart5" dt_binding_notes="Set pinctrl-0 = &lt;&amp;uart5m0_xfer &amp;uart5m0_ctsn &amp;uart5m0_rtsn&gt;, uart-has-rtscts; disable &amp;spi3 first."/>
+    <controller id="uart6" type="uart" mmio="2ad90000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyS6" max_freq_hz="8000000" dma="yes" dt_label="&amp;uart6"/>
+    <controller id="uart8" type="uart" mmio="2adb0000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyS8" max_freq_hz="8000000" dma="yes" dt_label="&amp;uart8"/>
+    <controller id="uart10" type="uart" mmio="2afc0000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyS10" max_freq_hz="8000000" dma="yes" dt_label="&amp;uart10"/>
+    <controller id="uart11" type="uart" mmio="2afd0000.serial" compatible="rockchip,rk3576-uart" bus_hint="ttyS11" max_freq_hz="8000000" dma="yes" dt_label="&amp;uart11"/>
+    <controller id="can0" type="can" mmio="2ac00000.can" compatible="rockchip,rk3576-can" bus_hint="can0" dt_label="&amp;can0" dt_binding_notes="Set pinctrl-0 = &lt;&amp;can0m2_pins&gt; and status = 'okay' for J3:11,13; vendor uses CONFIG_CAN_ROCKCHIP, edge uses CANFD." notes="CAN 2.0B / CAN FD; requires external transceiver"/>
+    <controller id="can1" type="can" mmio="2ac10000.can" compatible="rockchip,rk3576-can" bus_hint="can1" dt_label="&amp;can1" dt_binding_notes="Set pinctrl-0 = &lt;&amp;can1m3_pins&gt; and status = 'okay' for J3:38,40." notes="CAN 2.0B / CAN FD; requires external transceiver"/>
+    <controller id="pwm0-ch0" type="pwm" mmio="27330000.pwm" compatible="rockchip,rk3576-pwm" bus_hint="pwmchip0" dt_label="&amp;pwm0_2ch_0" dt_binding_notes="Shared label &amp;pwm0_2ch_0; J9 fan binds m3 (GPIO3_B0) as okay; m0 is on J3:35."/>
+    <controller id="pwm2-ch0" type="pwm" mmio="2ade0000.pwm" compatible="rockchip,rk3576-pwm" dt_label="&amp;pwm2_8ch_0" dt_binding_notes="Set pinctrl-0 = &lt;&amp;pwm2m0_ch0&gt; and status = 'okay' for J3:32 (stock rk3576-pwm2-ch0-m2 uses m2)."/>
+    <controller id="pwm2-ch3" type="pwm" mmio="2ade3000.pwm" compatible="rockchip,rk3576-pwm" dt_label="&amp;pwm2_8ch_3" dt_binding_notes="Set pinctrl-0 = &lt;&amp;pwm2m1_ch3&gt; and status = 'okay' for J3:36."/>
+    <controller id="pwm2-ch6" type="pwm" mmio="2ade6000.pwm" compatible="rockchip,rk3576-pwm" dt_label="&amp;pwm2_8ch_6" dt_binding_notes="Set pinctrl-0 = &lt;&amp;pwm2m0_ch6&gt; and status = 'okay' for J3:33 (do not mix m0 and m3)."/>
+    <controller id="pwm2-ch7" type="pwm" mmio="2ade7000.pwm" compatible="rockchip,rk3576-pwm" dt_label="&amp;pwm2_8ch_7" dt_binding_notes="Set pinctrl-0 = &lt;&amp;pwm2m3_ch7&gt; and status = 'okay' for J3:24 (conflicts with spi3/uart5)."/>
+    <controller id="saradc" type="adc" mmio="2ae00000.adc" compatible="rockchip,rk3576-saradc" bus_hint="iio:device0" dt_label="&amp;saradc" notes="12-bit 8-channel SARADC, 1.8V reference"/>
+    <controller id="sai0" type="i2s" mmio="2a600000.sai" compatible="rockchip,rk3576-sai" dma="yes" dt_label="&amp;sai0" dt_binding_notes="SAI (not i2s): #sound-dai-cells=&lt;0&gt;; set pinctrl-0 = &lt;&amp;sai0m1_lrck &amp;sai0m1_sclk &amp;sai0m1_sdo0 &amp;sai0m1_mclk&gt; (J3 m1, do not mix m0 Pin 15/22) and rockchip,sai-tx-route=&lt;0 1 2 3&gt;. MCLK out needs CLK_SAI0_MCLKOUT_TO_IO (if #include dt-bindings, requires cpp + linux-headers; bare dtc avoids #include)." notes="4-TX/4-RX Serial Audio Interface"/>
+    <controller id="sai1" type="i2s" mmio="2a610000.sai" compatible="rockchip,rk3576-sai" bus_hint="card0 rockchip-es8311" dma="yes" dt_label="&amp;sai1" dt_binding_notes="Onboard ES8311 SAI1; pinctrl-0 = &lt;&amp;sai1m0_lrck &amp;sai1m0_sclk &amp;sai1m0_sdi0 &amp;sai1m0_sdo2&gt;, tx-route=&lt;2 1 0 3&gt;." notes="4-TX/4-RX Serial Audio Interface"/>
+    <controller id="sai6" type="audio" mmio="27d50000.sai" compatible="rockchip,rk3576-sai" bus_hint="card1 rockchip-hdmi0" dt_label="&amp;sai6" notes="HDMI TX internal audio link"/>
+    <controller id="csi2-dphy0" type="mipi_csi" mmio="2b030000.csi2-dphy0-hw" compatible="rockchip,rk3576-csi2-dphy-hw" dt_label="&amp;csi2_dphy0_hw" dt_label_edge="&amp;csi2_dphy0" dt_binding_notes="Vendor pairs &amp;csi2_dphy0_hw + &amp;csi2_dphy0 with rkcif/rkisp; edge mainline CSI2-DPHY not yet wired in board DTS." notes="4-lane MIPI CSI-2 D-PHY RX0"/>
+    <controller id="csi2-dphy1" type="mipi_csi" mmio="2b070000.csi2-dphy1-hw" compatible="rockchip,rk3576-csi2-dphy-hw" dt_label="&amp;csi2_dphy1_hw" dt_label_edge="&amp;csi2_dphy1" dt_binding_notes="Vendor pairs &amp;csi2_dphy1_hw + &amp;csi2_dphy1 with rkcif/rkisp; edge mainline CSI2-DPHY not yet wired in board DTS." notes="4-lane MIPI CSI-2 D-PHY RX1"/>
+    <controller id="dsi0" type="mipi_dsi" mmio="27d80000.dsi" compatible="rockchip,rk3576-mipi-dsi2" dt_label="&amp;dsi" notes="MIPI DSI-2 v1.1 4-lane D-PHY TX"/>
+    <controller id="hdmi0" type="hdmi" mmio="27da0000.hdmi" compatible="rockchip,rk3576-dw-hdmi" bus_hint="card0-HDMI-A-1 / i2c-10" dt_label="&amp;hdmi" notes="HDMI 2.1 TX, VP0 up to 4K@120Hz"/>
+    <controller id="dp0" type="dp" mmio="27e40000.dp" compatible="rockchip,rk3576-dp" bus_hint="card0-DP-1 / i2c-11" dt_label="&amp;dp" dt_binding_notes="Controller node is &amp;dp (child stream node &amp;dp0)." notes="DisplayPort 1.4 TX over USB-C Alt Mode"/>
+    <controller id="pcie0" type="pcie" mmio="2a200000.pcie" compatible="rockchip,rk3576-pcie" dt_label="&amp;pcie0" notes="PCIe 2.1 x1 via combphy0_ps"/>
+    <controller id="usb0" type="usb" mmio="23000000.usb" compatible="rockchip,rk3576-dwc3" bus_hint="usb0 / ttyGS0 (gadget)" dt_label="&amp;usb_drd0_dwc3" notes="USB 3.2 Gen1x1 + USB 2.0 DRD with DP Alt PHY"/>
+    <controller id="usb1" type="usb" mmio="23400000.usb" compatible="rockchip,rk3576-dwc3" dt_label="&amp;usb_drd1_dwc3" notes="USB 3.2 Gen1x1 + USB 2.0 Host via combphy1_psu"/>
+    <controller id="gmac0" type="ethernet" mmio="2a220000.ethernet" compatible="rockchip,rk3576-gmac" bus_hint="end0" dt_label="&amp;gmac0" notes="10/100/1000 Mbps RGMII MAC 0"/>
+    <controller id="gmac1" type="ethernet" mmio="2a230000.ethernet" compatible="rockchip,rk3576-gmac" bus_hint="end1" dt_label="&amp;gmac1" notes="10/100/1000 Mbps RGMII MAC 1"/>
+    <controller id="sdmmc0" type="storage" mmio="2a310000.mmc" compatible="rockchip,rk3576-dw-mshc" bus_hint="mmcblk1 (vendor) / mmcblk0 (edge)" dt_label="&amp;sdmmc" notes="4-bit SD 3.0 / SDR104 up to 200 MHz"/>
+    <controller id="sdio" type="sdio" mmio="2a320000.mmc" compatible="rockchip,rk3576-dw-mshc" bus_hint="mmc2 / wlan0" dt_label="&amp;sdio" notes="4-bit SDIO 3.0 / SDR104"/>
   </controllers>
   <pads>
     <pad name="GPIO0_C4" power_domain="PMUIO1_VCC" default_fn="gpio0">
       <alt fn="gpio0_c4" controller_ref="gpio0" interface="gpio" signal="GPIO0_C4"/>
-      <alt fn="pwm0_ch0_m0" controller_ref="pwm0-ch0" interface="pwm" signal="PWM0_CH0"/>
-      <alt fn="uart10_tx_m2" controller_ref="uart10" interface="uart" signal="TX"/>
-      <alt fn="sai0_mclk_m1" controller_ref="sai0" interface="i2s" signal="MCLK"/>
+      <alt fn="pwm0_ch0_m0" controller_ref="pwm0-ch0" interface="pwm" signal="PWM0_CH0" mux_group="m0" dt_pinctrl="&amp;pwm0m0_ch0"/>
+      <alt fn="uart10_tx_m2" controller_ref="uart10" interface="uart" signal="TX" mux_group="m2" dt_pinctrl="&amp;uart10m2_xfer"/>
+      <alt fn="sai0_mclk_m1" controller_ref="sai0" interface="i2s" signal="MCLK" mux_group="m1" dt_pinctrl="&amp;sai0m1_mclk"/>
     </pad>
     <pad name="GPIO0_C5" power_domain="PMUIO1_VCC" default_fn="gpio0">
       <alt fn="gpio0_c5" controller_ref="gpio0" interface="gpio" signal="GPIO0_C5"/>
-      <alt fn="uart10_rx_m2" controller_ref="uart10" interface="uart" signal="RX"/>
-      <alt fn="sai0_sdo0_m1" controller_ref="sai0" interface="i2s" signal="SDO0"/>
+      <alt fn="uart10_rx_m2" controller_ref="uart10" interface="uart" signal="RX" mux_group="m2" dt_pinctrl="&amp;uart10m2_xfer"/>
+      <alt fn="sai0_sdo0_m1" controller_ref="sai0" interface="i2s" signal="SDO0" mux_group="m1" dt_pinctrl="&amp;sai0m1_sdo0"/>
     </pad>
     <pad name="GPIO0_C6" power_domain="PMUIO1_VCC" default_fn="gpio0">
       <alt fn="gpio0_c6" controller_ref="gpio0" interface="gpio" signal="GPIO0_C6"/>
-      <alt fn="spi0_csn0_m0" controller_ref="spi0" interface="spi" signal="CSN0"/>
-      <alt fn="i2c3_scl_m1" controller_ref="i2c3" interface="i2c" signal="SCL"/>
-      <alt fn="sai0_sclk_m1" controller_ref="sai0" interface="i2s" signal="SCLK"/>
+      <alt fn="spi0_csn0_m0" controller_ref="spi0" interface="spi" signal="CSN0" mux_group="m0" dt_pinctrl="&amp;spi0m0_csn0"/>
+      <alt fn="i2c3_scl_m1" controller_ref="i2c3" interface="i2c" signal="SCL" mux_group="m1" dt_pinctrl="&amp;i2c3m1_xfer"/>
+      <alt fn="sai0_sclk_m1" controller_ref="sai0" interface="i2s" signal="SCLK" mux_group="m1" dt_pinctrl="&amp;sai0m1_sclk"/>
     </pad>
     <pad name="GPIO0_C7" power_domain="PMUIO1_VCC" default_fn="gpio0">
       <alt fn="gpio0_c7" controller_ref="gpio0" interface="gpio" signal="GPIO0_C7"/>
-      <alt fn="spi0_clk_m0" controller_ref="spi0" interface="spi" signal="CLK"/>
-      <alt fn="i2c3_sda_m1" controller_ref="i2c3" interface="i2c" signal="SDA"/>
-      <alt fn="sai0_lrck_m1" controller_ref="sai0" interface="i2s" signal="LRCK"/>
+      <alt fn="spi0_clk_m0" controller_ref="spi0" interface="spi" signal="CLK" mux_group="m0" dt_pinctrl="&amp;spi0m0_pins"/>
+      <alt fn="i2c3_sda_m1" controller_ref="i2c3" interface="i2c" signal="SDA" mux_group="m1" dt_pinctrl="&amp;i2c3m1_xfer"/>
+      <alt fn="sai0_lrck_m1" controller_ref="sai0" interface="i2s" signal="LRCK" mux_group="m1" dt_pinctrl="&amp;sai0m1_lrck"/>
     </pad>
     <pad name="GPIO0_D3" power_domain="PMUIO1_VCC" default_fn="gpio0">
       <alt fn="gpio0_d3" controller_ref="gpio0" interface="gpio" signal="GPIO0_D3"/>
-      <alt fn="pwm2_ch0_m0" controller_ref="pwm2-ch0" interface="pwm" signal="PWM2_CH0"/>
-      <alt fn="uart1_rtsn_m0" controller_ref="uart1" interface="uart" signal="RTSN"/>
-      <alt fn="i2c4_sda_m0" controller_ref="i2c4" interface="i2c" signal="SDA"/>
+      <alt fn="pwm2_ch0_m0" controller_ref="pwm2-ch0" interface="pwm" signal="PWM2_CH0" mux_group="m0" dt_pinctrl="&amp;pwm2m0_ch0"/>
+      <alt fn="uart1_rtsn_m0" controller_ref="uart1" interface="uart" signal="RTSN" mux_group="m0" dt_pinctrl="&amp;uart1m0_rtsn"/>
+      <alt fn="i2c4_sda_m0" controller_ref="i2c4" interface="i2c" signal="SDA" mux_group="m0" dt_pinctrl="&amp;i2c4m0_xfer"/>
     </pad>
     <pad name="GPIO0_D4" power_domain="PMUIO1_VCC" default_fn="uart0_tx_m0">
-      <alt fn="uart0_tx_m0" controller_ref="uart0" interface="uart" signal="TX"/>
+      <alt fn="uart0_tx_m0" controller_ref="uart0" interface="uart" signal="TX" mux_group="m0" dt_pinctrl="&amp;uart0m0_xfer"/>
       <alt fn="gpio0_d4" controller_ref="gpio0" interface="gpio" signal="GPIO0_D4"/>
     </pad>
     <pad name="GPIO0_D5" power_domain="PMUIO1_VCC" default_fn="uart0_rx_m0">
-      <alt fn="uart0_rx_m0" controller_ref="uart0" interface="uart" signal="RX"/>
+      <alt fn="uart0_rx_m0" controller_ref="uart0" interface="uart" signal="RX" mux_group="m0" dt_pinctrl="&amp;uart0m0_xfer"/>
       <alt fn="gpio0_d5" controller_ref="gpio0" interface="gpio" signal="GPIO0_D5"/>
     </pad>
     <pad name="GPIO2_B0" power_domain="VCCIO2_VCC" default_fn="gpio2">
       <alt fn="gpio2_b0" controller_ref="gpio2" interface="gpio" signal="GPIO2_B0"/>
-      <alt fn="uart1_tx_m1" controller_ref="uart1" interface="uart" signal="TX"/>
-      <alt fn="sai0_sdi0_m0" controller_ref="sai0" interface="i2s" signal="SDI0"/>
+      <alt fn="uart1_tx_m1" controller_ref="uart1" interface="uart" signal="TX" mux_group="m1" dt_pinctrl="&amp;uart1m1_xfer"/>
+      <alt fn="sai0_sdi0_m0" controller_ref="sai0" interface="i2s" signal="SDI0" mux_group="m0" dt_pinctrl="&amp;sai0m0_sdi0"/>
     </pad>
     <pad name="GPIO2_B5" power_domain="VCCIO2_VCC" default_fn="gpio2">
       <alt fn="gpio2_b5" controller_ref="gpio2" interface="gpio" signal="GPIO2_B5"/>
-      <alt fn="spi4_miso_m3" controller_ref="spi4" interface="spi" signal="MISO"/>
-      <alt fn="sai0_mclk_m0" controller_ref="sai0" interface="i2s" signal="MCLK"/>
+      <alt fn="spi4_miso_m3" controller_ref="spi4" interface="spi" signal="MISO" mux_group="m3" dt_pinctrl="&amp;spi4m3_pins"/>
+      <alt fn="sai0_mclk_m0" controller_ref="sai0" interface="i2s" signal="MCLK" mux_group="m0" dt_pinctrl="&amp;sai0m0_mclk"/>
     </pad>
     <pad name="GPIO3_A2" power_domain="VCCIO4_VCC" default_fn="gpio3">
-      <alt fn="can1_tx_m3" controller_ref="can1" interface="can" signal="TX"/>
+      <alt fn="can1_tx_m3" controller_ref="can1" interface="can" signal="TX" mux_group="m3" dt_pinctrl="&amp;can1m3_pins"/>
       <alt fn="gpio3_a2" controller_ref="gpio3" interface="gpio" signal="GPIO3_A2"/>
-      <alt fn="spi3_miso_m0" controller_ref="spi3" interface="spi" signal="MISO"/>
+      <alt fn="spi3_miso_m0" controller_ref="spi3" interface="spi" signal="MISO" mux_group="m0" dt_pinctrl="&amp;spi3m0_pins"/>
     </pad>
     <pad name="GPIO3_A3" power_domain="VCCIO4_VCC" default_fn="gpio3">
-      <alt fn="can1_rx_m3" controller_ref="can1" interface="can" signal="RX"/>
+      <alt fn="can1_rx_m3" controller_ref="can1" interface="can" signal="RX" mux_group="m3" dt_pinctrl="&amp;can1m3_pins"/>
       <alt fn="gpio3_a3" controller_ref="gpio3" interface="gpio" signal="GPIO3_A3"/>
-      <alt fn="spi3_csn0_m0" controller_ref="spi3" interface="spi" signal="CSN0"/>
+      <alt fn="spi3_csn0_m0" controller_ref="spi3" interface="spi" signal="CSN0" mux_group="m0" dt_pinctrl="&amp;spi3m0_csn0"/>
     </pad>
     <pad name="GPIO3_B0" power_domain="VCCIO5_VCC" default_fn="pwm0_ch0_m3">
-      <alt fn="pwm0_ch0_m3" controller_ref="pwm0-ch0" interface="pwm" signal="PWM0_CH0"/>
+      <alt fn="pwm0_ch0_m3" controller_ref="pwm0-ch0" interface="pwm" signal="PWM0_CH0" mux_group="m3" dt_pinctrl="&amp;pwm0m3_ch0"/>
       <alt fn="gpio3_b0" controller_ref="gpio3" interface="gpio" signal="GPIO3_B0"/>
     </pad>
     <pad name="GPIO3_B7" power_domain="VCCIO5_VCC" default_fn="i2c4_sda_m3">
-      <alt fn="i2c4_sda_m3" controller_ref="i2c4" interface="i2c" signal="SDA"/>
+      <alt fn="i2c4_sda_m3" controller_ref="i2c4" interface="i2c" signal="SDA" mux_group="m3" dt_pinctrl="&amp;i2c4m3_xfer"/>
       <alt fn="gpio3_b7" controller_ref="gpio3" interface="gpio" signal="GPIO3_B7"/>
-      <alt fn="uart2_rx_m2" controller_ref="uart2" interface="uart" signal="RX"/>
+      <alt fn="uart2_rx_m2" controller_ref="uart2" interface="uart" signal="RX" mux_group="m2" dt_pinctrl="&amp;uart2m2_xfer"/>
     </pad>
     <pad name="GPIO3_C0" power_domain="VCCIO5_VCC" default_fn="i2c4_scl_m3">
-      <alt fn="i2c4_scl_m3" controller_ref="i2c4" interface="i2c" signal="SCL"/>
+      <alt fn="i2c4_scl_m3" controller_ref="i2c4" interface="i2c" signal="SCL" mux_group="m3" dt_pinctrl="&amp;i2c4m3_xfer"/>
       <alt fn="gpio3_c0" controller_ref="gpio3" interface="gpio" signal="GPIO3_C0"/>
-      <alt fn="uart2_tx_m2" controller_ref="uart2" interface="uart" signal="TX"/>
+      <alt fn="uart2_tx_m2" controller_ref="uart2" interface="uart" signal="TX" mux_group="m2" dt_pinctrl="&amp;uart2m2_xfer"/>
     </pad>
     <pad name="GPIO3_C1" power_domain="VCCIO5_VCC" default_fn="gpio3">
       <alt fn="gpio3_c1" controller_ref="gpio3" interface="gpio" signal="GPIO3_C1"/>
-      <alt fn="i2c5_sda_m3" controller_ref="i2c5" interface="i2c" signal="SDA"/>
-      <alt fn="can0_rx_m3" controller_ref="can0" interface="can" signal="RX"/>
-      <alt fn="uart11_rx_m0" controller_ref="uart11" interface="uart" signal="RX"/>
+      <alt fn="i2c5_sda_m3" controller_ref="i2c5" interface="i2c" signal="SDA" mux_group="m3" dt_pinctrl="&amp;i2c5m3_xfer"/>
+      <alt fn="can0_rx_m3" controller_ref="can0" interface="can" signal="RX" mux_group="m3" dt_pinctrl="&amp;can0m3_pins"/>
+      <alt fn="uart11_rx_m0" controller_ref="uart11" interface="uart" signal="RX" mux_group="m0" dt_pinctrl="&amp;uart11m0_xfer"/>
     </pad>
     <pad name="GPIO3_C4" power_domain="VCCIO5_VCC" default_fn="gpio3">
       <alt fn="gpio3_c4" controller_ref="gpio3" interface="gpio" signal="GPIO3_C4"/>
-      <alt fn="i2c5_scl_m3" controller_ref="i2c5" interface="i2c" signal="SCL"/>
-      <alt fn="can0_tx_m3" controller_ref="can0" interface="can" signal="TX"/>
-      <alt fn="uart11_tx_m0" controller_ref="uart11" interface="uart" signal="TX"/>
+      <alt fn="i2c5_scl_m3" controller_ref="i2c5" interface="i2c" signal="SCL" mux_group="m3" dt_pinctrl="&amp;i2c5m3_xfer"/>
+      <alt fn="can0_tx_m3" controller_ref="can0" interface="can" signal="TX" mux_group="m3" dt_pinctrl="&amp;can0m3_pins"/>
+      <alt fn="uart11_tx_m0" controller_ref="uart11" interface="uart" signal="TX" mux_group="m0" dt_pinctrl="&amp;uart11m0_xfer"/>
     </pad>
     <pad name="GPIO3_C5" power_domain="VCCIO5_VCC" default_fn="gpio3">
       <alt fn="gpio3_c5" controller_ref="gpio3" interface="gpio" signal="GPIO3_C5"/>
     </pad>
     <pad name="GPIO3_C6" power_domain="VCCIO5_VCC" default_fn="gpio3">
       <alt fn="gpio3_c6" controller_ref="gpio3" interface="gpio" signal="GPIO3_C6"/>
-      <alt fn="spi1_mosi_m2" controller_ref="spi1" interface="spi" signal="MOSI"/>
-      <alt fn="uart8_tx_m0" controller_ref="uart8" interface="uart" signal="TX"/>
+      <alt fn="spi1_mosi_m2" controller_ref="spi1" interface="spi" signal="MOSI" mux_group="m2" dt_pinctrl="&amp;spi1m2_pins"/>
+      <alt fn="uart8_tx_m0" controller_ref="uart8" interface="uart" signal="TX" mux_group="m0" dt_pinctrl="&amp;uart8m0_xfer"/>
     </pad>
     <pad name="GPIO3_D4" power_domain="VCCIO5_VCC" default_fn="spi3_clk_m1">
-      <alt fn="spi3_clk_m1" controller_ref="spi3" interface="spi" signal="CLK"/>
-      <alt fn="uart5_rx_m0" controller_ref="uart5" interface="uart" signal="RX"/>
-      <alt fn="i2c3_scl_m2" controller_ref="i2c3" interface="i2c" signal="SCL"/>
+      <alt fn="spi3_clk_m1" controller_ref="spi3" interface="spi" signal="CLK" mux_group="m1" dt_pinctrl="&amp;spi3m1_pins"/>
+      <alt fn="uart5_rx_m0" controller_ref="uart5" interface="uart" signal="RX" mux_group="m0" dt_pinctrl="&amp;uart5m0_xfer"/>
+      <alt fn="i2c3_scl_m2" controller_ref="i2c3" interface="i2c" signal="SCL" mux_group="m2" dt_pinctrl="&amp;i2c3m2_xfer"/>
       <alt fn="gpio3_d4" controller_ref="gpio3" interface="gpio" signal="GPIO3_D4"/>
     </pad>
     <pad name="GPIO3_D5" power_domain="VCCIO5_VCC" default_fn="spi3_miso_m1">
-      <alt fn="spi3_miso_m1" controller_ref="spi3" interface="spi" signal="MISO"/>
-      <alt fn="uart5_tx_m0" controller_ref="uart5" interface="uart" signal="TX"/>
-      <alt fn="i2c3_sda_m2" controller_ref="i2c3" interface="i2c" signal="SDA"/>
+      <alt fn="spi3_miso_m1" controller_ref="spi3" interface="spi" signal="MISO" mux_group="m1" dt_pinctrl="&amp;spi3m1_pins"/>
+      <alt fn="uart5_tx_m0" controller_ref="uart5" interface="uart" signal="TX" mux_group="m0" dt_pinctrl="&amp;uart5m0_xfer"/>
+      <alt fn="i2c3_sda_m2" controller_ref="i2c3" interface="i2c" signal="SDA" mux_group="m2" dt_pinctrl="&amp;i2c3m2_xfer"/>
       <alt fn="gpio3_d5" controller_ref="gpio3" interface="gpio" signal="GPIO3_D5"/>
     </pad>
     <pad name="GPIO3_D6" power_domain="VCCIO5_VCC" default_fn="spi3_mosi_m1">
-      <alt fn="spi3_mosi_m1" controller_ref="spi3" interface="spi" signal="MOSI"/>
-      <alt fn="uart5_ctsn_m0" controller_ref="uart5" interface="uart" signal="CTSN"/>
-      <alt fn="pwm2_ch6_m3" controller_ref="pwm2-ch6" interface="pwm" signal="PWM2_CH6"/>
+      <alt fn="spi3_mosi_m1" controller_ref="spi3" interface="spi" signal="MOSI" mux_group="m1" dt_pinctrl="&amp;spi3m1_pins"/>
+      <alt fn="uart5_ctsn_m0" controller_ref="uart5" interface="uart" signal="CTSN" mux_group="m0" dt_pinctrl="&amp;uart5m0_ctsn"/>
+      <alt fn="pwm2_ch6_m3" controller_ref="pwm2-ch6" interface="pwm" signal="PWM2_CH6" mux_group="m3" dt_pinctrl="&amp;pwm2m3_ch6"/>
       <alt fn="gpio3_d6" controller_ref="gpio3" interface="gpio" signal="GPIO3_D6"/>
     </pad>
     <pad name="GPIO3_D7" power_domain="VCCIO5_VCC" default_fn="spi3_csn1_m1">
-      <alt fn="spi3_csn1_m1" controller_ref="spi3" interface="spi" signal="CSN1"/>
-      <alt fn="uart5_rtsn_m0" controller_ref="uart5" interface="uart" signal="RTSN"/>
-      <alt fn="pwm2_ch7_m3" controller_ref="pwm2-ch7" interface="pwm" signal="PWM2_CH7"/>
+      <alt fn="spi3_csn1_m1" controller_ref="spi3" interface="spi" signal="CSN1" mux_group="m1" dt_pinctrl="&amp;spi3m1_csn1"/>
+      <alt fn="uart5_rtsn_m0" controller_ref="uart5" interface="uart" signal="RTSN" mux_group="m0" dt_pinctrl="&amp;uart5m0_rtsn"/>
+      <alt fn="pwm2_ch7_m3" controller_ref="pwm2-ch7" interface="pwm" signal="PWM2_CH7" mux_group="m3" dt_pinctrl="&amp;pwm2m3_ch7"/>
       <alt fn="gpio3_d7" controller_ref="gpio3" interface="gpio" signal="GPIO3_D7"/>
     </pad>
     <pad name="GPIO4_A0" power_domain="VCCIO5_VCC" default_fn="gpio4">
-      <alt fn="uart3_tx_m1" controller_ref="uart3" interface="uart" signal="TX"/>
-      <alt fn="i2c7_scl_m2" controller_ref="i2c7" interface="i2c" signal="SCL"/>
+      <alt fn="uart3_tx_m1" controller_ref="uart3" interface="uart" signal="TX" mux_group="m1" dt_pinctrl="&amp;uart3m1_xfer"/>
+      <alt fn="i2c7_scl_m2" controller_ref="i2c7" interface="i2c" signal="SCL" mux_group="m2" dt_pinctrl="&amp;i2c7m2_xfer"/>
       <alt fn="gpio4_a0" controller_ref="gpio4" interface="gpio" signal="GPIO4_A0"/>
     </pad>
     <pad name="GPIO4_A1" power_domain="VCCIO5_VCC" default_fn="gpio4">
-      <alt fn="uart3_rx_m1" controller_ref="uart3" interface="uart" signal="RX"/>
-      <alt fn="i2c7_sda_m2" controller_ref="i2c7" interface="i2c" signal="SDA"/>
+      <alt fn="uart3_rx_m1" controller_ref="uart3" interface="uart" signal="RX" mux_group="m1" dt_pinctrl="&amp;uart3m1_xfer"/>
+      <alt fn="i2c7_sda_m2" controller_ref="i2c7" interface="i2c" signal="SDA" mux_group="m2" dt_pinctrl="&amp;i2c7m2_xfer"/>
       <alt fn="gpio4_a1" controller_ref="gpio4" interface="gpio" signal="GPIO4_A1"/>
     </pad>
     <pad name="GPIO4_A4" power_domain="VCCIO6_VCC" default_fn="gpio4">
-      <alt fn="can0_tx_m2" controller_ref="can0" interface="can" signal="TX"/>
-      <alt fn="uart6_tx_m0" controller_ref="uart6" interface="uart" signal="TX"/>
+      <alt fn="can0_tx_m2" controller_ref="can0" interface="can" signal="TX" mux_group="m2" dt_pinctrl="&amp;can0m2_pins"/>
+      <alt fn="uart6_tx_m0" controller_ref="uart6" interface="uart" signal="TX" mux_group="m0" dt_pinctrl="&amp;uart6m0_xfer"/>
       <alt fn="gpio4_a4" controller_ref="gpio4" interface="gpio" signal="GPIO4_A4"/>
     </pad>
     <pad name="GPIO4_A6" power_domain="VCCIO6_VCC" default_fn="gpio4">
-      <alt fn="can0_rx_m2" controller_ref="can0" interface="can" signal="RX"/>
-      <alt fn="uart6_rx_m0" controller_ref="uart6" interface="uart" signal="RX"/>
+      <alt fn="can0_rx_m2" controller_ref="can0" interface="can" signal="RX" mux_group="m2" dt_pinctrl="&amp;can0m2_pins"/>
+      <alt fn="uart6_rx_m0" controller_ref="uart6" interface="uart" signal="RX" mux_group="m0" dt_pinctrl="&amp;uart6m0_xfer"/>
       <alt fn="gpio4_a6" controller_ref="gpio4" interface="gpio" signal="GPIO4_A6"/>
     </pad>
     <pad name="GPIO4_A7" power_domain="VCCIO6_VCC" default_fn="gpio4">
-      <alt fn="pwm2_ch6_m0" controller_ref="pwm2-ch6" interface="pwm" signal="PWM2_CH6"/>
+      <alt fn="pwm2_ch6_m0" controller_ref="pwm2-ch6" interface="pwm" signal="PWM2_CH6" mux_group="m0" dt_pinctrl="&amp;pwm2m0_ch6"/>
       <alt fn="gpio4_a7" controller_ref="gpio4" interface="gpio" signal="GPIO4_A7"/>
     </pad>
     <pad name="GPIO4_B4" power_domain="VCCIO6_VCC" default_fn="gpio4">
-      <alt fn="i2c3_sda_m0" controller_ref="i2c3" interface="i2c" signal="SDA"/>
-      <alt fn="uart2_rx_m1" controller_ref="uart2" interface="uart" signal="RX"/>
-      <alt fn="can1_rx_m2" controller_ref="can1" interface="can" signal="RX"/>
+      <alt fn="i2c3_sda_m0" controller_ref="i2c3" interface="i2c" signal="SDA" mux_group="m0" dt_pinctrl="&amp;i2c3m0_xfer"/>
+      <alt fn="uart2_rx_m1" controller_ref="uart2" interface="uart" signal="RX" mux_group="m1" dt_pinctrl="&amp;uart2m1_xfer"/>
+      <alt fn="can1_rx_m2" controller_ref="can1" interface="can" signal="RX" mux_group="m2" dt_pinctrl="&amp;can1m2_pins"/>
       <alt fn="gpio4_b4" controller_ref="gpio4" interface="gpio" signal="GPIO4_B4"/>
     </pad>
     <pad name="GPIO4_B5" power_domain="VCCIO6_VCC" default_fn="gpio4">
-      <alt fn="i2c3_scl_m0" controller_ref="i2c3" interface="i2c" signal="SCL"/>
-      <alt fn="uart2_tx_m1" controller_ref="uart2" interface="uart" signal="TX"/>
-      <alt fn="can1_tx_m2" controller_ref="can1" interface="can" signal="TX"/>
+      <alt fn="i2c3_scl_m0" controller_ref="i2c3" interface="i2c" signal="SCL" mux_group="m0" dt_pinctrl="&amp;i2c3m0_xfer"/>
+      <alt fn="uart2_tx_m1" controller_ref="uart2" interface="uart" signal="TX" mux_group="m1" dt_pinctrl="&amp;uart2m1_xfer"/>
+      <alt fn="can1_tx_m2" controller_ref="can1" interface="can" signal="TX" mux_group="m2" dt_pinctrl="&amp;can1m2_pins"/>
       <alt fn="gpio4_b5" controller_ref="gpio4" interface="gpio" signal="GPIO4_B5"/>
     </pad>
     <pad name="GPIO4_C7" power_domain="VCCIO6_VCC" default_fn="gpio4">
       <alt fn="gpio4_c7" controller_ref="gpio4" interface="gpio" signal="GPIO4_C7"/>
-      <alt fn="pwm2_ch3_m1" controller_ref="pwm2-ch3" interface="pwm" signal="PWM2_CH3"/>
-      <alt fn="spi4_clk_m0" controller_ref="spi4" interface="spi" signal="CLK"/>
-      <alt fn="can1_rx_m1" controller_ref="can1" interface="can" signal="RX"/>
+      <alt fn="pwm2_ch3_m1" controller_ref="pwm2-ch3" interface="pwm" signal="PWM2_CH3" mux_group="m1" dt_pinctrl="&amp;pwm2m1_ch3"/>
+      <alt fn="spi4_clk_m0" controller_ref="spi4" interface="spi" signal="CLK" mux_group="m0" dt_pinctrl="&amp;spi4m0_pins"/>
+      <alt fn="can1_rx_m1" controller_ref="can1" interface="can" signal="RX" mux_group="m1" dt_pinctrl="&amp;can1m1_pins"/>
     </pad>
   </pads>
   <boot_and_wdt boot_soc="rk3576" internal_watchdog="2ace0000.watchdog (snps,dw-wdt)" spl_loader="spl-blobs" notes="Internal Synopsys DW watchdog at 0x2ace0000; disabled in default vendor DTB on recomputer-rk3576-devkit."/>

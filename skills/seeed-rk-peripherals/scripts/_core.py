@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.1.0"
 
 REQUIRED_SCHEMA_FILES = (
     "common-types.xsd",
@@ -40,7 +40,7 @@ PROBE_SECTIONS: Dict[str, Tuple[str, ...]] = {
     "identity": ("compatible", "model", "eeprom_board_code"),
     "os_and_image": ("kernel_release", "armbian_release", "armbian_image_release"),
     "boot_and_storage": ("cmdline", "root_source", "mounts", "armbian_env"),
-    "devicetree_and_drivers": ("fdt_model", "loaded_modules"),
+    "devicetree_and_drivers": ("fdt_model", "dt_symbols_present", "user_overlays_installed", "loaded_modules"),
     "controller_nodes": ("i2c", "spi", "gpiochips", "tty", "video_media", "net"),
     "packages": ("versions",),
 }
@@ -91,11 +91,14 @@ VALID_STACK_KINDS = frozenset(
 VALID_PROBE_STATES = frozenset(("observed", "not_present", "permission_denied", "tool_missing", "unknown"))
 VALID_ENTRY_MATERIALS = frozenset(("source_tree", "image_artifact", "live_device"))
 VALID_SKILLS = frozenset(("seeed-rk-peripherals", "seeed-rk-system"))
+VALID_BOOT_OVERLAY_DELIVERIES = frozenset(("bootscr_extlinux", "signed_fit"))
+VALID_KCONFIG_STATES = frozenset(("y", "m", "n"))
 
 KEBAB_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 BOOT_SOC_RE = re.compile(r"^rk[0-9a-z]+$")
 VOLTAGE_NUM_RE = re.compile(r"([0-9]+(?:\.[0-9]+)?)\s*[vV]")
+KCONFIG_NAME_RE = re.compile(r"^CONFIG_[A-Z0-9_]+$")
 
 
 def xml_c14n_sha256(xml_bytes: bytes) -> str:

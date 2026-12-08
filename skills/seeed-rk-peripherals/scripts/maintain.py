@@ -205,31 +205,34 @@ def run_check(skills_dir: Path) -> Tuple[bool, Dict[str, Any], List[Dict[str, An
             if st_resp.get("data", {}).get("_budget_notice"):
                 errors.append(f"slice budget exceeded for board='{bid}' fields='system-traits'")
             for rev, rdata in sorted(bdata.get("revisions", {}).items()):
-                sum_resp = _cli.run_lookup(sim_catalog, board=bid, revision=rev, fields="summary")
-                if sum_resp.get("data", {}).get("_budget_notice"):
-                    errors.append(f"slice budget exceeded for board='{bid}' rev='{rev}' fields='summary'")
+                for fld in ("summary", "pins", "dt"):
+                    sum_resp = _cli.run_lookup(sim_catalog, board=bid, revision=rev, fields=fld)
+                    if sum_resp.get("data", {}).get("_budget_notice"):
+                        errors.append(f"slice budget exceeded for board='{bid}' rev='{rev}' fields='{fld}'")
                 for conn in rdata.get("connectors", []):
-                    c_resp = _cli.run_lookup(
-                        sim_catalog, board=bid, revision=rev, connector=conn["id"], fields="pins"
-                    )
-                    if c_resp.get("data", {}).get("_budget_notice"):
-                        errors.append(
-                            f"slice budget exceeded for board='{bid}' rev='{rev}' connector='{conn['id']}'"
+                    for fld in ("pins", "dt", "all"):
+                        c_resp = _cli.run_lookup(
+                            sim_catalog, board=bid, revision=rev, connector=conn["id"], fields=fld
                         )
-                    for iface in conn.get("interfaces", []):
-                        ci_resp = _cli.run_lookup(
-                            sim_catalog,
-                            board=bid,
-                            revision=rev,
-                            connector=conn["id"],
-                            interface=iface,
-                            fields="pins",
-                        )
-                        if ci_resp.get("data", {}).get("_budget_notice"):
+                        if c_resp.get("data", {}).get("_budget_notice"):
                             errors.append(
-                                f"targeted 15 KB budget exceeded for board='{bid}' rev='{rev}' "
-                                f"connector='{conn['id']}' interface='{iface}'"
+                                f"slice budget exceeded for board='{bid}' rev='{rev}' connector='{conn['id']}' fields='{fld}'"
                             )
+                    for iface in conn.get("interfaces", []):
+                        for fld in ("pins", "dt"):
+                            ci_resp = _cli.run_lookup(
+                                sim_catalog,
+                                board=bid,
+                                revision=rev,
+                                connector=conn["id"],
+                                interface=iface,
+                                fields=fld,
+                            )
+                            if ci_resp.get("data", {}).get("_budget_notice"):
+                                errors.append(
+                                    f"targeted 15 KB budget exceeded for board='{bid}' rev='{rev}' "
+                                    f"connector='{conn['id']}' interface='{iface}' fields='{fld}'"
+                                )
 
     # 6. Optional seeed-rk-system routing & anchor check (E02-REQ-01a)
     sys_dir = skills_dir / "seeed-rk-system"

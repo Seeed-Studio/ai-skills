@@ -57,9 +57,11 @@
     "devicetree_and_drivers": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["fdt_model", "loaded_modules"],
+      "required": ["fdt_model", "dt_symbols_present", "user_overlays_installed", "loaded_modules"],
       "properties": {
         "fdt_model": { "$ref": "#/$defs/field_wrapper" },
+        "dt_symbols_present": { "$ref": "#/$defs/field_wrapper" },
+        "user_overlays_installed": { "$ref": "#/$defs/field_wrapper" },
         "loaded_modules": { "$ref": "#/$defs/field_wrapper" }
       }
     },

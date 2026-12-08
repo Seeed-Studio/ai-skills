@@ -1,10 +1,10 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "generated_by": "seeed-rk-peripherals/scripts/maintain.py",
   "socs": {
     "rk3576": {
       "id": "rk3576",
-      "schema_version": "1.0.0",
+      "schema_version": "1.1.0",
       "sources": [
         {
           "kind": "board_observation",
@@ -26,6 +26,7 @@
           "mmio": "27320000.gpio",
           "compatible": "rockchip,gpio-bank",
           "bus_hint": "gpiochip0 (base 0, 32 lines)",
+          "dt_label": "&gpio0",
           "notes": "PMUIO0 (1.8V) + PMUIO1 (1.8V/3.3V)"
         },
         {
@@ -34,6 +35,7 @@
           "mmio": "2ae10000.gpio",
           "compatible": "rockchip,gpio-bank",
           "bus_hint": "gpiochip1 (base 32, 32 lines)",
+          "dt_label": "&gpio1",
           "notes": "Includes VCCIO3 domain"
         },
         {
@@ -42,6 +44,7 @@
           "mmio": "2ae20000.gpio",
           "compatible": "rockchip,gpio-bank",
           "bus_hint": "gpiochip2 (base 64, 32 lines)",
+          "dt_label": "&gpio2",
           "notes": "Includes VCCIO1 (SD) and VCCIO2 domains"
         },
         {
@@ -50,6 +53,7 @@
           "mmio": "2ae30000.gpio",
           "compatible": "rockchip,gpio-bank",
           "bus_hint": "gpiochip3 (base 96, 32 lines)",
+          "dt_label": "&gpio3",
           "notes": "Includes VCCIO4 (A0-A7) and VCCIO5 (B0-D7)"
         },
         {
@@ -58,6 +62,7 @@
           "mmio": "2ae40000.gpio",
           "compatible": "rockchip,gpio-bank",
           "bus_hint": "gpiochip4 (base 128, 32 lines)",
+          "dt_label": "&gpio4",
           "notes": "Includes VCCIO5 (A0-A1) and VCCIO6 (A2-D7)"
         },
         {
@@ -67,6 +72,7 @@
           "compatible": "rockchip,rk3576-i2c",
           "bus_hint": "i2c-0",
           "max_freq_hz": "400000",
+          "dt_label": "&i2c0",
           "notes": "Master I2C, 7/10-bit addressing"
         },
         {
@@ -75,7 +81,8 @@
           "mmio": "2ac40000.i2c",
           "compatible": "rockchip,rk3576-i2c",
           "bus_hint": "i2c-1",
-          "max_freq_hz": "400000"
+          "max_freq_hz": "400000",
+          "dt_label": "&i2c1"
         },
         {
           "id": "i2c2",
@@ -83,7 +90,8 @@
           "mmio": "2ac50000.i2c",
           "compatible": "rockchip,rk3576-i2c",
           "bus_hint": "i2c-2",
-          "max_freq_hz": "400000"
+          "max_freq_hz": "400000",
+          "dt_label": "&i2c2"
         },
         {
           "id": "i2c3",
@@ -91,7 +99,9 @@
           "mmio": "2ac60000.i2c",
           "compatible": "rockchip,rk3576-i2c",
           "bus_hint": "i2c-3",
-          "max_freq_hz": "400000"
+          "max_freq_hz": "400000",
+          "dt_label": "&i2c3",
+          "dt_binding_notes": "Use pinctrl-0 = <&i2c3m0_xfer> (J3:3,5) or <&i2c3m1_xfer> (J3:18,26); never mix mux_groups."
         },
         {
           "id": "i2c4",
@@ -99,7 +109,9 @@
           "mmio": "2ac70000.i2c",
           "compatible": "rockchip,rk3576-i2c",
           "bus_hint": "i2c-4",
-          "max_freq_hz": "400000"
+          "max_freq_hz": "400000",
+          "dt_label": "&i2c4",
+          "dt_binding_notes": "Onboard active bus (i2c4m3_xfer); already okay in stock vendor/edge DTB."
         },
         {
           "id": "i2c5",
@@ -107,7 +119,9 @@
           "mmio": "2ac80000.i2c",
           "compatible": "rockchip,rk3576-i2c",
           "bus_hint": "i2c-5",
-          "max_freq_hz": "400000"
+          "max_freq_hz": "400000",
+          "dt_label": "&i2c5",
+          "dt_binding_notes": "Set pinctrl-0 = <&i2c5m3_xfer> and status = 'okay' for J3:29,31."
         },
         {
           "id": "i2c6",
@@ -115,7 +129,8 @@
           "mmio": "2ac90000.i2c",
           "compatible": "rockchip,rk3576-i2c",
           "bus_hint": "i2c-6",
-          "max_freq_hz": "400000"
+          "max_freq_hz": "400000",
+          "dt_label": "&i2c6"
         },
         {
           "id": "i2c7",
@@ -123,7 +138,8 @@
           "mmio": "2aca0000.i2c",
           "compatible": "rockchip,rk3576-i2c",
           "bus_hint": "i2c-7",
-          "max_freq_hz": "400000"
+          "max_freq_hz": "400000",
+          "dt_label": "&i2c7"
         },
         {
           "id": "i2c8",
@@ -131,7 +147,8 @@
           "mmio": "2acb0000.i2c",
           "compatible": "rockchip,rk3576-i2c",
           "bus_hint": "i2c-8",
-          "max_freq_hz": "400000"
+          "max_freq_hz": "400000",
+          "dt_label": "&i2c8"
         },
         {
           "id": "spi0",
@@ -139,7 +156,8 @@
           "mmio": "2acf0000.spi",
           "compatible": "rockchip,rk3066-spi",
           "bus_hint": "spi0",
-          "dma": "yes"
+          "dma": "yes",
+          "dt_label": "&spi0"
         },
         {
           "id": "spi1",
@@ -147,7 +165,8 @@
           "mmio": "2ad00000.spi",
           "compatible": "rockchip,rk3066-spi",
           "bus_hint": "spi1",
-          "dma": "yes"
+          "dma": "yes",
+          "dt_label": "&spi1"
         },
         {
           "id": "spi2",
@@ -155,7 +174,8 @@
           "mmio": "2ad10000.spi",
           "compatible": "rockchip,rk3066-spi",
           "bus_hint": "spi2",
-          "dma": "yes"
+          "dma": "yes",
+          "dt_label": "&spi2"
         },
         {
           "id": "spi3",
@@ -163,7 +183,9 @@
           "mmio": "2ad20000.spi",
           "compatible": "rockchip,rk3066-spi",
           "bus_hint": "spi3 /dev/spidev3.1",
-          "dma": "yes"
+          "dma": "yes",
+          "dt_label": "&spi3",
+          "dt_binding_notes": "J3/J21 uses pinctrl-0 = <&spi3m1_pins &spi3m1_csn1>; stock rk3576-spi3-m0-spidev.dtbo targets m0, not J3 m1. Add child spidev node with compatible='spidev' and reg=<1>."
         },
         {
           "id": "spi4",
@@ -171,7 +193,8 @@
           "mmio": "2ad30000.spi",
           "compatible": "rockchip,rk3066-spi",
           "bus_hint": "spi4",
-          "dma": "yes"
+          "dma": "yes",
+          "dt_label": "&spi4"
         },
         {
           "id": "fspi0",
@@ -180,6 +203,7 @@
           "compatible": "rockchip,sfc",
           "bus_hint": "spi5 /dev/mtd0",
           "max_freq_hz": "50000000",
+          "dt_label": "&sfc0",
           "notes": "Serial Flash Controller 0 (1x/4x SPI NOR)"
         },
         {
@@ -189,6 +213,9 @@
           "compatible": "rockchip,rk3576-uart",
           "bus_hint": "ttyFIQ0 (vendor) / ttyS0 (edge)",
           "max_freq_hz": "8000000",
+          "dt_label": "&fiq_debugger",
+          "dt_label_edge": "&uart0",
+          "dt_binding_notes": "Vendor binds console to &fiq_debugger (ttyFIQ0); edge enables &uart0 (ttyS0) with &uart0m0_xfer.",
           "notes": "Debug console UART; owned by fiq_debugger.0 on vendor kernel"
         },
         {
@@ -198,7 +225,8 @@
           "compatible": "rockchip,rk3576-uart",
           "bus_hint": "ttyS1",
           "max_freq_hz": "8000000",
-          "dma": "yes"
+          "dma": "yes",
+          "dt_label": "&uart1"
         },
         {
           "id": "uart2",
@@ -207,7 +235,8 @@
           "compatible": "rockchip,rk3576-uart",
           "bus_hint": "ttyS2",
           "max_freq_hz": "8000000",
-          "dma": "yes"
+          "dma": "yes",
+          "dt_label": "&uart2"
         },
         {
           "id": "uart3",
@@ -216,7 +245,9 @@
           "compatible": "rockchip,rk3576-uart",
           "bus_hint": "ttyS3",
           "max_freq_hz": "8000000",
-          "dma": "yes"
+          "dma": "yes",
+          "dt_label": "&uart3",
+          "dt_binding_notes": "Set pinctrl-0 = <&uart3m1_xfer> and status = 'okay' for J3:12,16."
         },
         {
           "id": "uart4",
@@ -225,7 +256,8 @@
           "compatible": "rockchip,rk3576-uart",
           "bus_hint": "ttyS4",
           "max_freq_hz": "8000000",
-          "dma": "yes"
+          "dma": "yes",
+          "dt_label": "&uart4"
         },
         {
           "id": "uart5",
@@ -234,7 +266,9 @@
           "compatible": "rockchip,rk3576-uart",
           "bus_hint": "ttyS5",
           "max_freq_hz": "8000000",
-          "dma": "yes"
+          "dma": "yes",
+          "dt_label": "&uart5",
+          "dt_binding_notes": "Set pinctrl-0 = <&uart5m0_xfer &uart5m0_ctsn &uart5m0_rtsn>, uart-has-rtscts; disable &spi3 first."
         },
         {
           "id": "uart6",
@@ -243,7 +277,8 @@
           "compatible": "rockchip,rk3576-uart",
           "bus_hint": "ttyS6",
           "max_freq_hz": "8000000",
-          "dma": "yes"
+          "dma": "yes",
+          "dt_label": "&uart6"
         },
         {
           "id": "uart8",
@@ -252,7 +287,8 @@
           "compatible": "rockchip,rk3576-uart",
           "bus_hint": "ttyS8",
           "max_freq_hz": "8000000",
-          "dma": "yes"
+          "dma": "yes",
+          "dt_label": "&uart8"
         },
         {
           "id": "uart10",
@@ -261,7 +297,8 @@
           "compatible": "rockchip,rk3576-uart",
           "bus_hint": "ttyS10",
           "max_freq_hz": "8000000",
-          "dma": "yes"
+          "dma": "yes",
+          "dt_label": "&uart10"
         },
         {
           "id": "uart11",
@@ -270,7 +307,8 @@
           "compatible": "rockchip,rk3576-uart",
           "bus_hint": "ttyS11",
           "max_freq_hz": "8000000",
-          "dma": "yes"
+          "dma": "yes",
+          "dt_label": "&uart11"
         },
         {
           "id": "can0",
@@ -278,6 +316,8 @@
           "mmio": "2ac00000.can",
           "compatible": "rockchip,rk3576-can",
           "bus_hint": "can0",
+          "dt_label": "&can0",
+          "dt_binding_notes": "Set pinctrl-0 = <&can0m2_pins> and status = 'okay' for J3:11,13; vendor uses CONFIG_CAN_ROCKCHIP, edge uses CANFD.",
           "notes": "CAN 2.0B / CAN FD; requires external transceiver"
         },
         {
@@ -286,6 +326,8 @@
           "mmio": "2ac10000.can",
           "compatible": "rockchip,rk3576-can",
           "bus_hint": "can1",
+          "dt_label": "&can1",
+          "dt_binding_notes": "Set pinctrl-0 = <&can1m3_pins> and status = 'okay' for J3:38,40.",
           "notes": "CAN 2.0B / CAN FD; requires external transceiver"
         },
         {
@@ -293,31 +335,41 @@
           "type": "pwm",
           "mmio": "27330000.pwm",
           "compatible": "rockchip,rk3576-pwm",
-          "bus_hint": "pwmchip0"
+          "bus_hint": "pwmchip0",
+          "dt_label": "&pwm0_2ch_0",
+          "dt_binding_notes": "Shared label &pwm0_2ch_0; J9 fan binds m3 (GPIO3_B0) as okay; m0 is on J3:35."
         },
         {
           "id": "pwm2-ch0",
           "type": "pwm",
           "mmio": "2ade0000.pwm",
-          "compatible": "rockchip,rk3576-pwm"
+          "compatible": "rockchip,rk3576-pwm",
+          "dt_label": "&pwm2_8ch_0",
+          "dt_binding_notes": "Set pinctrl-0 = <&pwm2m0_ch0> and status = 'okay' for J3:32 (stock rk3576-pwm2-ch0-m2 uses m2)."
         },
         {
           "id": "pwm2-ch3",
           "type": "pwm",
           "mmio": "2ade3000.pwm",
-          "compatible": "rockchip,rk3576-pwm"
+          "compatible": "rockchip,rk3576-pwm",
+          "dt_label": "&pwm2_8ch_3",
+          "dt_binding_notes": "Set pinctrl-0 = <&pwm2m1_ch3> and status = 'okay' for J3:36."
         },
         {
           "id": "pwm2-ch6",
           "type": "pwm",
           "mmio": "2ade6000.pwm",
-          "compatible": "rockchip,rk3576-pwm"
+          "compatible": "rockchip,rk3576-pwm",
+          "dt_label": "&pwm2_8ch_6",
+          "dt_binding_notes": "Set pinctrl-0 = <&pwm2m0_ch6> and status = 'okay' for J3:33 (do not mix m0 and m3)."
         },
         {
           "id": "pwm2-ch7",
           "type": "pwm",
           "mmio": "2ade7000.pwm",
-          "compatible": "rockchip,rk3576-pwm"
+          "compatible": "rockchip,rk3576-pwm",
+          "dt_label": "&pwm2_8ch_7",
+          "dt_binding_notes": "Set pinctrl-0 = <&pwm2m3_ch7> and status = 'okay' for J3:24 (conflicts with spi3/uart5)."
         },
         {
           "id": "saradc",
@@ -325,6 +377,7 @@
           "mmio": "2ae00000.adc",
           "compatible": "rockchip,rk3576-saradc",
           "bus_hint": "iio:device0",
+          "dt_label": "&saradc",
           "notes": "12-bit 8-channel SARADC, 1.8V reference"
         },
         {
@@ -333,6 +386,8 @@
           "mmio": "2a600000.sai",
           "compatible": "rockchip,rk3576-sai",
           "dma": "yes",
+          "dt_label": "&sai0",
+          "dt_binding_notes": "SAI (not i2s): #sound-dai-cells=<0>; set pinctrl-0 = <&sai0m1_lrck &sai0m1_sclk &sai0m1_sdo0 &sai0m1_mclk> (J3 m1, do not mix m0 Pin 15/22) and rockchip,sai-tx-route=<0 1 2 3>. MCLK out needs CLK_SAI0_MCLKOUT_TO_IO (if #include dt-bindings, requires cpp + linux-headers; bare dtc avoids #include).",
           "notes": "4-TX/4-RX Serial Audio Interface"
         },
         {
@@ -342,6 +397,8 @@
           "compatible": "rockchip,rk3576-sai",
           "bus_hint": "card0 rockchip-es8311",
           "dma": "yes",
+          "dt_label": "&sai1",
+          "dt_binding_notes": "Onboard ES8311 SAI1; pinctrl-0 = <&sai1m0_lrck &sai1m0_sclk &sai1m0_sdi0 &sai1m0_sdo2>, tx-route=<2 1 0 3>.",
           "notes": "4-TX/4-RX Serial Audio Interface"
         },
         {
@@ -350,6 +407,7 @@
           "mmio": "27d50000.sai",
           "compatible": "rockchip,rk3576-sai",
           "bus_hint": "card1 rockchip-hdmi0",
+          "dt_label": "&sai6",
           "notes": "HDMI TX internal audio link"
         },
         {
@@ -357,6 +415,9 @@
           "type": "mipi_csi",
           "mmio": "2b030000.csi2-dphy0-hw",
           "compatible": "rockchip,rk3576-csi2-dphy-hw",
+          "dt_label": "&csi2_dphy0_hw",
+          "dt_label_edge": "&csi2_dphy0",
+          "dt_binding_notes": "Vendor pairs &csi2_dphy0_hw + &csi2_dphy0 with rkcif/rkisp; edge mainline CSI2-DPHY not yet wired in board DTS.",
           "notes": "4-lane MIPI CSI-2 D-PHY RX0"
         },
         {
@@ -364,6 +425,9 @@
           "type": "mipi_csi",
           "mmio": "2b070000.csi2-dphy1-hw",
           "compatible": "rockchip,rk3576-csi2-dphy-hw",
+          "dt_label": "&csi2_dphy1_hw",
+          "dt_label_edge": "&csi2_dphy1",
+          "dt_binding_notes": "Vendor pairs &csi2_dphy1_hw + &csi2_dphy1 with rkcif/rkisp; edge mainline CSI2-DPHY not yet wired in board DTS.",
           "notes": "4-lane MIPI CSI-2 D-PHY RX1"
         },
         {
@@ -371,6 +435,7 @@
           "type": "mipi_dsi",
           "mmio": "27d80000.dsi",
           "compatible": "rockchip,rk3576-mipi-dsi2",
+          "dt_label": "&dsi",
           "notes": "MIPI DSI-2 v1.1 4-lane D-PHY TX"
         },
         {
@@ -379,6 +444,7 @@
           "mmio": "27da0000.hdmi",
           "compatible": "rockchip,rk3576-dw-hdmi",
           "bus_hint": "card0-HDMI-A-1 / i2c-10",
+          "dt_label": "&hdmi",
           "notes": "HDMI 2.1 TX, VP0 up to 4K@120Hz"
         },
         {
@@ -387,6 +453,8 @@
           "mmio": "27e40000.dp",
           "compatible": "rockchip,rk3576-dp",
           "bus_hint": "card0-DP-1 / i2c-11",
+          "dt_label": "&dp",
+          "dt_binding_notes": "Controller node is &dp (child stream node &dp0).",
           "notes": "DisplayPort 1.4 TX over USB-C Alt Mode"
         },
         {
@@ -394,6 +462,7 @@
           "type": "pcie",
           "mmio": "2a200000.pcie",
           "compatible": "rockchip,rk3576-pcie",
+          "dt_label": "&pcie0",
           "notes": "PCIe 2.1 x1 via combphy0_ps"
         },
         {
@@ -402,6 +471,7 @@
           "mmio": "23000000.usb",
           "compatible": "rockchip,rk3576-dwc3",
           "bus_hint": "usb0 / ttyGS0 (gadget)",
+          "dt_label": "&usb_drd0_dwc3",
           "notes": "USB 3.2 Gen1x1 + USB 2.0 DRD with DP Alt PHY"
         },
         {
@@ -409,6 +479,7 @@
           "type": "usb",
           "mmio": "23400000.usb",
           "compatible": "rockchip,rk3576-dwc3",
+          "dt_label": "&usb_drd1_dwc3",
           "notes": "USB 3.2 Gen1x1 + USB 2.0 Host via combphy1_psu"
         },
         {
@@ -417,6 +488,7 @@
           "mmio": "2a220000.ethernet",
           "compatible": "rockchip,rk3576-gmac",
           "bus_hint": "end0",
+          "dt_label": "&gmac0",
           "notes": "10/100/1000 Mbps RGMII MAC 0"
         },
         {
@@ -425,6 +497,7 @@
           "mmio": "2a230000.ethernet",
           "compatible": "rockchip,rk3576-gmac",
           "bus_hint": "end1",
+          "dt_label": "&gmac1",
           "notes": "10/100/1000 Mbps RGMII MAC 1"
         },
         {
@@ -433,6 +506,7 @@
           "mmio": "2a310000.mmc",
           "compatible": "rockchip,rk3576-dw-mshc",
           "bus_hint": "mmcblk1 (vendor) / mmcblk0 (edge)",
+          "dt_label": "&sdmmc",
           "notes": "4-bit SD 3.0 / SDR104 up to 200 MHz"
         },
         {
@@ -441,6 +515,7 @@
           "mmio": "2a320000.mmc",
           "compatible": "rockchip,rk3576-dw-mshc",
           "bus_hint": "mmc2 / wlan0",
+          "dt_label": "&sdio",
           "notes": "4-bit SDIO 3.0 / SDR104"
         }
       ],
@@ -459,19 +534,25 @@
               "fn": "pwm0_ch0_m0",
               "controller_ref": "pwm0-ch0",
               "interface": "pwm",
-              "signal": "PWM0_CH0"
+              "signal": "PWM0_CH0",
+              "mux_group": "m0",
+              "dt_pinctrl": "&pwm0m0_ch0"
             },
             {
               "fn": "uart10_tx_m2",
               "controller_ref": "uart10",
               "interface": "uart",
-              "signal": "TX"
+              "signal": "TX",
+              "mux_group": "m2",
+              "dt_pinctrl": "&uart10m2_xfer"
             },
             {
               "fn": "sai0_mclk_m1",
               "controller_ref": "sai0",
               "interface": "i2s",
-              "signal": "MCLK"
+              "signal": "MCLK",
+              "mux_group": "m1",
+              "dt_pinctrl": "&sai0m1_mclk"
             }
           ],
           "default_fn": "gpio0"
@@ -490,13 +571,17 @@
               "fn": "uart10_rx_m2",
               "controller_ref": "uart10",
               "interface": "uart",
-              "signal": "RX"
+              "signal": "RX",
+              "mux_group": "m2",
+              "dt_pinctrl": "&uart10m2_xfer"
             },
             {
               "fn": "sai0_sdo0_m1",
               "controller_ref": "sai0",
               "interface": "i2s",
-              "signal": "SDO0"
+              "signal": "SDO0",
+              "mux_group": "m1",
+              "dt_pinctrl": "&sai0m1_sdo0"
             }
           ],
           "default_fn": "gpio0"
@@ -515,19 +600,25 @@
               "fn": "spi0_csn0_m0",
               "controller_ref": "spi0",
               "interface": "spi",
-              "signal": "CSN0"
+              "signal": "CSN0",
+              "mux_group": "m0",
+              "dt_pinctrl": "&spi0m0_csn0"
             },
             {
               "fn": "i2c3_scl_m1",
               "controller_ref": "i2c3",
               "interface": "i2c",
-              "signal": "SCL"
+              "signal": "SCL",
+              "mux_group": "m1",
+              "dt_pinctrl": "&i2c3m1_xfer"
             },
             {
               "fn": "sai0_sclk_m1",
               "controller_ref": "sai0",
               "interface": "i2s",
-              "signal": "SCLK"
+              "signal": "SCLK",
+              "mux_group": "m1",
+              "dt_pinctrl": "&sai0m1_sclk"
             }
           ],
           "default_fn": "gpio0"
@@ -546,19 +637,25 @@
               "fn": "spi0_clk_m0",
               "controller_ref": "spi0",
               "interface": "spi",
-              "signal": "CLK"
+              "signal": "CLK",
+              "mux_group": "m0",
+              "dt_pinctrl": "&spi0m0_pins"
             },
             {
               "fn": "i2c3_sda_m1",
               "controller_ref": "i2c3",
               "interface": "i2c",
-              "signal": "SDA"
+              "signal": "SDA",
+              "mux_group": "m1",
+              "dt_pinctrl": "&i2c3m1_xfer"
             },
             {
               "fn": "sai0_lrck_m1",
               "controller_ref": "sai0",
               "interface": "i2s",
-              "signal": "LRCK"
+              "signal": "LRCK",
+              "mux_group": "m1",
+              "dt_pinctrl": "&sai0m1_lrck"
             }
           ],
           "default_fn": "gpio0"
@@ -577,19 +674,25 @@
               "fn": "pwm2_ch0_m0",
               "controller_ref": "pwm2-ch0",
               "interface": "pwm",
-              "signal": "PWM2_CH0"
+              "signal": "PWM2_CH0",
+              "mux_group": "m0",
+              "dt_pinctrl": "&pwm2m0_ch0"
             },
             {
               "fn": "uart1_rtsn_m0",
               "controller_ref": "uart1",
               "interface": "uart",
-              "signal": "RTSN"
+              "signal": "RTSN",
+              "mux_group": "m0",
+              "dt_pinctrl": "&uart1m0_rtsn"
             },
             {
               "fn": "i2c4_sda_m0",
               "controller_ref": "i2c4",
               "interface": "i2c",
-              "signal": "SDA"
+              "signal": "SDA",
+              "mux_group": "m0",
+              "dt_pinctrl": "&i2c4m0_xfer"
             }
           ],
           "default_fn": "gpio0"
@@ -602,7 +705,9 @@
               "fn": "uart0_tx_m0",
               "controller_ref": "uart0",
               "interface": "uart",
-              "signal": "TX"
+              "signal": "TX",
+              "mux_group": "m0",
+              "dt_pinctrl": "&uart0m0_xfer"
             },
             {
               "fn": "gpio0_d4",
@@ -621,7 +726,9 @@
               "fn": "uart0_rx_m0",
               "controller_ref": "uart0",
               "interface": "uart",
-              "signal": "RX"
+              "signal": "RX",
+              "mux_group": "m0",
+              "dt_pinctrl": "&uart0m0_xfer"
             },
             {
               "fn": "gpio0_d5",
@@ -646,13 +753,17 @@
               "fn": "uart1_tx_m1",
               "controller_ref": "uart1",
               "interface": "uart",
-              "signal": "TX"
+              "signal": "TX",
+              "mux_group": "m1",
+              "dt_pinctrl": "&uart1m1_xfer"
             },
             {
               "fn": "sai0_sdi0_m0",
               "controller_ref": "sai0",
               "interface": "i2s",
-              "signal": "SDI0"
+              "signal": "SDI0",
+              "mux_group": "m0",
+              "dt_pinctrl": "&sai0m0_sdi0"
             }
           ],
           "default_fn": "gpio2"
@@ -671,13 +782,17 @@
               "fn": "spi4_miso_m3",
               "controller_ref": "spi4",
               "interface": "spi",
-              "signal": "MISO"
+              "signal": "MISO",
+              "mux_group": "m3",
+              "dt_pinctrl": "&spi4m3_pins"
             },
             {
               "fn": "sai0_mclk_m0",
               "controller_ref": "sai0",
               "interface": "i2s",
-              "signal": "MCLK"
+              "signal": "MCLK",
+              "mux_group": "m0",
+              "dt_pinctrl": "&sai0m0_mclk"
             }
           ],
           "default_fn": "gpio2"
@@ -690,7 +805,9 @@
               "fn": "can1_tx_m3",
               "controller_ref": "can1",
               "interface": "can",
-              "signal": "TX"
+              "signal": "TX",
+              "mux_group": "m3",
+              "dt_pinctrl": "&can1m3_pins"
             },
             {
               "fn": "gpio3_a2",
@@ -702,7 +819,9 @@
               "fn": "spi3_miso_m0",
               "controller_ref": "spi3",
               "interface": "spi",
-              "signal": "MISO"
+              "signal": "MISO",
+              "mux_group": "m0",
+              "dt_pinctrl": "&spi3m0_pins"
             }
           ],
           "default_fn": "gpio3"
@@ -715,7 +834,9 @@
               "fn": "can1_rx_m3",
               "controller_ref": "can1",
               "interface": "can",
-              "signal": "RX"
+              "signal": "RX",
+              "mux_group": "m3",
+              "dt_pinctrl": "&can1m3_pins"
             },
             {
               "fn": "gpio3_a3",
@@ -727,7 +848,9 @@
               "fn": "spi3_csn0_m0",
               "controller_ref": "spi3",
               "interface": "spi",
-              "signal": "CSN0"
+              "signal": "CSN0",
+              "mux_group": "m0",
+              "dt_pinctrl": "&spi3m0_csn0"
             }
           ],
           "default_fn": "gpio3"
@@ -740,7 +863,9 @@
               "fn": "pwm0_ch0_m3",
               "controller_ref": "pwm0-ch0",
               "interface": "pwm",
-              "signal": "PWM0_CH0"
+              "signal": "PWM0_CH0",
+              "mux_group": "m3",
+              "dt_pinctrl": "&pwm0m3_ch0"
             },
             {
               "fn": "gpio3_b0",
@@ -759,7 +884,9 @@
               "fn": "i2c4_sda_m3",
               "controller_ref": "i2c4",
               "interface": "i2c",
-              "signal": "SDA"
+              "signal": "SDA",
+              "mux_group": "m3",
+              "dt_pinctrl": "&i2c4m3_xfer"
             },
             {
               "fn": "gpio3_b7",
@@ -771,7 +898,9 @@
               "fn": "uart2_rx_m2",
               "controller_ref": "uart2",
               "interface": "uart",
-              "signal": "RX"
+              "signal": "RX",
+              "mux_group": "m2",
+              "dt_pinctrl": "&uart2m2_xfer"
             }
           ],
           "default_fn": "i2c4_sda_m3"
@@ -784,7 +913,9 @@
               "fn": "i2c4_scl_m3",
               "controller_ref": "i2c4",
               "interface": "i2c",
-              "signal": "SCL"
+              "signal": "SCL",
+              "mux_group": "m3",
+              "dt_pinctrl": "&i2c4m3_xfer"
             },
             {
               "fn": "gpio3_c0",
@@ -796,7 +927,9 @@
               "fn": "uart2_tx_m2",
               "controller_ref": "uart2",
               "interface": "uart",
-              "signal": "TX"
+              "signal": "TX",
+              "mux_group": "m2",
+              "dt_pinctrl": "&uart2m2_xfer"
             }
           ],
           "default_fn": "i2c4_scl_m3"
@@ -815,19 +948,25 @@
               "fn": "i2c5_sda_m3",
               "controller_ref": "i2c5",
               "interface": "i2c",
-              "signal": "SDA"
+              "signal": "SDA",
+              "mux_group": "m3",
+              "dt_pinctrl": "&i2c5m3_xfer"
             },
             {
               "fn": "can0_rx_m3",
               "controller_ref": "can0",
               "interface": "can",
-              "signal": "RX"
+              "signal": "RX",
+              "mux_group": "m3",
+              "dt_pinctrl": "&can0m3_pins"
             },
             {
               "fn": "uart11_rx_m0",
               "controller_ref": "uart11",
               "interface": "uart",
-              "signal": "RX"
+              "signal": "RX",
+              "mux_group": "m0",
+              "dt_pinctrl": "&uart11m0_xfer"
             }
           ],
           "default_fn": "gpio3"
@@ -846,19 +985,25 @@
               "fn": "i2c5_scl_m3",
               "controller_ref": "i2c5",
               "interface": "i2c",
-              "signal": "SCL"
+              "signal": "SCL",
+              "mux_group": "m3",
+              "dt_pinctrl": "&i2c5m3_xfer"
             },
             {
               "fn": "can0_tx_m3",
               "controller_ref": "can0",
               "interface": "can",
-              "signal": "TX"
+              "signal": "TX",
+              "mux_group": "m3",
+              "dt_pinctrl": "&can0m3_pins"
             },
             {
               "fn": "uart11_tx_m0",
               "controller_ref": "uart11",
               "interface": "uart",
-              "signal": "TX"
+              "signal": "TX",
+              "mux_group": "m0",
+              "dt_pinctrl": "&uart11m0_xfer"
             }
           ],
           "default_fn": "gpio3"
@@ -890,13 +1035,17 @@
               "fn": "spi1_mosi_m2",
               "controller_ref": "spi1",
               "interface": "spi",
-              "signal": "MOSI"
+              "signal": "MOSI",
+              "mux_group": "m2",
+              "dt_pinctrl": "&spi1m2_pins"
             },
             {
               "fn": "uart8_tx_m0",
               "controller_ref": "uart8",
               "interface": "uart",
-              "signal": "TX"
+              "signal": "TX",
+              "mux_group": "m0",
+              "dt_pinctrl": "&uart8m0_xfer"
             }
           ],
           "default_fn": "gpio3"
@@ -909,19 +1058,25 @@
               "fn": "spi3_clk_m1",
               "controller_ref": "spi3",
               "interface": "spi",
-              "signal": "CLK"
+              "signal": "CLK",
+              "mux_group": "m1",
+              "dt_pinctrl": "&spi3m1_pins"
             },
             {
               "fn": "uart5_rx_m0",
               "controller_ref": "uart5",
               "interface": "uart",
-              "signal": "RX"
+              "signal": "RX",
+              "mux_group": "m0",
+              "dt_pinctrl": "&uart5m0_xfer"
             },
             {
               "fn": "i2c3_scl_m2",
               "controller_ref": "i2c3",
               "interface": "i2c",
-              "signal": "SCL"
+              "signal": "SCL",
+              "mux_group": "m2",
+              "dt_pinctrl": "&i2c3m2_xfer"
             },
             {
               "fn": "gpio3_d4",
@@ -940,19 +1095,25 @@
               "fn": "spi3_miso_m1",
               "controller_ref": "spi3",
               "interface": "spi",
-              "signal": "MISO"
+              "signal": "MISO",
+              "mux_group": "m1",
+              "dt_pinctrl": "&spi3m1_pins"
             },
             {
               "fn": "uart5_tx_m0",
               "controller_ref": "uart5",
               "interface": "uart",
-              "signal": "TX"
+              "signal": "TX",
+              "mux_group": "m0",
+              "dt_pinctrl": "&uart5m0_xfer"
             },
             {
               "fn": "i2c3_sda_m2",
               "controller_ref": "i2c3",
               "interface": "i2c",
-              "signal": "SDA"
+              "signal": "SDA",
+              "mux_group": "m2",
+              "dt_pinctrl": "&i2c3m2_xfer"
             },
             {
               "fn": "gpio3_d5",
@@ -971,19 +1132,25 @@
               "fn": "spi3_mosi_m1",
               "controller_ref": "spi3",
               "interface": "spi",
-              "signal": "MOSI"
+              "signal": "MOSI",
+              "mux_group": "m1",
+              "dt_pinctrl": "&spi3m1_pins"
             },
             {
               "fn": "uart5_ctsn_m0",
               "controller_ref": "uart5",
               "interface": "uart",
-              "signal": "CTSN"
+              "signal": "CTSN",
+              "mux_group": "m0",
+              "dt_pinctrl": "&uart5m0_ctsn"
             },
             {
               "fn": "pwm2_ch6_m3",
               "controller_ref": "pwm2-ch6",
               "interface": "pwm",
-              "signal": "PWM2_CH6"
+              "signal": "PWM2_CH6",
+              "mux_group": "m3",
+              "dt_pinctrl": "&pwm2m3_ch6"
             },
             {
               "fn": "gpio3_d6",
@@ -1002,19 +1169,25 @@
               "fn": "spi3_csn1_m1",
               "controller_ref": "spi3",
               "interface": "spi",
-              "signal": "CSN1"
+              "signal": "CSN1",
+              "mux_group": "m1",
+              "dt_pinctrl": "&spi3m1_csn1"
             },
             {
               "fn": "uart5_rtsn_m0",
               "controller_ref": "uart5",
               "interface": "uart",
-              "signal": "RTSN"
+              "signal": "RTSN",
+              "mux_group": "m0",
+              "dt_pinctrl": "&uart5m0_rtsn"
             },
             {
               "fn": "pwm2_ch7_m3",
               "controller_ref": "pwm2-ch7",
               "interface": "pwm",
-              "signal": "PWM2_CH7"
+              "signal": "PWM2_CH7",
+              "mux_group": "m3",
+              "dt_pinctrl": "&pwm2m3_ch7"
             },
             {
               "fn": "gpio3_d7",
@@ -1033,13 +1206,17 @@
               "fn": "uart3_tx_m1",
               "controller_ref": "uart3",
               "interface": "uart",
-              "signal": "TX"
+              "signal": "TX",
+              "mux_group": "m1",
+              "dt_pinctrl": "&uart3m1_xfer"
             },
             {
               "fn": "i2c7_scl_m2",
               "controller_ref": "i2c7",
               "interface": "i2c",
-              "signal": "SCL"
+              "signal": "SCL",
+              "mux_group": "m2",
+              "dt_pinctrl": "&i2c7m2_xfer"
             },
             {
               "fn": "gpio4_a0",
@@ -1058,13 +1235,17 @@
               "fn": "uart3_rx_m1",
               "controller_ref": "uart3",
               "interface": "uart",
-              "signal": "RX"
+              "signal": "RX",
+              "mux_group": "m1",
+              "dt_pinctrl": "&uart3m1_xfer"
             },
             {
               "fn": "i2c7_sda_m2",
               "controller_ref": "i2c7",
               "interface": "i2c",
-              "signal": "SDA"
+              "signal": "SDA",
+              "mux_group": "m2",
+              "dt_pinctrl": "&i2c7m2_xfer"
             },
             {
               "fn": "gpio4_a1",
@@ -1083,13 +1264,17 @@
               "fn": "can0_tx_m2",
               "controller_ref": "can0",
               "interface": "can",
-              "signal": "TX"
+              "signal": "TX",
+              "mux_group": "m2",
+              "dt_pinctrl": "&can0m2_pins"
             },
             {
               "fn": "uart6_tx_m0",
               "controller_ref": "uart6",
               "interface": "uart",
-              "signal": "TX"
+              "signal": "TX",
+              "mux_group": "m0",
+              "dt_pinctrl": "&uart6m0_xfer"
             },
             {
               "fn": "gpio4_a4",
@@ -1108,13 +1293,17 @@
               "fn": "can0_rx_m2",
               "controller_ref": "can0",
               "interface": "can",
-              "signal": "RX"
+              "signal": "RX",
+              "mux_group": "m2",
+              "dt_pinctrl": "&can0m2_pins"
             },
             {
               "fn": "uart6_rx_m0",
               "controller_ref": "uart6",
               "interface": "uart",
-              "signal": "RX"
+              "signal": "RX",
+              "mux_group": "m0",
+              "dt_pinctrl": "&uart6m0_xfer"
             },
             {
               "fn": "gpio4_a6",
@@ -1133,7 +1322,9 @@
               "fn": "pwm2_ch6_m0",
               "controller_ref": "pwm2-ch6",
               "interface": "pwm",
-              "signal": "PWM2_CH6"
+              "signal": "PWM2_CH6",
+              "mux_group": "m0",
+              "dt_pinctrl": "&pwm2m0_ch6"
             },
             {
               "fn": "gpio4_a7",
@@ -1152,19 +1343,25 @@
               "fn": "i2c3_sda_m0",
               "controller_ref": "i2c3",
               "interface": "i2c",
-              "signal": "SDA"
+              "signal": "SDA",
+              "mux_group": "m0",
+              "dt_pinctrl": "&i2c3m0_xfer"
             },
             {
               "fn": "uart2_rx_m1",
               "controller_ref": "uart2",
               "interface": "uart",
-              "signal": "RX"
+              "signal": "RX",
+              "mux_group": "m1",
+              "dt_pinctrl": "&uart2m1_xfer"
             },
             {
               "fn": "can1_rx_m2",
               "controller_ref": "can1",
               "interface": "can",
-              "signal": "RX"
+              "signal": "RX",
+              "mux_group": "m2",
+              "dt_pinctrl": "&can1m2_pins"
             },
             {
               "fn": "gpio4_b4",
@@ -1183,19 +1380,25 @@
               "fn": "i2c3_scl_m0",
               "controller_ref": "i2c3",
               "interface": "i2c",
-              "signal": "SCL"
+              "signal": "SCL",
+              "mux_group": "m0",
+              "dt_pinctrl": "&i2c3m0_xfer"
             },
             {
               "fn": "uart2_tx_m1",
               "controller_ref": "uart2",
               "interface": "uart",
-              "signal": "TX"
+              "signal": "TX",
+              "mux_group": "m1",
+              "dt_pinctrl": "&uart2m1_xfer"
             },
             {
               "fn": "can1_tx_m2",
               "controller_ref": "can1",
               "interface": "can",
-              "signal": "TX"
+              "signal": "TX",
+              "mux_group": "m2",
+              "dt_pinctrl": "&can1m2_pins"
             },
             {
               "fn": "gpio4_b5",
@@ -1220,19 +1423,25 @@
               "fn": "pwm2_ch3_m1",
               "controller_ref": "pwm2-ch3",
               "interface": "pwm",
-              "signal": "PWM2_CH3"
+              "signal": "PWM2_CH3",
+              "mux_group": "m1",
+              "dt_pinctrl": "&pwm2m1_ch3"
             },
             {
               "fn": "spi4_clk_m0",
               "controller_ref": "spi4",
               "interface": "spi",
-              "signal": "CLK"
+              "signal": "CLK",
+              "mux_group": "m0",
+              "dt_pinctrl": "&spi4m0_pins"
             },
             {
               "fn": "can1_rx_m1",
               "controller_ref": "can1",
               "interface": "can",
-              "signal": "RX"
+              "signal": "RX",
+              "mux_group": "m1",
+              "dt_pinctrl": "&can1m1_pins"
             }
           ],
           "default_fn": "gpio4"
@@ -3279,7 +3488,7 @@
       "images": {
         "recomputer-rk3576-devkit-edge": {
           "id": "recomputer-rk3576-devkit-edge",
-          "schema_version": "1.0.0",
+          "schema_version": "1.1.0",
           "sources": [],
           "scope": {
             "soc": "rk3576",
@@ -3311,11 +3520,117 @@
             "Serial console uses standard uart0 (stdout-path serial0:1500000n8 -> ttyS0 on J3 pins 8/10) instead of vendor fiq_debugger ttyFIQ0",
             "In mainline DTS, 40-pin i2c3 (2ac60000.i2c) is enabled by default while spi3 (2ad20000.spi) and uart5 (2ad80000.serial) are disabled by default",
             "All three RGB channels of LED2 (PCA9535 lines 8/9/10) are bound to gpio-leds (red:indicator, blue:heartbeat, green:indicator)"
+          ],
+          "dt_overlay_contract": {
+            "root_compatible": "seeed,recomputer-rk3576-devkit",
+            "boot_overlay_delivery": "bootscr_extlinux",
+            "builtin_overlay_dir": "/boot/dtb/rockchip/overlay",
+            "user_overlay_dir": "/boot/overlay-user",
+            "env_file": "/boot/armbianEnv.txt",
+            "env_key": "user_overlays",
+            "helper_cmd": "armbian-add-overlay",
+            "requires_headers_for_includes": true,
+            "available_overlays": []
+          },
+          "kernel_configs": [
+            {
+              "name": "CONFIG_OF_OVERLAY",
+              "state": "n",
+              "note": "Apply overlays via U-Boot /boot/overlay-user/*.dtbo + user_overlays="
+            },
+            {
+              "name": "CONFIG_OF_CONFIGFS",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_I2C_RK3X",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_I2C_CHARDEV",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_SPI_ROCKCHIP",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_SPI_SPIDEV",
+              "state": "m",
+              "note": "Load spidev module on edge"
+            },
+            {
+              "name": "CONFIG_SPI_ROCKCHIP_SFC",
+              "state": "m"
+            },
+            {
+              "name": "CONFIG_SERIAL_8250_DW",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_CAN_ROCKCHIP_CANFD",
+              "state": "m",
+              "note": "Mainline CANFD driver"
+            },
+            {
+              "name": "CONFIG_PWM_ROCKCHIP",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_SENSORS_PWM_FAN",
+              "state": "m"
+            },
+            {
+              "name": "CONFIG_ROCKCHIP_SARADC",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_GPIO_PCA953X",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_SND_SOC_ROCKCHIP_SAI",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_SND_SIMPLE_CARD",
+              "state": "m"
+            },
+            {
+              "name": "CONFIG_SND_SOC_SPDIF",
+              "state": "m",
+              "note": "Load snd-soc-spdif-tx for linux,spdif-dit"
+            },
+            {
+              "name": "CONFIG_SND_SOC_ES8311",
+              "state": "m"
+            },
+            {
+              "name": "CONFIG_VIDEO_ROCKCHIP_ISP",
+              "state": "n",
+              "note": "Vendor ISP absent in edge config"
+            },
+            {
+              "name": "CONFIG_DRM_ROCKCHIP",
+              "state": "m"
+            },
+            {
+              "name": "CONFIG_DRM_PANFROST",
+              "state": "m"
+            },
+            {
+              "name": "CONFIG_DW_WATCHDOG",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_RTC_DRV_PCF8563",
+              "state": "m"
+            }
           ]
         },
         "recomputer-rk3576-devkit-vendor": {
           "id": "recomputer-rk3576-devkit-vendor",
-          "schema_version": "1.0.0",
+          "schema_version": "1.1.0",
           "sources": [
             {
               "kind": "board_observation",
@@ -3363,6 +3678,134 @@
             "ALSA cards: card0 rockchip-es8311 (platform-es8311-sound), card1 rockchip-hdmi0 (platform-hdmi-sound; note udev rule 90-naming-audios.rules checks platform-hdmi0-sound), card2 rockchip-dp0 (platform-dp0-sound)",
             "SPI NOR (/dev/mtd0, 16MB loader on 2a340000.spi / spi5) is exposed; /etc/fw_env.config targets /dev/mmcblk1 (0x3f8000/0x3f0000, size 0x8000)",
             "Available board overlays: 40pin-can0, 40pin-can1, 40pin-i2c3, 40pin-pwm2-ch6, 40pin-uart3, 40pin-uart5, cam0-rpi-v2, cam0-rpi-v3, cam1-rpi-v2, cam1-rpi-v3, dp-4k, halow-wifi, raspi-7inch-touchscreen"
+          ],
+          "dt_overlay_contract": {
+            "root_compatible": "seeed,recomputer rk3576 devkit",
+            "boot_overlay_delivery": "bootscr_extlinux",
+            "builtin_overlay_dir": "/boot/dtb/rockchip/overlay",
+            "user_overlay_dir": "/boot/overlay-user",
+            "env_file": "/boot/armbianEnv.txt",
+            "env_key": "user_overlays",
+            "helper_cmd": "armbian-add-overlay",
+            "requires_headers_for_includes": true,
+            "available_overlays": [
+              "recomputer-rk3576-devkit-40pin-can0",
+              "recomputer-rk3576-devkit-40pin-can1",
+              "recomputer-rk3576-devkit-40pin-i2c3",
+              "recomputer-rk3576-devkit-40pin-pwm2-ch6",
+              "recomputer-rk3576-devkit-40pin-uart3",
+              "recomputer-rk3576-devkit-40pin-uart5",
+              "recomputer-rk3576-devkit-cam0-rpi-v2",
+              "recomputer-rk3576-devkit-cam0-rpi-v3",
+              "recomputer-rk3576-devkit-cam1-rpi-v2",
+              "recomputer-rk3576-devkit-cam1-rpi-v3",
+              "recomputer-rk3576-devkit-dp-4k",
+              "recomputer-rk3576-devkit-halow-wifi",
+              "recomputer-rk3576-devkit-raspi-7inch-touchscreen"
+            ]
+          },
+          "kernel_configs": [
+            {
+              "name": "CONFIG_OF_OVERLAY",
+              "state": "n",
+              "note": "Apply overlays via U-Boot /boot/overlay-user/*.dtbo + user_overlays="
+            },
+            {
+              "name": "CONFIG_I2C_RK3X",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_I2C_CHARDEV",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_SPI_ROCKCHIP",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_SPI_SPIDEV",
+              "state": "y",
+              "note": "Built-in /dev/spidevX.Y on vendor"
+            },
+            {
+              "name": "CONFIG_SPI_ROCKCHIP_SFC",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_SERIAL_8250_DW",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_CAN_ROCKCHIP",
+              "state": "m",
+              "note": "Vendor CAN driver (edge uses CONFIG_CAN_ROCKCHIP_CANFD)"
+            },
+            {
+              "name": "CONFIG_PWM_ROCKCHIP",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_SENSORS_PWM_FAN",
+              "state": "m"
+            },
+            {
+              "name": "CONFIG_ROCKCHIP_SARADC",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_GPIO_CDEV",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_GPIO_PCA953X",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_SND_SOC_ROCKCHIP_SAI",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_SND_SIMPLE_CARD",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_SND_SOC_SPDIF",
+              "state": "y",
+              "note": "Provides linux,spdif-dit dummy DAI codec"
+            },
+            {
+              "name": "CONFIG_SND_SOC_DUMMY_CODEC",
+              "state": "y",
+              "note": "Vendor rockchip,dummy-codec"
+            },
+            {
+              "name": "CONFIG_SND_SOC_ES8311",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_VIDEO_ROCKCHIP_CIF",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_VIDEO_ROCKCHIP_ISP",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_PHY_ROCKCHIP_CSI2_DPHY",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_DRM_ROCKCHIP",
+              "state": "y"
+            },
+            {
+              "name": "CONFIG_DRM_PANFROST",
+              "state": "m"
+            },
+            {
+              "name": "CONFIG_DW_WATCHDOG",
+              "state": "y"
+            }
           ]
         }
       },

@@ -1,6 +1,6 @@
 {
   "status": "ok",
-  "collected_at": "2026-12-05T14:56:23Z",
+  "collected_at": "2026-12-06T06:46:51Z",
   "identity": {
     "compatible": {
       "value": [
@@ -312,6 +312,16 @@
       "value": "Seeed Studio ReComputer RK3576 Dev Kit",
       "state": "observed",
       "source": "/proc/device-tree/model"
+    },
+    "dt_symbols_present": {
+      "value": true,
+      "state": "observed",
+      "source": "/proc/device-tree/__symbols__"
+    },
+    "user_overlays_installed": {
+      "value": [],
+      "state": "not_present",
+      "source": "/boot/overlay-user"
     },
     "loaded_modules": {
       "value": [

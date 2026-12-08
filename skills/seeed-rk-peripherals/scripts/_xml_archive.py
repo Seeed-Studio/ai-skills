@@ -216,7 +216,12 @@ def _parse_verification_transaction(root: ET.Element, ctx: str, errors: List[str
     }
 
 
-def _parse_alts(parent: ET.Element, ctx: str, errors: List[str]) -> List[Dict[str, Any]]:
+_FORBIDDEN_PINS_DT_ATTRS = ("dt_label", "dt_label_edge", "dt_binding_notes", "mux_group", "dt_pinctrl")
+
+
+def _parse_alts(
+    parent: ET.Element, ctx: str, errors: List[str], *, include_soc_dt: bool = False
+) -> List[Dict[str, Any]]:
     alts: List[Dict[str, Any]] = []
     for idx, alt in enumerate(parent.findall("alt")):
         actx = f"{ctx}/alt[{idx}]"
@@ -226,6 +231,15 @@ def _parse_alts(parent: ET.Element, ctx: str, errors: List[str]) -> List[Dict[st
         if iface is not None:
             entry["interface"] = iface
         _copy_opt_attrs(entry, alt, ("signal",), actx, errors)
+        if include_soc_dt:
+            _copy_opt_attrs(entry, alt, ("mux_group", "dt_pinctrl"), actx, errors)
+        else:
+            for forbidden in _FORBIDDEN_PINS_DT_ATTRS:
+                if forbidden in alt.attrib:
+                    errors.append(
+                        f"{actx}: attribute '{forbidden}' is not allowed in pins.xml; "
+                        "define SoC DT attributes only in socs/*.xml (AD-2)"
+                    )
         alts.append(entry)
     return alts
 
@@ -309,7 +323,13 @@ def parse_and_validate_soc(path: Path, rel_path: str) -> Tuple[Optional[Dict[str
                 "type": _req_attr(c, "type", cctx, errors, allowed=_core.VALID_INTERFACES_SET),
                 "mmio": _req_attr(c, "mmio", cctx, errors),
             }
-            _copy_opt_attrs(entry, c, ("compatible", "bus_hint", "max_freq_hz", "dma", "irq", "notes"), cctx, errors)
+            _copy_opt_attrs(
+                entry,
+                c,
+                ("compatible", "bus_hint", "max_freq_hz", "dma", "irq", "dt_label", "dt_label_edge", "dt_binding_notes", "notes"),
+                cctx,
+                errors,
+            )
             controllers.append(entry)
 
     pads: List[Dict[str, Any]] = []
@@ -322,7 +342,7 @@ def parse_and_validate_soc(path: Path, rel_path: str) -> Tuple[Optional[Dict[str
             pentry: Dict[str, Any] = {
                 "name": _req_attr(p, "name", pctx, errors),
                 "power_domain": _req_attr(p, "power_domain", pctx, errors),
-                "alts": _parse_alts(p, pctx, errors),
+                "alts": _parse_alts(p, pctx, errors, include_soc_dt=True),
             }
             _copy_opt_attrs(pentry, p, ("default_fn", "notes"), pctx, errors)
             pads.append(pentry)
@@ -570,6 +590,12 @@ def _parse_header_pins(hp_node: ET.Element, cctx: str, errors: List[str]) -> Lis
         _copy_opt_attrs(
             pentry, p, ("controller_ref", "conflict_group_ref", "active_path_constraint_ref"), pctx, errors, pattern=_core.KEBAB_RE
         )
+        for forbidden in _FORBIDDEN_PINS_DT_ATTRS:
+            if forbidden in p.attrib:
+                errors.append(
+                    f"{pctx}: attribute '{forbidden}' is not allowed in pins.xml; "
+                    "define SoC DT attributes only in socs/*.xml (AD-2)"
+                )
         mc = _core.parse_opt_int(p.attrib.get("max_current_ma"), "max_current_ma", pctx, errors)
         if mc is not None:
             pentry["max_current_ma"] = mc
@@ -875,6 +901,52 @@ def parse_and_validate_image(path: Path, rel_path: str) -> Tuple[Optional[Dict[s
         rec[tag] = _req_text(root, tag, rel_path, errors)
     for tag in ("default_overlays", "preinstalled_packages", "system_policies"):
         rec[tag] = _parse_string_list(root, tag, False, rel_path, errors)
+
+    doc_node = root.find("dt_overlay_contract")
+    dt_overlay_contract: Optional[Dict[str, Any]] = None
+    if doc_node is not None:
+        dctx = f"{rel_path}/dt_overlay_contract"
+        req_headers = True
+        if "requires_headers_for_includes" in doc_node.attrib:
+            req_headers = _core.parse_bool(
+                doc_node.attrib.get("requires_headers_for_includes"),
+                "requires_headers_for_includes",
+                dctx,
+                errors,
+            )
+        dt_overlay_contract = {
+            "root_compatible": _req_attr(doc_node, "root_compatible", dctx, errors),
+            "boot_overlay_delivery": _req_attr(
+                doc_node, "boot_overlay_delivery", dctx, errors, allowed=_core.VALID_BOOT_OVERLAY_DELIVERIES
+            ),
+            "builtin_overlay_dir": _opt_attr(doc_node, "builtin_overlay_dir", dctx, errors)
+            or "/boot/dtb/rockchip/overlay",
+            "user_overlay_dir": _opt_attr(doc_node, "user_overlay_dir", dctx, errors) or "/boot/overlay-user",
+            "env_file": _opt_attr(doc_node, "env_file", dctx, errors) or "/boot/armbianEnv.txt",
+            "env_key": _opt_attr(doc_node, "env_key", dctx, errors) or "user_overlays",
+            "helper_cmd": _opt_attr(doc_node, "helper_cmd", dctx, errors) or "armbian-add-overlay",
+            "requires_headers_for_includes": req_headers,
+            "available_overlays": _parse_string_list(doc_node, "available_overlays", False, dctx, errors),
+        }
+    rec["dt_overlay_contract"] = dt_overlay_contract
+
+    kc_node = root.find("kernel_configs")
+    kernel_configs: List[Dict[str, Any]] = []
+    if kc_node is not None:
+        seen_kconfigs: Set[str] = set()
+        for idx, cfg in enumerate(kc_node.findall("config")):
+            kctx = f"{rel_path}/kernel_configs/config[{idx}]"
+            kname = _req_attr(cfg, "name", kctx, errors, pattern=_core.KCONFIG_NAME_RE)
+            if kname and kname in seen_kconfigs:
+                errors.append(f"{kctx}: duplicate kernel config '{kname}'")
+            seen_kconfigs.add(kname)
+            kentry: Dict[str, Any] = {
+                "name": kname,
+                "state": _req_attr(cfg, "state", kctx, errors, allowed=_core.VALID_KCONFIG_STATES),
+            }
+            _copy_opt_attrs(kentry, cfg, ("note",), kctx, errors)
+            kernel_configs.append(kentry)
+    rec["kernel_configs"] = kernel_configs
     return rec, errors
 
 

@@ -24,6 +24,9 @@
                   <xs:attribute name="max_freq_hz" type="xs:string" use="optional"/>
                   <xs:attribute name="dma" type="xs:string" use="optional"/>
                   <xs:attribute name="irq" type="xs:string" use="optional"/>
+                  <xs:attribute name="dt_label" type="xs:string" use="optional"/>
+                  <xs:attribute name="dt_label_edge" type="xs:string" use="optional"/>
+                  <xs:attribute name="dt_binding_notes" type="xs:string" use="optional"/>
                   <xs:attribute name="notes" type="xs:string" use="optional"/>
                 </xs:complexType>
               </xs:element>
@@ -42,6 +45,8 @@
                         <xs:attribute name="controller_ref" type="KebabIdType" use="optional"/>
                         <xs:attribute name="interface" type="InterfaceType" use="optional"/>
                         <xs:attribute name="signal" type="xs:string" use="optional"/>
+                        <xs:attribute name="mux_group" type="xs:string" use="optional"/>
+                        <xs:attribute name="dt_pinctrl" type="xs:string" use="optional"/>
                       </xs:complexType>
                     </xs:element>
                   </xs:sequence>

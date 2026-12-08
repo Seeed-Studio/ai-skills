@@ -939,6 +939,241 @@ class TestPeripheralsEngine(unittest.TestCase):
             self.assertTrue(any("i2c99" in e for e in errs_soc))
             soc_xml.write_text(orig_soc, encoding="utf-8")
 
+    def test_e02_req_16_16a_16b_17_v1_1_schema_dt_filter_compaction_and_probe(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            skills_dir = _build_synthetic_skills_tree(Path(td), include_system=False)
+            peri = skills_dir / "seeed-rk-peripherals"
+            soc_xml = peri / "assets/data/socs/rk-synth.xml"
+            pins_xml = peri / "assets/data/boards/seeed/synth-devkit/revisions/v1.0/pins.xml"
+            img_xml = peri / "assets/data/images/synth-devkit-vendor.xml"
+
+            # Add v1.1.0 SoC DT attrs (including multi-mux_group conflict on i2c1) and image DT/Kconfig elements
+            soc_xml.write_text(
+                """<?xml version="1.0" encoding="UTF-8"?>
+<soc id="rk-synth" schema_version="1.1.0">
+  <name>Rockchip Synth SoC</name>
+  <sources>
+    <source kind="datasheet" path_or_url="datasheets/rk-synth.pdf" locator="p.12"/>
+  </sources>
+  <controllers>
+    <controller id="i2c1" type="i2c" mmio="fe5a0000.i2c" compatible="rockchip,rk3399-i2c" bus_hint="1" max_freq_hz="400000" dt_label="&amp;i2c1" dt_label_edge="&amp;i2c1_mainline" dt_binding_notes="Do not mix m0 and m1 pinctrls"/>
+    <controller id="i2c4" type="i2c" mmio="fe5d0000.i2c" compatible="rockchip,rk3399-i2c" bus_hint="4" dt_label="&amp;i2c4"/>
+    <controller id="gpio0" type="gpio" mmio="fdd60000.gpio" compatible="rockchip,gpio-bank" dt_label="&amp;gpio0"/>
+    <controller id="pcie0" type="pcie" mmio="fe150000.pcie" dt_label="&amp;pcie0"/>
+    <controller id="usb0" type="usb" mmio="fc000000.usb" dt_label="&amp;usb0"/>
+  </controllers>
+  <pads>
+    <pad name="GPIO0_A1" power_domain="VCCIO_3V3" default_fn="gpio0">
+      <alt fn="i2c1_sda_m0" controller_ref="i2c1" interface="i2c" signal="SDA" mux_group="m0" dt_pinctrl="&amp;i2c1m0_xfer &amp;i2c1m0_pull"/>
+      <alt fn="gpio0_a1" controller_ref="gpio0" interface="gpio" signal="GPIO0_A1"/>
+    </pad>
+    <pad name="GPIO0_A2" power_domain="VCCIO_3V3" default_fn="gpio0">
+      <alt fn="i2c1_sda_m1" controller_ref="i2c1" interface="i2c" signal="SDA" mux_group="m1" dt_pinctrl="&amp;i2c1m1_xfer"/>
+    </pad>
+    <pad name="GPIO0_A3" power_domain="VCCIO_3V3" default_fn="gpio0">
+      <alt fn="gpio0_a3" controller_ref="gpio0" interface="gpio" signal="GPIO0_A3"/>
+    </pad>
+  </pads>
+  <boot_and_wdt boot_soc="rksynth" internal_watchdog="dw_wdt"/>
+</soc>
+""",
+                encoding="utf-8",
+            )
+            pins_text = pins_xml.read_text(encoding="utf-8")
+            pins_text = pins_text.replace(
+                '<alt fn="i2c1_sda" interface="i2c" signal="SDA" controller_ref="i2c1"/>',
+                '<alt fn="i2c1_sda_m0" interface="i2c" signal="SDA" controller_ref="i2c1"/>',
+            ).replace(
+                '</header_pins>',
+                '        <pin number="5" name="GPIO0_A2" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_A2" controller_ref="gpio0" voltage="3.3V">'
+                '<iomux_alts><alt fn="i2c1_sda_m1" interface="i2c" signal="SDA" controller_ref="i2c1"/></iomux_alts></pin>\n'
+                '        <pin number="6" name="GPIO0_A3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_A3" controller_ref="gpio0" voltage="3.3V"/>\n'
+                '      </header_pins>',
+            )
+            pins_xml.write_text(pins_text, encoding="utf-8")
+
+            img_xml.write_text(
+                """<?xml version="1.0" encoding="UTF-8"?>
+<image id="synth-devkit-vendor" schema_version="1.1.0" board_ref="synth-devkit" branch="vendor">
+  <sources>
+    <source kind="armbian_source" path_or_url="config/boards/synth-devkit.conf" locator="L1-L20"/>
+  </sources>
+  <scope soc="rk-synth" board="synth-devkit" image="synth-devkit-vendor" branch="vendor" note="Synthetic calibrated scope"/>
+  <kernel_version>6.1.172-vendor-rk35xx</kernel_version>
+  <armbian_version>26.11.0-trunk</armbian_version>
+  <fdt_file>rockchip/rk-synth-vendor.dtb</fdt_file>
+  <overlay_prefix>rk-synth</overlay_prefix>
+  <default_overlays><item>rk-synth-i2c1</item></default_overlays>
+  <dt_overlay_contract root_compatible="seeed,synth-devkit" boot_overlay_delivery="bootscr_extlinux">
+    <available_overlays><item>rk-synth-i2c1</item></available_overlays>
+  </dt_overlay_contract>
+  <kernel_configs>
+    <config name="CONFIG_I2C_CHARDEV" state="y" note="Userspace I2C"/>
+    <config name="CONFIG_SPI_SPIDEV" state="m"/>
+    <config name="CONFIG_OF_OVERLAY" state="n"/>
+  </kernel_configs>
+</image>
+""",
+                encoding="utf-8",
+            )
+
+            # Update verified depends_on sha256 after pins/image edits
+            pins_sha = _core.xml_c14n_sha256(pins_xml.read_bytes())
+            board_sha = _core.xml_c14n_sha256((peri / "assets/data/boards/seeed/synth-devkit/board.xml").read_bytes())
+            ver_xml = peri / "assets/data/verified/case-sens33-v1.xml"
+            ver_xml.write_text(
+                ver_xml.read_text(encoding="utf-8")
+                .replace(ver_xml.read_text(encoding="utf-8").split('ref="synth-devkit-v1-0-pins" sha256="')[1][:64], pins_sha)
+                .replace(ver_xml.read_text(encoding="utf-8").split('ref="synth-devkit" sha256="')[1][:64], board_sha),
+                encoding="utf-8",
+            )
+
+            # Valid v1.1.0 check + build under python3 -I -S
+            proc_ok = subprocess.run(
+                [sys.executable, "-I", "-S", str(SCRIPTS_DIR / "maintain.py"), "check", "--skills-dir", str(skills_dir)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_ok.returncode, 0, proc_ok.stderr)
+            ok, _gen, errs, _w, _i = maintain.run_build(skills_dir)
+            self.assertTrue(ok, errs)
+            catalog = _core.load_catalog(peri)
+
+            # Invalid boot_overlay_delivery, invalid CONFIG_* name/state, and pins.xml SoC DT duplication -> fail
+            orig_img = img_xml.read_text(encoding="utf-8")
+            for bad_old, bad_new, err_sub in (
+                ('boot_overlay_delivery="bootscr_extlinux"', 'boot_overlay_delivery="bad_mode"', "boot_overlay_delivery"),
+                ('name="CONFIG_I2C_CHARDEV"', 'name="I2C_CHARDEV"', "CONFIG_"),
+                ('state="y"', 'state="invalid"', "state"),
+            ):
+                img_xml.write_text(orig_img.replace(bad_old, bad_new), encoding="utf-8")
+                bad_proc = subprocess.run(
+                    [sys.executable, "-I", "-S", str(SCRIPTS_DIR / "maintain.py"), "check", "--skills-dir", str(skills_dir)],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertNotEqual(bad_proc.returncode, 0, f"Expected failure for {bad_new}")
+                self.assertIn(err_sub, bad_proc.stderr)
+            img_xml.write_text(orig_img, encoding="utf-8")
+
+            orig_pins = pins_xml.read_text(encoding="utf-8")
+            pins_xml.write_text(
+                orig_pins.replace('fn="i2c1_sda_m0"', 'fn="i2c1_sda_m0" mux_group="m0" dt_pinctrl="&amp;i2c1m0_xfer"'),
+                encoding="utf-8",
+            )
+            ok_dup, _, _, dup_errs, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok_dup)
+            self.assertTrue(any("mux_group" in e and "AD-2" in e for e in dup_errs))
+            pins_xml.write_text(orig_pins, encoding="utf-8")
+
+            # Also verify signed_fit is accepted as valid boot_overlay_delivery
+            img_xml.write_text(orig_img.replace('bootscr_extlinux', 'signed_fit'), encoding="utf-8")
+            ok_fit, _, _, fit_errs, _, _ = maintain.run_check(skills_dir)
+            self.assertTrue(ok_fit, fit_errs)
+            img_xml.write_text(orig_img, encoding="utf-8")
+
+            # E02-REQ-16 / 16b: --interface pin filtering (non-mutating, keeps power/GND & shared conflict_group, drops unrelated pin 6)
+            cat_before = json.dumps(catalog, sort_keys=True)
+            pins_i2c = cli.run_lookup(catalog, board="synth-devkit", revision="v1.0", connector="j1-40pin", interface="i2c", fields="pins")
+            self.assertEqual(json.dumps(catalog, sort_keys=True), cat_before, "run_lookup mutated catalog!")
+            kept_nums = [p["number"] for p in pins_i2c["data"]["connectors"][0]["header_pins"]]
+            self.assertEqual(kept_nums, [1, 2, 3, 5])
+
+            # Omitting --interface returns all pins (including pin 4 NC and pin 6 gpio-only)
+            pins_all = cli.run_lookup(catalog, board="synth-devkit", revision="v1.0", connector="j1-40pin", fields="pins")
+            self.assertEqual([p["number"] for p in pins_all["data"]["connectors"][0]["header_pins"]], [1, 2, 3, 4, 5, 6])
+
+            # --fields dt joint projection
+            dt_res = cli.run_lookup(catalog, board="synth-devkit", revision="v1.0", connector="j1-40pin", interface="i2c", fields="dt")
+            self.assertEqual(dt_res["status"], "ok")
+            dt_data = dt_res["data"]
+            self.assertEqual([c["id"] for c in dt_data["controllers"]], ["i2c1"])
+            self.assertEqual(dt_data["controllers"][0]["dt_label"], "&i2c1")
+            self.assertEqual(dt_data["controllers"][0]["dt_label_edge"], "&i2c1_mainline")
+            self.assertEqual(len(dt_data["pinctrl_groups"]), 2)
+            self.assertEqual(dt_data["pinctrl_groups"][0]["dt_pinctrl_phandles"], ["&i2c1m0_xfer", "&i2c1m0_pull"])
+            self.assertEqual(len(dt_data["mux_group_conflicts"]), 1)
+            self.assertEqual(dt_data["mux_group_conflicts"][0]["mux_groups"], ["m0", "m1"])
+            self.assertIn("synth-devkit-vendor", dt_data["image_dt_context"])
+            img_ctx = dt_data["image_dt_context"]["synth-devkit-vendor"]
+            self.assertEqual(img_ctx["scope_note"], "Synthetic calibrated scope")
+            self.assertEqual(img_ctx["dt_overlay_contract"]["boot_overlay_delivery"], "bootscr_extlinux")
+            self.assertEqual(img_ctx["dt_overlay_contract"]["helper_cmd"], "armbian-add-overlay")
+            self.assertTrue(img_ctx["dt_overlay_contract"]["requires_headers_for_includes"])
+
+            # Single image_dt_context object when --image is given
+            dt_single = cli.run_lookup(
+                catalog, board="synth-devkit", revision="v1.0", connector="j1-40pin", interface="i2c", image="synth-devkit-vendor", fields="dt"
+            )
+            self.assertEqual(dt_single["data"]["image_dt_context"]["image_id"], "synth-devkit-vendor")
+
+            # Compaction drops dt_binding_notes without truncating protected DT keys (dt_label, dt_pinctrl, mux_group, root_compatible)
+            big_cat = json.loads(json.dumps(catalog))
+            big_cat["socs"]["rk-synth"]["controllers"][0]["dt_binding_notes"] = "D" * 16000
+            comp_dt = cli.run_lookup(big_cat, board="synth-devkit", revision="v1.0", connector="j1-40pin", interface="i2c", fields="dt")
+            self.assertLessEqual(cli._json_bytes(comp_dt), cli.TARGETED_MAX_BYTES)
+            self.assertIn("dt_binding_notes", comp_dt["data"]["_compacted_fields"])
+            self.assertNotIn("dt_binding_notes", comp_dt["data"]["controllers"][0])
+            self.assertEqual(comp_dt["data"]["controllers"][0]["dt_label"], "&i2c1")
+            self.assertEqual(comp_dt["data"]["pinctrl_groups"][0]["dt_pinctrl_phandles"], ["&i2c1m0_xfer", "&i2c1m0_pull"])
+            self.assertEqual(comp_dt["data"]["pinctrl_groups"][0]["mux_group"], "m0")
+            self.assertEqual(
+                comp_dt["data"]["image_dt_context"]["synth-devkit-vendor"]["dt_overlay_contract"]["root_compatible"],
+                "seeed,synth-devkit",
+            )
+
+            # --fields all retains canonical summary and dt shapes even when compaction triggers
+            big_cat_all = json.loads(json.dumps(catalog))
+            big_cat_all["socs"]["rk-synth"]["controllers"][0]["dt_binding_notes"] = "D" * 16000
+            big_cat_all["boards"]["synth-devkit"]["revisions"]["v1.0"]["connectors"][0]["connector_notes"] = "N" * 20000
+            comp_all = cli.run_lookup(
+                big_cat_all, board="synth-devkit", revision="v1.0", connector="j1-40pin", fields="all"
+            )
+            self.assertEqual(
+                comp_all["data"]["_compacted_fields"],
+                ["non_requested_iomux_alts", "bus_hint", "dt_binding_notes", "connector_notes"],
+            )
+            self.assertIn("connectors", comp_all["data"]["summary"])
+            self.assertIn("onboard_controls", comp_all["data"]["summary"])
+            self.assertIsInstance(comp_all["data"]["dt"]["pinctrl_groups"], list)
+            self.assertIn("dt_discrepancies", comp_all["data"]["dt"])
+            self.assertEqual(
+                comp_all["data"]["dt"]["image_dt_context"]["synth-devkit-vendor"]["scope_note"],
+                "Synthetic calibrated scope",
+            )
+            self.assertIsInstance(
+                comp_all["data"]["dt"]["image_dt_context"]["synth-devkit-vendor"]["kernel_configs"], list
+            )
+            self.assertIn("pins_by_group", comp_all["data"]["dt"]["mux_group_conflicts"][0])
+
+            # E02-REQ-17: probe dt_symbols_present & user_overlays_installed (absent vs present)
+            probe_root = Path(td) / "probe_fs"
+            compat = probe_root / "proc/device-tree/compatible"
+            compat.parent.mkdir(parents=True, exist_ok=True)
+            compat.write_bytes(b"seeed,synth-devkit\x00rockchip,rk3576\x00")
+            (probe_root / "proc/device-tree/model").write_bytes(b"Synth\x00")
+            snap_absent = cli.collect_probe_snapshot(_root=probe_root, _runner=lambda *a, **kw: type("P", (), {"stdout": "", "returncode": 1})())
+            self.assertEqual(_core.validate_probe_snapshot(snap_absent), [])
+            self.assertEqual(snap_absent["devicetree_and_drivers"]["dt_symbols_present"]["value"], False)
+            self.assertEqual(snap_absent["devicetree_and_drivers"]["dt_symbols_present"]["state"], "not_present")
+            self.assertEqual(snap_absent["devicetree_and_drivers"]["user_overlays_installed"]["value"], [])
+            self.assertEqual(snap_absent["devicetree_and_drivers"]["user_overlays_installed"]["state"], "not_present")
+
+            (probe_root / "proc/device-tree/__symbols__").mkdir(parents=True, exist_ok=True)
+            (probe_root / "proc/device-tree/__symbols__/i2c1").write_bytes(b"/i2c@fe5a0000\x00")
+            (probe_root / "boot/overlay-user").mkdir(parents=True, exist_ok=True)
+            (probe_root / "boot/overlay-user/b.dtbo").write_bytes(b"dtbo")
+            (probe_root / "boot/overlay-user/a.dtbo").write_bytes(b"dtbo")
+            (probe_root / "boot/overlay-user/readme.txt").write_text("ignore", encoding="utf-8")
+            snap_present = cli.collect_probe_snapshot(_root=probe_root, _runner=lambda *a, **kw: type("P", (), {"stdout": "", "returncode": 1})())
+            self.assertEqual(_core.validate_probe_snapshot(snap_present), [])
+            self.assertEqual(snap_present["devicetree_and_drivers"]["dt_symbols_present"]["value"], True)
+            self.assertEqual(snap_present["devicetree_and_drivers"]["dt_symbols_present"]["state"], "observed")
+            self.assertEqual(snap_present["devicetree_and_drivers"]["user_overlays_installed"]["value"], ["a.dtbo", "b.dtbo"])
+            self.assertEqual(snap_present["devicetree_and_drivers"]["user_overlays_installed"]["state"], "observed")
+
     def test_static_security_and_stdlib_only_invariants(self) -> None:
         """Verify zero third-party imports, zero shell=True, zero forbidden probe commands."""
         local_modules = {"_core", "_probe", "_xml_archive", "cli", "maintain"}

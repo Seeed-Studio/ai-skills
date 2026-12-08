@@ -4,6 +4,27 @@
 
   <xs:include schemaLocation="common-types.xsd"/>
 
+  <xs:simpleType name="BootOverlayDeliveryType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="bootscr_extlinux"/>
+      <xs:enumeration value="signed_fit"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="KconfigNameType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="CONFIG_[A-Z0-9_]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="KconfigStateType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="y"/>
+      <xs:enumeration value="m"/>
+      <xs:enumeration value="n"/>
+    </xs:restriction>
+  </xs:simpleType>
+
   <xs:element name="image">
     <xs:complexType>
       <xs:sequence>
@@ -17,6 +38,34 @@
         <xs:element name="default_overlays" type="StringListType" minOccurs="0"/>
         <xs:element name="preinstalled_packages" type="StringListType" minOccurs="0"/>
         <xs:element name="system_policies" type="StringListType" minOccurs="0"/>
+        <xs:element name="dt_overlay_contract" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="available_overlays" type="StringListType" minOccurs="0"/>
+            </xs:sequence>
+            <xs:attribute name="root_compatible" type="NonEmptyStringType" use="required"/>
+            <xs:attribute name="boot_overlay_delivery" type="BootOverlayDeliveryType" use="required"/>
+            <xs:attribute name="builtin_overlay_dir" type="NonEmptyStringType" use="optional" default="/boot/dtb/rockchip/overlay"/>
+            <xs:attribute name="user_overlay_dir" type="NonEmptyStringType" use="optional" default="/boot/overlay-user"/>
+            <xs:attribute name="env_file" type="NonEmptyStringType" use="optional" default="/boot/armbianEnv.txt"/>
+            <xs:attribute name="env_key" type="NonEmptyStringType" use="optional" default="user_overlays"/>
+            <xs:attribute name="helper_cmd" type="NonEmptyStringType" use="optional" default="armbian-add-overlay"/>
+            <xs:attribute name="requires_headers_for_includes" type="xs:boolean" use="optional" default="true"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="kernel_configs" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="config" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="name" type="KconfigNameType" use="required"/>
+                  <xs:attribute name="state" type="KconfigStateType" use="required"/>
+                  <xs:attribute name="note" type="xs:string" use="optional"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
       </xs:sequence>
       <xs:attribute name="id" type="KebabIdType" use="required"/>
       <xs:attribute name="schema_version" type="NonEmptyStringType" use="required"/>
