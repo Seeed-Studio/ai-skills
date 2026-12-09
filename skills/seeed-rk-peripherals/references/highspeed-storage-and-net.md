@@ -48,7 +48,7 @@ Query `lookup --connector <conn> --fields dt`, `--fields power`, and `--fields o
 
 ## 2. Multi-Hop Prerequisites, DIP Switches, Clocks, and Power Rails
 
-Always read `board_resources.prerequisites` (returned in Kahn topological order) before
+Always read `board_resources.prerequisites` (returned in dependency order) before
 debugging missing PCIe/USB enumeration:
 
 1. **Switched power & reset chains:** Check `--fields power` for `switched_peripheral_rails`
@@ -113,7 +113,12 @@ debugging missing PCIe/USB enumeration:
 
 ## 应用集成与持续负载
 
-Hotplug event handling (`udev`/netlink), multi-port concurrent throughput tuning, cellular
-modem PPP/QMI/MBIM connection managers, and sustained storage I/O benchmarks belong to
-`epic-interface-apps` (E01). Use the resolved PCI/USB/net/block topology and prerequisite
-power/DIP constraints verified here as the E01 integration baseline.
+Synthesize persistent `udev` and netlink hotplug handling, modem bring-up scripts, and storage
+or network throughput tooling directly from the verified topology and power/DIP constraints:
+
+- Key `udev` rules on PCI BDF, USB physical port path, or MMIO controller path, and identify
+  `/dev/mmcblk*` and NVMe devices via `/sys/block/*/device/type` or UUID rather than boot-order
+  device indices.
+- Integrate cellular modem setup (ModemManager, QMI, MBIM, or PPP) with the board's DIP switch
+  (`hardware_condition`) and switched power/reset sequences, and instrument link/I/O throughput
+  for sustained-load verification.

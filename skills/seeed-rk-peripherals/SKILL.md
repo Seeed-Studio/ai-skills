@@ -1,121 +1,193 @@
 ---
 name: seeed-rk-peripherals
 description: |
-  Use when selecting, wiring, enabling via Device Tree overlays, or diagnosing hardware
-  interfaces on Seeed Rockchip Armbian boards (GPIO, I2C expander, PWM, ADC, I2C, SPI, UART,
-  CAN, I2S/audio, MIPI CSI/DSI, HDMI/DP, PCIe, Mini-PCIe, USB-C/Hub, Ethernet, storage,
-  power/DVFS rails, onboard controls). Trigger on connector pinouts, level shifters, bus
-  conflicts, overlays=/user_overlays= configuration, dynamic /dev/* node resolution,
-  new module bring-up, frame-drop/hardware triage, or preparing system handoff.json.
+  Use when selecting, wiring, enabling via Device Tree overlays, programming, or diagnosing
+  hardware interfaces on Seeed Rockchip Armbian boards (GPIO, I2C expander, PWM, SARADC, I2C,
+  SPI, UART, CAN, I2S/audio, MIPI CSI/DSI, HDMI/DP, PCIe, Mini-PCIe, USB-C/Hub, Ethernet,
+  storage, power/DVFS rails, onboard controls). Trigger on connector pinouts, level shifters,
+  bus conflicts, overlays=/user_overlays= configuration, dynamic /dev/* resolution, persistent
+  udev/systemd device binding, writing or debugging hardware-facing C/Python/Rust applications,
+  adapting peripherals not in the catalog, frame-drop/hardware triage, or preparing handoff.json.
 ---
 
 # Seeed RK Peripherals
 
-Evidence-grounded hardware lookup, Device Tree enablement, and read-only diagnostics for
-Seeed Rockchip Armbian boards. Synthesize `scripts/cli.py` facts with user code, datasheets,
-and live observations instead of guessing pins, DT labels, or `/dev/*` numbers.
+Combine verified hardware facts from `scripts/cli.py` with your embedded Linux and software
+engineering expertise, user code, datasheets, and live observations to solve hardware bring-up
+problems and build reliable hardware-facing applications on Seeed Rockchip Armbian boards.
+Device Tree (DT) labels, electrical limits, and pin mappings come from the catalog—never from
+memory.
 
-## Boundaries & Non-Negotiable Gates
+## How to Use This Skill
 
-1. **Exact Scope (`INV-1`):** Bind every pinout, wiring, DT overlay, or electrical claim to an
-   exact `(board, revision)` and, when DT/driver details vary, `image` branch (`vendor` vs `edge`).
-   If `--board` or `--revision` is missing or ambiguous, stop and resolve it first.
-2. **Cross-Board Isolation (`INV-5`):** Never extrapolate pinouts, EEPROMs, or DT quirks across
-   boards sharing the same SoC (`not_applicable_to`). If a board is unarchived, refuse wiring
-   and report the isolation boundary.
-3. **Hard-Block & Exclusion Safety (`INV-3`):** When `cli.py lookup` returns
-   `status="ambiguous_hard_block"` (board/revision ambiguity or peripheral logic-voltage
-   conflict) or `support_state="excluded"`, halt `block_actions` (`wiring`, `power_on`,
-   `gpio_drive`, `flash_write`), report `ambiguous_candidates`, and ask the single
-   `minimal_discriminating_check`.
-4. **Honest Evidence States (`INV-2`):** Distinguish the 4 evidence layers:
-   (1) Schematic & datasheet (`documented`), (2) Armbian DT/Kconfig baseline,
-   (3) Target read-only snapshot (`cli.py probe` / sysfs), (4) Physical external I/O
-   observation (`validated`). Never present `documented`, `unverified`, or
-   `stale_needs_retest` combinations as `validated`.
-5. **Context Budget (`INV-4`):** Keep routine static loads `<= 50 KB` and `<= 3` CLI calls.
-   Start with targeted `--connector` + `--interface` queries (`<= 15 KB`); avoid `--fields all`
-   at board scope.
+| Source | What It Provides |
+| --- | --- |
+| **`cli.py` (verified facts — never guess)** | Board/revision pinouts, voltages, level shifters (`active_path_constraints`), switched/DVFS rails, `conflict_groups`, `mux_group_conflicts`, `onboard_occupied`, `dt_discrepancies`, `board_resources.prerequisites`, branch `dt_label_by_branch` and `dt_pinctrl_phandles`, `available_overlays`, `kernel_configs`, MMIO anchors (`controllers[*].mmio`), and live target `probe` state. |
+| **Your engineering knowledge (actively synthesize)** | Translating electrical/shifter limits into software parameters (max SPI/I2C clock, avoiding fast toggles/PWM on `io_expander` pins, power/reset settle delays), writing runnable C/Python/Rust code (`libgpiod` v1/v2, `i2c-dev`, `spidev`, `termios`, SocketCAN, V4L2/GStreamer, ALSA, IIO, sysfs PWM), authoring `.dts` overlays, durable MMIO-keyed `udev` rules or runtime sysfs discovery, external datasheet adaptation, and end-to-end hardware-software debugging. |
 
-## Host vs. Target Execution Split
+## Scope and Safety Rules
 
-| Environment | Allowed Actions | Guardrails |
-| --- | --- | --- |
-| **Development Host** | Run `python3 -I -S scripts/cli.py lookup ...`; inspect `assets/wiring/*.svg`; analyze user code/datasheets; draft `.dts` overlays or `handoff.json`. | **Do not** treat `probe` on host as target truth (`probe` returns `status="host_mismatch"`). Never fabricate live `/dev/*` paths. |
-| **Seeed RK Target** | Run `python3 -I -S scripts/cli.py probe` (read-only `shell=False` snapshot); run read-only subsystem checks (`media-ctl`, `gpioinfo`, `/sys/class/drm`, `lspci`, `/proc/config.gz`); apply DT/overlay changes after scope & `AD-15` checks. | **Never** run `i2cdetect`, `i2cset`, `gpioset`, `fw_setenv`, or `armbian-ota` blindly. Confirm voltage, `conflict_groups`, and `prerequisites` before driving pins. |
+1. **Exact scope without stalling:** Bind pinouts, wiring, electrical claims, and branch DT
+   labels to an exact board and revision—and to an `image` branch (`vendor` or `edge`) when DT
+   or driver details vary. If board or revision is missing, still provide parameterized
+   architecture, protocol design, or datasheet checks alongside the single question needed to
+   lock scope.
+2. **Cross-board isolation:** Never extrapolate pinouts, EEPROM buses, or DT quirks across
+   boards sharing the same SoC (check `not_applicable_to`). If a board is not in the catalog,
+   do not provide wiring instructions; state the isolation boundary, and still assist via
+   `--soc <soc> --fields summary`, live `probe` or sysfs inspection, user-supplied schematics,
+   and portable Linux software design.
+3. **Honest evidence states:** Distinguish four layers: (1) schematic and datasheet
+   (`documented`), (2) Armbian DT and Kconfig baseline, (3) target read-only snapshot (`cli.py probe`
+   or sysfs), and (4) physical external I/O observation (`validated`). Never present `documented`,
+   `unverified`, or `stale_needs_retest` configurations as `validated`. Treat `documented`
+   catalog facts as a reliable baseline for drafting overlays and code, paired with a Layer 4
+   verification step.
+4. **Preconditions before active I/O or boot writes:** Before running active bus probes or
+   output-driving commands (`i2cdetect`, `i2cset`, `gpioset`, `spidev_test`, `cansend`),
+   confirm logic voltages, `conflict_groups`, `onboard_occupied`, and `prerequisites` (and ask
+   confirmation before state-mutating or output-driving commands). Before boot or OTA writes
+   (`fw_setenv`, `armbian-ota`, `/boot/armbianEnv.txt`), verify overlay gates and recovery paths.
 
-## Standard Workflow
+## Workflow
 
-### Step 1: Identify Entry & Lock Scope
+Invoke `cli.py` using its skill directory path (`python3 -I -S <skill-dir>/scripts/cli.py ...`)
+rather than assuming the current working directory is the skill root.
 
-- **On target board (or user provides a snapshot):** Run `cli.py probe` first to observe
-  `identity.compatible`, `os_and_image.kernel_release` / `armbian_release.BRANCH`,
-  `dt_symbols_present`, `armbian_env` (`overlays=`, `user_overlays=`), and MMIO-anchored
-  `controller_nodes`:
+### 1. Identify Environment and Lock Scope
+
+- **On the target board (or with a user-provided snapshot):** Run `cli.py probe` (or read the
+  provided snapshot) first:
   ```bash
-  python3 -I -S scripts/cli.py probe --timeout 10 --output /tmp/probe-snapshot.json
+  python3 -I -S <skill-dir>/scripts/cli.py probe --timeout 10 --output /tmp/probe-snapshot.json
   ```
-- **On development host:** Extract board, revision, branch, connector, or interface from the
-  user's project config/logs. If `--image` is omitted and `branch_disambiguation_required` is
-  `true`, ask the user to confirm `vendor` vs `edge` before giving branch-specific DT labels
-  or `/dev/*` mappings.
+  Note: `cli.py probe` imports sibling `scripts/_*.py` modules on the target. When inspecting
+  over SSH without copying `scripts/`, read `/proc/device-tree/compatible`,
+  `/etc/armbian-release`, `/boot/armbianEnv.txt`, `/proc/cmdline`,
+  `/proc/device-tree/__symbols__`, and `/sys/devices/platform/` directly.
+  - **Discard `status="host_mismatch"`:** `probe` ran on a development host or non-Seeed/Rockchip
+    platform; never treat its output as live target data.
+  - **Confirm identity and revision:** Match `identity.compatible` and
+    `identity.eeprom_board_code` against catalog `root_compatible`; confirm the PCB revision via
+    silkscreen before wiring (`probe` may omit PCB revision).
+  - **Check wrappers and system state:** Read each field's `{value, state, source}` wrapper
+    (`observed` vs `not_present`, `permission_denied`, `unknown`) rather than null values.
+    Inspect `os_and_image.kernel_release`, `armbian_release.BRANCH`, `boot_and_storage.cmdline`
+    (active debug console UART and PCIe boot args), `boot_and_storage.armbian_env`,
+    `devicetree_and_drivers.dt_symbols_present` and `loaded_modules`, `controller_nodes`, and
+    `packages.versions` (to match `libgpiod2` v1 vs `libgpiod3` v2 APIs and check tools).
+- **On a development host:** Extract board, revision, branch, connector, or interface from the
+  user's request, project configuration, or logs.
 
-### Step 2: Run Minimal Targeted Lookups
-
-Use `python3 -I -S scripts/cli.py lookup` (pure stdlib, read-only against `assets/catalog.json`):
+### 2. Query Verified Facts
 
 ```bash
-# 1. Discover connectors, onboard_controls, and isolated siblings
-python3 -I -S scripts/cli.py lookup --board <board> --revision <rev> --fields summary
-
-# 2. Check filtered pins, level shifters, conflicts, and prerequisite_summary (<= 15 KB)
-python3 -I -S scripts/cli.py lookup --board <board> --revision <rev> \
-  --connector <conn> --interface <iface> --fields pins
-
-# 3. Project 4-layer DT enablement: controllers, pipelines, slots, pinctrl, prerequisites, Kconfigs
-python3 -I -S scripts/cli.py lookup --board <board> --revision <rev> \
-  --connector <conn> --interface <iface> --fields dt [--image <image-id>]
-
-# 4. Inspect DVFS/switched power rails (<= 15 KB) or onboard occupied/bridges
-python3 -I -S scripts/cli.py lookup --board <board> --fields power
-python3 -I -S scripts/cli.py lookup --board <board> --fields occupied
+python3 -I -S <skill-dir>/scripts/cli.py lookup --board <board> --revision <rev> \
+  [--connector <conn>] [--interface <iface>] [--image <image-id>] --fields <field>
 ```
 
-Optional flags: `--peripheral <id>`, `--stack <id>`, `--soc <soc>`, `--fields system-traits`,
-`--fields verification`.
+| `--fields` | Returns |
+| --- | --- |
+| `summary` | Connectors, `onboard_controls`, and `not_applicable_to` isolated siblings |
+| `pins` | Filtered pins, level shifters, `conflict_groups`, `dt_discrepancies`, `prerequisite_summary` |
+| `dt` | 4-layer DT enablement: `controllers`, `pipelines`, `slot_allocations`, pinctrl, `prerequisites`, `kernel_configs` |
+| `power` | DVFS rails and `switched_peripheral_rails` (budgets, `shared_connectors`, `suspend_policy`) |
+| `occupied` | `onboard_occupied` addresses/lines, `onboard_controls`, and `board_bridges` |
+| `system-traits` | Boot media topology, watchdog, EEPROM, and `hw_id` traits |
+| `verification` | Recorded test transactions and verified baselines (if archived for the scope) |
 
-### Step 3: Check Prerequisites, DT Enablement & `AD-15` Gate
+- **Discover valid arguments:** Find boards, revisions, and connectors in
+  `references/SUPPORT.md` or via `--soc <soc> --fields summary`. Pass `--image` as
+  `<board>-vendor` or `<board>-edge` (discover keys from `--fields dt` `image_dt_context`; bare
+  `vendor`/`edge` returns `not_found`; mark other branches unverified). Valid `--interface`
+  values: `gpio`, `pwm`, `adc`, `i2c`, `spi`, `uart`, `can`, `i2s`, `audio`, `mipi_csi`,
+  `mipi_dsi`, `hdmi`, `dp`, `pcie`, `usb`, `sdio`, `ethernet`, `storage`, `rtc`, `led`, `key`,
+  `fan`. Optional `--peripheral` / `--stack` IDs not in the catalog return
+  `support_state="unverified"` and bypass automatic voltage checks—verify logic voltage,
+  current draw, and protocol manually from the datasheet.
+- **Context hygiene:** Keep routine static loads compact (`<= 50 KB`; start with targeted
+  `--connector` and `--interface` queries `<= 15 KB`, avoiding board-wide `--fields all`),
+  adding targeted lookups when a task spans multiple interfaces or subsystems.
+- **Always inspect response fields:**
+  - **Blocked or unmatched responses:** Stop actions in `block_actions` whenever non-empty
+    (`status="ambiguous_hard_block"`, `status="not_found"` for an isolated sibling or missing
+    revision, or `support_state="excluded"`). Report `ambiguous_candidates` and
+    `minimal_discriminating_check` on `ambiguous_hard_block`, `data.exclusions[*].reason` on
+    `support_state="excluded"`, and `minimal_discriminating_check` on unmatched `not_found`.
+  - **Compaction:** Check `data._compacted_fields` and `data._budget_notice`; if
+    `dt_binding_notes`, `connector_notes`, or `prerequisite_notes` were dropped, narrow with
+    `--connector`, `--interface`, and `--image`.
+  - **Branch disambiguation:** Without `--image`, `--fields dt` nests `image_dt_context` under
+    `<image-id>` keys; if `branch_disambiguation_required` is `true`, confirm `vendor` or `edge`
+    before giving branch-specific DT labels or Kconfigs.
+  - **Discrepancies & multi-port conflicts:** Inspect `dt_discrepancies` (`pins`/`dt`). Across
+    multi-peripheral designs, check `conflict_groups`, `mux_group_conflicts`, `slot_allocations`
+    (`vop2_vp`, `combphy`), `switched_peripheral_rails.shared_connectors`, and `onboard_occupied`.
 
-Before wiring or writing Device Tree overlays:
-1. Check `board_resources.prerequisites` (Kahn-ordered upstream rails -> clocks/expanders ->
-   bridges/reset hogs), DIP `hardware_condition`, and branch `dtb_state`.
-2. Check `slot_allocations` (`vop2_vp`, `combphy`) and `mux_group_conflicts`.
-3. **Prefer prebuilt `overlays=` before custom `user_overlays=`:** Inspect
-   `image_dt_context.dt_overlay_contract.available_overlays` first.
-4. **Enforce `AD-15` (Runtime vs. Buildtime Split):** Check `dt_overlay_contract.boot_overlay_delivery`,
-   `dt_symbols_present` (from `probe`), and `kernel_configs` (`CONFIG_*`).
-   - **Block runtime `user_overlays=` / `armbian-add-overlay`** if `boot_overlay_delivery == "signed_fit"`,
-     `dt_symbols_present` is `false`, or a required `CONFIG_*` is `n`.
-   - Instead, record the blocker and assemble `.armbian/runs/<slug>/handoff.json` for
-     `seeed-rk-system` (`references/diagnostics-and-handoff.md`).
+### 3. Synthesize and Solve by Task Type
 
-### Step 4: Resolve Dynamic Nodes & Verify External I/O
+Load the matching guide(s) from `## Reference Topics` for subsystem specifics, then execute the
+relevant path(s):
 
-Never assume `/dev/i2c-N`, `/dev/spidevB.C`, `/dev/gpiochipN`, `/dev/ttySN`, `/dev/pwmchipN`,
-or `/dev/videoN` from connector labels. Map `controllers[*].mmio` from `lookup --fields dt`
-against `/sys/devices/platform/` or `probe` `controller_nodes`, then verify external physical
-input/output (oscilloscope/loopback/sensor frame/ACK) and check existing shared buses.
+- **A. Selection, Wiring, and External Peripheral Adaptation:** Check `board_resources.prerequisites`
+  (dependency order: upstream rails -> clocks/expanders -> bridges/reset hogs), DIP switch
+  `hardware_condition`, `active_path_constraints` (level-shifter clock/capacitance/pull-up
+  limits), and `switched_peripheral_rails` current limits. For external modules not in the
+  catalog (`unverified`), combine verified connector constraints with the module datasheet and
+  your protocol/driver knowledge. Inspect `assets/wiring/<board>-<rev>-<connector>.svg` for
+  `pin_header` connectors.
+- **B. Device Tree Enablement (when DT or overlay changes are needed):** Prefer prebuilt
+  `overlays=` (`available_overlays`) over custom `user_overlays=`. Enforce the runtime vs.
+  build-time overlay gate (`AD-15`) on both `overlays=` and `user_overlays=`: do not use
+  runtime overlays or `armbian-add-overlay` if `boot_overlay_delivery == "signed_fit"`,
+  `dt_symbols_present` is `false`, or a required `CONFIG_*` is `n` (check `/proc/config.gz` on
+  target if absent from catalog; treat missing/null `dt_symbols_present` on host or probe as
+  unverified until confirmed on target). If a driver is `CONFIG_*=n` or runtime overlays are
+  blocked, first evaluate whether a userspace driver (`i2c-dev`, `spidev`, `libgpiod`, `libusb`)
+  or an already-enabled controller solves the goal immediately; otherwise record the blocker and
+  assemble `.armbian/runs/<slug>/handoff.json` for `seeed-rk-system` (see
+  `references/diagnostics-and-handoff.md`). For custom `.dts` overlays, use exact
+  `dt_label_by_branch`, `dt_pinctrl_phandles`, `pipelines`, and `dt_binding_notes`; when branch
+  `dtb_state == "absent"`, define the full DT node instead of a status-only phandle; if
+  `requires_headers_for_includes` is `true` and `#include <dt-bindings/...>` is used, confirm
+  `cpp` and matching `linux-headers` on target or inline numeric constants. After editing
+  `/boot/armbianEnv.txt`, reboot, confirm `/proc/device-tree/<node>/status` is `"okay"`
+  (checking for U-Boot `overlay_error` all-or-nothing rollback), and re-run `cli.py probe`.
+- **C. Hardware Application Development and Durable Device Binding:** Do not infer `/dev/i2c-N`,
+  `/dev/spidevB.C`, `/dev/gpiochipN`, `/dev/ttySN`, `/dev/pwmchipN`, or `/dev/videoN` numbers
+  from connector labels. Map `controllers[*].mmio` against `controller_nodes` from `probe`
+  (`i2c`, `spi`, `gpiochips`, `tty`, `net`), or inspect target sysfs directly (`readlink -f
+  /sys/class/pwm/pwmchip*/device`, `/sys/bus/iio/devices/`, `media-ctl -p`,
+  `/sys/bus/spi/devices/spiB.C`, and parent I2C MMIO plus address for expander `gpiochips`).
+  Convert MMIO anchors into durable software bindings (`udev` `SYMLINK` rules keyed on
+  `KERNELS=="<mmio>.*"` or runtime sysfs/chip-label discovery) and configure user groups
+  (`gpio`, `i2c`, `spi`, `dialout`, `video`, `audio`). Generate runnable C/Python/Rust code
+  honoring board constraints (`packages.versions` for `libgpiod` v1 vs v2, `max_freq_hz`,
+  avoiding fast toggles/PWM on `io_expander` pins, preserving the active debug UART from
+  `boot_and_storage.cmdline`, settle delays, timeouts, and ring buffers). On a development host
+  without a live target, deliver complete code, `udev`/discovery logic, and target verification
+  commands while keeping evidence labeled `documented` or `unverified`.
+- **D. Active Verification and Symptom-Driven Troubleshooting:** Once voltage, `conflict_groups`,
+  `onboard_occupied`, and `prerequisites` are confirmed (with user confirmation before driving
+  outputs or mutating state), run targeted active tests (`i2cdetect -y`, `i2cget`,
+  `spidev_test`, `gpioset`, `cansend`/`candump`, `v4l2-ctl --stream-mmap`, `aplay`/`arecord`, or
+  the user's app) to confirm external physical I/O without regressing shared buses. For failure
+  symptoms (I2C NACK, SPI all-`0x00`/`0xFF`, GPIO `EBUSY`, missing camera/NVMe, overlay rollback,
+  frame drops, permission denied), isolate by layer: physical/prerequisites/DIP/power ->
+  DT/overlay/`overlay_error` -> kernel driver/module/Kconfig -> permissions/userspace
+  API/buffering.
 
-## Reference Topics (Load Only What This Task Needs)
+## Reference Topics
 
-Read at most 1–2 relevant single-level guides under `references/`:
+Load only the guide(s) relevant to the current task (typically 1–2 for single-interface work, more
+for multi-subsystem integration):
 
 | Topic | When to Load |
 | --- | --- |
-| [Selection and Wiring](references/selection-and-wiring.md) | Port choice, level shifters, `--fields power` budgets, `conflict_groups`, DIP/prerequisites, `assets/wiring/*.svg` |
-| [GPIO, PWM, and Controls](references/gpio-pwm-and-controls.md) | Native GPIO vs I2C expander, PWM branch labels, SARADC, fan/LED/key/RTC, MMIO-to-`gpiochipN`/`pwmchipN` |
-| [Serial and Field Buses](references/serial-and-field-buses.md) | I2C, SPI (`spidev` custom overlay), UART (preserving debug console), CAN/transceivers, MMIO-to-`/dev/*` |
-| [Media and MIPI Bring-Up](references/media-and-mipi-bringup.md) | MIPI CSI (incl. unarchived cameras), DSI, HDMI/DP, `vop2_vp` slots, `ES8311` & extension I2S/SAI audio |
-| [High-Speed Storage and Net](references/highspeed-storage-and-net.md) | M.2 NVMe, Mini-PCIe + SIM + DIP switches, USB-C OTG/PD/DP, USB Hub reset/VBUS chains, Ethernet, SDIO/TF |
-| [Diagnostics and Handoff](references/diagnostics-and-handoff.md) | 4-layer triage, `probe` reading, U-Boot `overlay_error` fallback, deep read-only checks, `AD-15` & `handoff.json` |
-| [Support Matrix](references/SUPPORT.md) | Auto-generated board × connector × support_state inventory (do not edit manually) |
+| [Selection and Wiring](references/selection-and-wiring.md) | Port choice, level shifters, `--fields power` budgets, `conflict_groups`, DIP switches and prerequisites, `assets/wiring/*.svg` |
+| [GPIO, PWM, and Controls](references/gpio-pwm-and-controls.md) | Native GPIO vs I2C expander, PWM branch labels, SARADC, fan/LED/key/RTC, MMIO-to-`gpiochipN`/`pwmchipN`, `libgpiod`/PWM code |
+| [Serial and Field Buses](references/serial-and-field-buses.md) | I2C, SPI (`spidev` custom overlay), UART (preserving debug console), CAN/transceivers, MMIO-to-`/dev/*`, bus app integration |
+| [Media and MIPI Bring-Up](references/media-and-mipi-bringup.md) | MIPI CSI (including cameras not in the catalog), DSI, HDMI/DP, `vop2_vp` slots, `ES8311` and extension I2S/SAI audio |
+| [High-Speed Storage and Net](references/highspeed-storage-and-net.md) | M.2 NVMe, Mini-PCIe, SIM, and DIP switches, USB-C OTG/PD/DP, USB Hub reset/VBUS chains, Ethernet, SDIO/TF |
+| [Diagnostics and Handoff](references/diagnostics-and-handoff.md) | Four-layer triage, interpreting `probe` output, U-Boot `overlay_error` fallback, deep read-only checks, `AD-15` and `handoff.json` |
+| [Support Matrix](references/SUPPORT.md) | Quick board, revision, connector, and `support_state` overview before or alongside running `cli.py` |

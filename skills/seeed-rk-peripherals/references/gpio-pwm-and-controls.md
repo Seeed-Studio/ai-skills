@@ -42,7 +42,7 @@ Before proposing a GPIO line or PWM channel:
    `image_dt_context`) is `true` and `--image` was omitted, disambiguate `vendor` vs `edge`
    before emitting DT labels or overlay instructions.
 3. Inspect `prerequisite_summary` (`--fields pins`) and `board_resources.prerequisites`
-   (`--fields dt`) in Kahn topological order:
+   (`--fields dt`) in dependency order (topologically sorted):
    - Check upstream switched power rails (`--fields power`), I2C expanders, `hardware_condition`
      (DIP switches), and `dtb_state` (`okay_by_default` vs `disabled_by_default`).
    - Check `active_path_constraints` (e.g., `TXS0108E` weak internal pull-ups and drive-load
@@ -129,7 +129,12 @@ branches:
 
 ## 应用集成与持续负载
 
-`libgpiod` v1/v2 C/Python bindings, sysfs/libpwm duty-cycle control loops, debounce state
-machines, and concurrent application integration belong to `epic-interface-apps` (E01).
-Use the resolved MMIO-anchored `gpiochipN`/line offset or `pwmchipN` entry and verified
-electrical constraints from this topic when handing off to E01.
+Synthesize runnable C, Python, or Rust control code directly from the resolved MMIO-anchored
+`gpiochipN` / line offset, `pwmchipN`, or IIO SARADC channel and verified electrical limits:
+
+- Check `packages.versions` from `cli.py probe` so GPIO code matches `libgpiod` v1 (`libgpiod2`)
+  or v2 (`libgpiod3`) APIs, and bind by chip label or `udev` `KERNELS=="<mmio>.*"` rather than
+  hardcoding chip indices.
+- Implement sysfs/libpwm period and duty-cycle control, software debounce, edge-IRQ loops, and
+  expander-latency-aware scheduling (avoiding sub-millisecond toggles or software PWM on
+  `io_expander` pins, and respecting `conflict_groups` on shared headers).

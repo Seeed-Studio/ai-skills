@@ -29,8 +29,8 @@ interfaces:
 
 # MIPI CSI, DSI, HDMI, DP, and Audio/I2S Bring-Up
 
-Use this guide for MIPI CSI camera integration (including unarchived camera modules per
-`UJ-11`), MIPI DSI panels, HDMI TX/RX, DisplayPort Alt-Mode, and onboard or header
+Use this guide for MIPI CSI camera integration (including camera modules not in the catalog
+per `UJ-11`), MIPI DSI panels, HDMI TX/RX, DisplayPort Alt-Mode, and onboard or header
 I2S/SAI audio.
 
 ## 1. Multi-Node Pipelines, Scarce Slots, and Branch Checks
@@ -62,7 +62,7 @@ Check `image_dt_context.dt_overlay_contract.available_overlays` for prebuilt cam
 `.dtbo` entries (such as supported RPi camera overlays) and enable via `overlays=` when
 applicable.
 
-### Adapting an Unarchived Camera Module (`unverified`)
+### Adapting a Camera Module Not in the Catalog (`unverified`)
 When the user brings a new sensor datasheet not yet archived:
 
 1. **Electrical & Pin Compatibility (`--fields pins` + datasheet):**
@@ -92,7 +92,7 @@ When the user brings a new sensor datasheet not yet archived:
    - Wire the OF graph `port`/`endpoint` chain matching `pipelines[*].stages[*].ports_hint`
      (sensor `remote-endpoint` -> `csi2_dphy` input endpoint -> `mipi_csi2` -> `rkcif` ->
      `rkisp`), and set `status = "okay"` on each required stage and `board_clocks` node.
-4. **Trial Capture & Honest State (`INV-2`):**
+4. **Trial Capture & Honest State:**
    - Keep `support_state` as `unverified` until physical test capture succeeds.
    - Verify link topology (`media-ctl -p -d /dev/mediaN`), subdev format/exposure, and
      capture a recognizable test frame (`v4l2-ctl --stream-mmap ...` or `gst-launch-1.0`).
@@ -128,7 +128,11 @@ When the user brings a new sensor datasheet not yet archived:
 
 ## 应用集成与持续负载
 
-Continuous video/audio streaming pipelines, GStreamer/V4L2/ALSA ring-buffer sizing,
-A/V sync, and frame-drop prevention under sustained load belong to `epic-interface-apps`
-(E01) (excluding NPU/MPP acceleration). Hand over the verified `media-ctl` topology,
-V4L2/DRM/ALSA device entry, and `vop2_vp` slot constraints established here.
+Synthesize V4L2, GStreamer, OpenCV, DRM/KMS, and ALSA capture or playback pipelines directly
+from the verified `media-ctl` topology, V4L2/DRM/ALSA nodes, and `vop2_vp` slot constraints:
+
+- Implement format/resolution negotiation, MMAP/DMABUF ring-buffer sizing, A/V sync, and
+  frame-drop or overrun instrumentation in application code (scoping NPU/MPP hardware
+  acceleration separately when needed).
+- Monitor shared bus contention (`conflict_groups`), power rails, and DVFS thermal throttling
+  alongside userspace threads so continuous streaming remains deterministic under load.

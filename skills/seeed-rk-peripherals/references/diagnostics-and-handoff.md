@@ -118,7 +118,9 @@ is unavailable):
 ## 4. Deep Read-Only Subsystem Checks (`AD-8`)
 
 When `cli.py probe` confirms basic boot identity but a subsystem still fails, run read-only
-subsystem tools on the target (do not run mutating `i2cset`, `gpioset`, or `fw_setenv`):
+subsystem tools on the target (keep read-only triage non-destructive; defer active bus or pin
+writes like `i2cset`, `gpioset`, or `fw_setenv` until hardware prerequisites and safety checks
+pass):
 
 - **DT & kernel config:**
   - `ls /proc/device-tree/__symbols__ | head` (confirm `__symbols__` present)
@@ -152,17 +154,21 @@ When single-shot or low-rate tests pass but high-rate continuous capture/transfe
 
 ## 6. `AD-15` Runtime-vs-Buildtime Gate and `handoff.json` Contract
 
-Check `image_dt_context` (from `lookup --fields dt`) and `dt_symbols_present` (from `probe`):
+Check `image_dt_context` (from `lookup --fields dt`) and `dt_symbols_present` (from `probe`),
+enforcing the `AD-15` gate on both prebuilt `overlays=` and custom `user_overlays=`:
 
-- **Block runtime `user_overlays=` / `armbian-add-overlay`** whenever ANY of these hold:
+- **Do not use runtime `overlays=` / `user_overlays=` / `armbian-add-overlay`** whenever ANY of
+  these hold:
   1. `dt_overlay_contract.boot_overlay_delivery == "signed_fit"` (overlays must be rebuilt
      into the FIT image).
   2. Base DTB lacks `__symbols__` (`dt_symbols_present == false`).
   3. Any required kernel driver or prerequisite `required_configs` is `CONFIG_*=n`
      (cannot be loaded dynamically without a kernel rebuild).
-- When blocked—or when preparing a verified experimental setup for reproducible firmware
-  builds (`UJ-4`)—write `.armbian/runs/<slug>/handoff.json` for `seeed-rk-system` using
-  this exact schema:
+- When a driver is `CONFIG_*=n` or runtime overlays are blocked, first evaluate whether a
+  userspace driver (`i2c-dev`, `spidev`, `libgpiod`, `libusb`) or an already-enabled
+  controller unblocks the task immediately; otherwise—or when preparing a verified setup for
+  reproducible firmware builds (`UJ-4`)—write `.armbian/runs/<slug>/handoff.json` for
+  `seeed-rk-system` using this exact schema:
 
 ```json
 {
@@ -192,7 +198,8 @@ Check `image_dt_context` (from `lookup --fields dt`) and `dt_symbols_present` (f
 
 ## 应用集成与持续负载
 
-Application-level ring-buffer sizing, user-space thread affinity, socket/serial timeout
-recovery, and sustained multi-stream performance tuning live in `epic-interface-apps`
-(E01). Use the hardware/DT/driver findings and `handoff.json` verification transaction
-produced above as the baseline when handing off to E01 or `seeed-rk-system`.
+Connect confirmed Layer 1–3 triage findings directly into application-level fixes (ring-buffer
+sizing, thread affinity, socket/serial timeout recovery, and shared-bus contention throttling)
+or reproducible `handoff.json` verification transactions. Use the hardware/DT/driver findings
+and verification transaction above as the concrete baseline for both active validation and
+`seeed-rk-system` image builds.

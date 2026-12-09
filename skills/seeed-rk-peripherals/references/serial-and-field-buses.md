@@ -117,7 +117,11 @@ Bus numbers shift when overlays or kernel branches change. Always map the contro
 
 ## 应用集成与持续负载
 
-Bidirectional command state machines, CRC/framing protocols, non-blocking I/O, timeout
-handling under disconnect (`UJ-15`), and continuous telemetry loops belong to
-`epic-interface-apps` (E01). Provide the resolved MMIO-anchored `/dev/*` path, bitrate/mode
-limits, and verified handshake transaction when handing off to E01.
+Synthesize runnable userspace `i2c-dev` (`smbus2`/ioctl), `spidev`, `termios`/RS-485, and
+SocketCAN (`python-can`/netlink) code anchored to the resolved MMIO `/dev/*` nodes:
+
+- Bind `/dev/i2c-N`, `/dev/spidevB.C`, `/dev/ttySN`, or `canN` via `udev` `KERNELS=="<mmio>.*"`
+  symlinks or runtime sysfs discovery, and configure group permissions (`i2c`, `spi`, `dialout`).
+- Enforce `active_path_constraints.max_freq_hz` caps, preserve the active debug console UART
+  from `boot_and_storage.cmdline`, and build CRC/framing, non-blocking `poll`/`epoll`, and
+  timeout/disconnect recovery directly into the driver or application loop.

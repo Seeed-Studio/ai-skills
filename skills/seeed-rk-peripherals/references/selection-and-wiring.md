@@ -54,8 +54,11 @@ the same SoC:
    (`archived: false`). Never carry over connector pinouts, EEPROM buses, or expander
    offsets across siblings.
 3. If `cli.py lookup` returns `status="not_found"` with `not_applicable_isolation` or
-   `status="ambiguous_hard_block"`, stop all wiring and power-on guidance (`block_actions`)
-   and ask the single `minimal_discriminating_check`.
+   `status="ambiguous_hard_block"`, stop the actions listed in `block_actions` and ask the
+   single `minimal_discriminating_check`. If `support_state="excluded"`, stop `block_actions`
+   and report `data.exclusions[*].reason`. For boards not in the catalog, do not extrapolate
+   pinouts; still assist via `--soc <soc> --fields summary`, live `probe` or sysfs
+   inspection, user schematics, and portable Linux software design.
 
 ## 2. Minimal Query Sequence for Port Selection
 
@@ -152,8 +155,13 @@ connectors (`fpc_ribbon`, `expansion_slot`, and `standard_port` do not generate 
 
 ## 应用集成与持续负载
 
-This topic ends at port selection, electrical/power budgeting, and physical wiring
-readiness. Application-layer protocol framing, continuous DMA/ring-buffer throughput,
-concurrent multi-port scheduling, and sustained load validation belong to
-`epic-interface-apps` (E01), which builds on the connector and constraint selection
-verified here.
+Carry the verified port selection, level-shifter `max_freq_hz` and pull-up limits,
+switched-rail current and `suspend_policy` behavior, and `conflict_groups` /
+`mux_group_conflicts` constraints directly into your application architecture:
+
+- Parameterize bus bitrates, transaction timeouts, power-cycling/settle delays, and
+  multi-interface scheduling around shared rails and shared buses.
+- Convert `controllers[*].mmio` anchors into durable `udev` symlinks or runtime sysfs
+  discovery so application code never depends on hardcoded `/dev/*` bus numbers.
+- Design protocol framing, retry/recovery, and sustained-load benchmarks against the verified
+  hardware margins before claiming Layer 4 validation.
