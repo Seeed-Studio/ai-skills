@@ -20749,7 +20749,13 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md",
+        "references/media-and-mipi-bringup.md",
+        "references/selection-and-wiring.md",
+        "references/serial-and-field-buses.md"
+      ]
     },
     {
       "soc": "rk3576",
@@ -20764,7 +20770,11 @@
       ],
       "voltage_nominal": "5.0V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md",
+        "references/selection-and-wiring.md"
+      ]
     },
     {
       "soc": "rk3576",
@@ -20778,7 +20788,10 @@
       ],
       "voltage_nominal": "3.0V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md"
+      ]
     },
     {
       "soc": "rk3576",
@@ -20790,7 +20803,14 @@
       "interfaces": [],
       "voltage_nominal": "12.0V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md",
+        "references/highspeed-storage-and-net.md",
+        "references/media-and-mipi-bringup.md",
+        "references/selection-and-wiring.md",
+        "references/serial-and-field-buses.md"
+      ]
     },
     {
       "soc": "rk3576",
@@ -20804,7 +20824,11 @@
       ],
       "voltage_nominal": "12.0V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/highspeed-storage-and-net.md",
+        "references/selection-and-wiring.md"
+      ]
     },
     {
       "soc": "rk3576",
@@ -20820,7 +20844,13 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md",
+        "references/media-and-mipi-bringup.md",
+        "references/selection-and-wiring.md",
+        "references/serial-and-field-buses.md"
+      ]
     },
     {
       "soc": "rk3576",
@@ -20836,7 +20866,13 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md",
+        "references/media-and-mipi-bringup.md",
+        "references/selection-and-wiring.md",
+        "references/serial-and-field-buses.md"
+      ]
     },
     {
       "soc": "rk3576",
@@ -20852,7 +20888,13 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md",
+        "references/media-and-mipi-bringup.md",
+        "references/selection-and-wiring.md",
+        "references/serial-and-field-buses.md"
+      ]
     },
     {
       "soc": "rk3576",
@@ -20867,7 +20909,11 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/highspeed-storage-and-net.md",
+        "references/selection-and-wiring.md"
+      ]
     },
     {
       "soc": "rk3576",
@@ -20884,7 +20930,13 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md",
+        "references/highspeed-storage-and-net.md",
+        "references/selection-and-wiring.md",
+        "references/serial-and-field-buses.md"
+      ]
     },
     {
       "soc": "rk3576",
@@ -20898,7 +20950,11 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/highspeed-storage-and-net.md",
+        "references/selection-and-wiring.md"
+      ]
     },
     {
       "soc": "rk3576",
@@ -20914,7 +20970,12 @@
       ],
       "voltage_nominal": "5.0V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/highspeed-storage-and-net.md",
+        "references/media-and-mipi-bringup.md",
+        "references/selection-and-wiring.md"
+      ]
     },
     {
       "soc": "rk3576",
@@ -20928,7 +20989,11 @@
       ],
       "voltage_nominal": "5.0V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/highspeed-storage-and-net.md",
+        "references/selection-and-wiring.md"
+      ]
     },
     {
       "soc": "rk3576",
@@ -20942,7 +21007,11 @@
       ],
       "voltage_nominal": "5.0V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/highspeed-storage-and-net.md",
+        "references/selection-and-wiring.md"
+      ]
     },
     {
       "soc": "rk3576",
@@ -20957,7 +21026,10 @@
       ],
       "voltage_nominal": "5.0V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/media-and-mipi-bringup.md"
+      ]
     },
     {
       "soc": "rk3576",
@@ -20971,7 +21043,11 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/highspeed-storage-and-net.md",
+        "references/selection-and-wiring.md"
+      ]
     },
     {
       "soc": "rk3576",
@@ -20985,7 +21061,11 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/highspeed-storage-and-net.md",
+        "references/selection-and-wiring.md"
+      ]
     },
     {
       "soc": "rk3576",
@@ -21000,7 +21080,11 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/media-and-mipi-bringup.md",
+        "references/selection-and-wiring.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21020,7 +21104,13 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md",
+        "references/media-and-mipi-bringup.md",
+        "references/selection-and-wiring.md",
+        "references/serial-and-field-buses.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21036,7 +21126,11 @@
       ],
       "voltage_nominal": "5.0V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md",
+        "references/selection-and-wiring.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21050,7 +21144,10 @@
       ],
       "voltage_nominal": "3.0V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21062,7 +21159,14 @@
       "interfaces": [],
       "voltage_nominal": "12.0V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md",
+        "references/highspeed-storage-and-net.md",
+        "references/media-and-mipi-bringup.md",
+        "references/selection-and-wiring.md",
+        "references/serial-and-field-buses.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21074,7 +21178,14 @@
       "interfaces": [],
       "voltage_nominal": "12.0V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md",
+        "references/highspeed-storage-and-net.md",
+        "references/media-and-mipi-bringup.md",
+        "references/selection-and-wiring.md",
+        "references/serial-and-field-buses.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21086,7 +21197,14 @@
       "interfaces": [],
       "voltage_nominal": "48V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md",
+        "references/highspeed-storage-and-net.md",
+        "references/media-and-mipi-bringup.md",
+        "references/selection-and-wiring.md",
+        "references/serial-and-field-buses.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21102,7 +21220,13 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md",
+        "references/media-and-mipi-bringup.md",
+        "references/selection-and-wiring.md",
+        "references/serial-and-field-buses.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21118,7 +21242,13 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md",
+        "references/media-and-mipi-bringup.md",
+        "references/selection-and-wiring.md",
+        "references/serial-and-field-buses.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21134,7 +21264,13 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md",
+        "references/media-and-mipi-bringup.md",
+        "references/selection-and-wiring.md",
+        "references/serial-and-field-buses.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21149,7 +21285,11 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/highspeed-storage-and-net.md",
+        "references/selection-and-wiring.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21164,7 +21304,11 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/highspeed-storage-and-net.md",
+        "references/selection-and-wiring.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21181,7 +21325,13 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md",
+        "references/highspeed-storage-and-net.md",
+        "references/selection-and-wiring.md",
+        "references/serial-and-field-buses.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21195,7 +21345,11 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/highspeed-storage-and-net.md",
+        "references/selection-and-wiring.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21207,7 +21361,14 @@
       "interfaces": [],
       "voltage_nominal": "1.8V/3.0V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md",
+        "references/highspeed-storage-and-net.md",
+        "references/media-and-mipi-bringup.md",
+        "references/selection-and-wiring.md",
+        "references/serial-and-field-buses.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21223,7 +21384,12 @@
       ],
       "voltage_nominal": "5.0V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/highspeed-storage-and-net.md",
+        "references/media-and-mipi-bringup.md",
+        "references/selection-and-wiring.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21237,7 +21403,11 @@
       ],
       "voltage_nominal": "5.0V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/highspeed-storage-and-net.md",
+        "references/selection-and-wiring.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21251,7 +21421,11 @@
       ],
       "voltage_nominal": "5.0V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/highspeed-storage-and-net.md",
+        "references/selection-and-wiring.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21266,7 +21440,10 @@
       ],
       "voltage_nominal": "5.0V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/media-and-mipi-bringup.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21281,7 +21458,10 @@
       ],
       "voltage_nominal": "5.0V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/media-and-mipi-bringup.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21296,7 +21476,10 @@
       ],
       "voltage_nominal": "5.0V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/media-and-mipi-bringup.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21311,7 +21494,11 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/highspeed-storage-and-net.md",
+        "references/selection-and-wiring.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21326,7 +21513,11 @@
       ],
       "voltage_nominal": "3.3V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/highspeed-storage-and-net.md",
+        "references/selection-and-wiring.md"
+      ]
     },
     {
       "soc": "rk3588",
@@ -21341,7 +21532,11 @@
       ],
       "voltage_nominal": "1.8V",
       "support_state": "documented",
-      "related_topics": []
+      "related_topics": [
+        "references/diagnostics-and-handoff.md",
+        "references/media-and-mipi-bringup.md",
+        "references/selection-and-wiring.md"
+      ]
     }
   ],
   "peripherals": {},

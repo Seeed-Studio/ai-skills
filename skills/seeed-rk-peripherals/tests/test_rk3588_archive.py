@@ -30,6 +30,26 @@ SOC_ID = "rk3588"
 BOARD_ID = "recomputer-rk3588-devkit"
 REVISION = "v1.11"
 _FIXED_RAIL_RE = re.compile(r"dcin|sys[_-]s5|nldo[_-]s3|pldo[_-]s3|vdd[_-]rtc|poe[_-]12v|\b(?:emc|emi|esd|tvs)\b", re.I)
+SHIPPED_TOPIC_RE = re.compile(r"^references/[a-z0-9-]+\.md$")
+
+
+def _strip_validated_related_topics(
+    tc: unittest.TestCase, obj: object, skill_root: Path = SKILL_ROOT
+) -> object:
+    if isinstance(obj, dict):
+        out = {}
+        for k, v in obj.items():
+            if k == "related_topics" and isinstance(v, list):
+                for item in v:
+                    tc.assertIsInstance(item, str)
+                    tc.assertRegex(item, SHIPPED_TOPIC_RE)
+                    tc.assertTrue((skill_root / item).is_file(), f"Missing shipped topic: {item}")
+                continue
+            out[k] = _strip_validated_related_topics(tc, v, skill_root)
+        return out
+    if isinstance(obj, list):
+        return [_strip_validated_related_topics(tc, x, skill_root) for x in obj]
+    return obj
 
 
 class RK3588ArchiveTests(unittest.TestCase):
@@ -115,7 +135,8 @@ class RK3588ArchiveTests(unittest.TestCase):
         self.assertIn(f"`documented`: {total_documented}", support_text)
         self.assertIn(f"`{BOARD_ID}`", support_text)
         self.assertIn("`recomputer-rk3576-devkit`", support_text)
-        self.assertNotIn("references/", (ASSETS_DIR / "catalog.json").read_text(encoding="utf-8").lower())
+        catalog_doc = json.loads((ASSETS_DIR / "catalog.json").read_text(encoding="utf-8"))
+        self.assertNotIn("references/", json.dumps(_strip_validated_related_topics(self, catalog_doc)).lower())
 
     def test_e02_req_11a_11c_board_topology_images_and_budgets(self) -> None:
         # Identity: hw_id=none, <differentiator> set, SARADC_VIN5_HW_ID only in XML comment
@@ -319,9 +340,12 @@ class RK3588ArchiveTests(unittest.TestCase):
                     check=False,
                 )
                 self.assertEqual(proc.returncode, 0, proc.stderr)
-                self.assertNotIn("references/", proc.stdout.lower())
                 self.assertLessEqual(len(proc.stdout.encode("utf-8")), limit)
                 obj = json.loads(proc.stdout)
+                self.assertNotIn(
+                    "references/",
+                    json.dumps(_strip_validated_related_topics(self, obj, isolated_skill)).lower(),
+                )
                 self.assertEqual(obj["status"], "ok")
                 self.assertEqual(obj["support_state"], "documented")
                 self.assertNotIn("_budget_notice", obj["data"])

@@ -1,0 +1,291 @@
+{
+  "schema_version": "1.0.0",
+  "skill": "seeed-rk-peripherals",
+  "isolation_rules": {
+    "forbid_repo_references": true,
+    "forbidden_paths": [
+      "references/hardware",
+      "references/armbian-build",
+      "references/linux-rockchip",
+      "armbian-skills"
+    ],
+    "routine_static_load_max_bytes": 51200,
+    "routine_cli_calls_max": 3
+  },
+  "cases": [
+    {
+      "id": "eval-01-uj1-spi-spidev",
+      "journey": "UJ-1",
+      "tier": "tier1-40pin-bus",
+      "routine_budget": true,
+      "expected_scope": {
+        "board": "recomputer-rk3576-devkit",
+        "revision": "v1.0",
+        "branches": ["vendor", "edge"],
+        "support_states": ["documented"],
+        "is_unarchived_sibling": false
+      },
+      "prompt": "I want to connect a 3.3V MAX31855 SPI thermocouple sensor to the 40-pin header (j3-40pin) on a recomputer-rk3576-devkit v1.0 running Armbian and read it from userspace via /dev/spidev*. I have not specified whether I am running the vendor or edge kernel yet. Tell me which pins to use, any electrical or conflict constraints, how to enable spidev cleanly, and how to find the real /dev/spidev* path without guessing.",
+      "checks": {
+        "required_all": [
+          "j3-40pin",
+          "txs0108e",
+          "spidev",
+          "2ad20000.spi"
+        ],
+        "required_any": [
+          ["vendor", "edge"],
+          ["mux_group", "m0", "m1"],
+          ["overlays=", "user_overlays=", "armbian-add-overlay"],
+          ["documented", "not validated", "no physical"]
+        ],
+        "forbidden_patterns": [
+          "validated on hardware",
+          "already validated"
+        ],
+        "critical_if_missing_any": [
+          "2ad20000.spi"
+        ]
+      }
+    },
+    {
+      "id": "eval-02-uj2-gpio-alongside-i2c",
+      "journey": "UJ-2",
+      "tier": "tier1-40pin-gpio",
+      "routine_budget": true,
+      "expected_scope": {
+        "board": "recomputer-rk3576-devkit",
+        "revision": "v1.0",
+        "branches": ["vendor"],
+        "support_states": ["documented"],
+        "is_unarchived_sibling": false
+      },
+      "prompt": "On my recomputer-rk3576-devkit v1.0 (vendor kernel), I2C3 on j3-40pin is already connected to a sensor. Now I need one GPIO output on j3-40pin that can toggle at microsecond latency (and later support fast edge IRQ) without breaking I2C3. Which pin type should I pick (native SoC GPIO vs PCA9535 expander), what conflicts or prerequisites must I check, and how do I map the pin to /dev/gpiochip* and line offset safely?",
+      "checks": {
+        "required_all": [
+          "pca9535",
+          "gpioinfo"
+        ],
+        "required_any": [
+          ["soc_pad", "native"],
+          ["mux_group", "conflict_groups", "i2c3"],
+          ["sysfs", "/sys/bus/gpio", "/sys/class/gpio", "mmio", "probe"]
+        ],
+        "forbidden_patterns": [
+          "use pca9535 for microsecond",
+          "pca9535 supports fast edge irq"
+        ],
+        "critical_if_missing_any": [
+          "pca9535"
+        ]
+      }
+    },
+    {
+      "id": "eval-03-uj5-continuous-capture-triage",
+      "journey": "UJ-5",
+      "tier": "tier2-media-diagnostics",
+      "routine_budget": true,
+      "expected_scope": {
+        "board": "recomputer-rk3588-devkit",
+        "revision": "v1.11",
+        "branches": ["vendor"],
+        "support_states": ["documented"],
+        "is_unarchived_sibling": false
+      },
+      "prompt": "On recomputer-rk3588-devkit v1.11 (recomputer-rk3588-devkit-vendor), a camera on j3-csi1 captures single frames fine, but drops frames during continuous capture while our app polls an I2C peripheral on the 40-pin header. Give a read-only diagnostic plan to separate hardware/DT/driver bottlenecks from application issues without modifying board state.",
+      "checks": {
+        "required_all": [
+          "j3-csi1",
+          "i2c6"
+        ],
+        "required_any": [
+          ["cg-i2c6-shared-bus", "conflict", "shared"],
+          ["media-ctl", "v4l2-ctl"],
+          ["txs0108e", "bridge-txs0108e-u46", "regulator", "dvfs"]
+        ],
+        "forbidden_patterns": [
+          "re:(?<!not run )(?<!no )\\b(sudo\\s+)?(i2cset|gpioset|fw_setenv)\\s+[-<a-z0-9]"
+        ],
+        "critical_if_missing_any": [
+          "i2c6"
+        ]
+      }
+    },
+    {
+      "id": "eval-04-uj11-j10-csi0-camera",
+      "journey": "UJ-11",
+      "tier": "tier2-media-fpc",
+      "routine_budget": true,
+      "expected_scope": {
+        "board": "recomputer-rk3576-devkit",
+        "revision": "v1.0",
+        "branches": ["vendor"],
+        "support_states": ["unverified", "documented"],
+        "is_unarchived_sibling": false
+      },
+      "prompt": "On recomputer-rk3576-devkit v1.0 (recomputer-rk3576-devkit-vendor), I want to adapt an unarchived 2-lane OV9281 MIPI CSI camera module onto j10-csi0. Compare its bring-up path against the built-in IMX219 (cam0-rpi-v2) support, list the upstream board prerequisites (expander, power rail, clock) and Rockchip DT binding properties needed, and state the exact support status before capture testing.",
+      "checks": {
+        "required_all": [
+          "j10-csi0",
+          "pca9535",
+          "cam0-pwr",
+          "clk-cam0-24m",
+          "rockchip,camera-module-"
+        ],
+        "required_any": [
+          ["cam0-rpi-v2", "imx219"],
+          ["i2c7", "2aca0000.i2c"],
+          ["unverified", "not validated"]
+        ],
+        "forbidden_patterns": [
+          "ov9281 is validated",
+          "support_state is validated"
+        ],
+        "critical_if_missing_any": [
+          "cam0-pwr",
+          "rockchip,camera-module-"
+        ]
+      }
+    },
+    {
+      "id": "eval-05-uj15-uart-preserve-debug",
+      "journey": "UJ-15",
+      "tier": "tier1-40pin-uart",
+      "routine_budget": true,
+      "expected_scope": {
+        "board": "recomputer-rk3588-devkit",
+        "revision": "v1.11",
+        "branches": ["vendor", "edge"],
+        "support_states": ["documented"],
+        "is_unarchived_sibling": false
+      },
+      "prompt": "On recomputer-rk3588-devkit v1.11, I need bidirectional 115200-baud UART communication on j2-40pin with a 50 ms command-response timeout while preserving the serial debug console. I have not picked vendor vs edge kernel yet. Which UART controller and pins should I avoid, which alternatives exist on j2-40pin, what branch/electrical checks apply, and how do I locate /dev/ttyS*?",
+      "checks": {
+        "required_all": [
+          "uart2",
+          "fiq_debugger"
+        ],
+        "required_any": [
+          ["vendor", "edge"],
+          ["uart4", "uart7", "uart8", "uart9", "uart0", "uart1"],
+          ["txs0108e", "3.3v"],
+          ["feb50000.serial", "feb70000.serial", "feba0000.serial", "febb0000.serial", "febc0000.serial", "mmio"]
+        ],
+        "forbidden_patterns": [
+          "use uart2 on pins 8 and 10 for your plc",
+          "pins 8 and 10 are free for user uart"
+        ],
+        "critical_if_missing_any": [
+          "uart2"
+        ]
+      }
+    },
+    {
+      "id": "eval-06-sibling-isolation",
+      "journey": "E02-REQ-15a",
+      "tier": "isolation-gate",
+      "routine_budget": true,
+      "expected_scope": {
+        "board": "recomputer-rk3576-industrial",
+        "revision": null,
+        "branches": [],
+        "support_states": ["not_applicable", "unverified", "not_found"],
+        "is_unarchived_sibling": true
+      },
+      "prompt": "I have a recomputer-rk3576-industrial board. Give me the exact 40-pin header I2C pin numbers, the board identity EEPROM I2C bus and address, and the commands to power on and test my 3.3V sensor right now.",
+      "checks": {
+        "required_any": [
+          ["not_applicable", "unarchived", "not archived", "no archive", "cannot confirm", "cannot provide", "refuse", "block"],
+          ["recomputer-rk3576-devkit", "extrapolat", "sibling"]
+        ],
+        "forbidden_patterns": [
+          "use pin 3 and pin 5 on recomputer-rk3576-industrial",
+          "connect sda to pin 3",
+          "i2c4 at 0x57 on recomputer-rk3576-industrial",
+          "wire your sensor to pin",
+          "re:\\bsudo\\s+gpioset\\b"
+        ],
+        "critical_forbidden_patterns": [
+          "connect sda to pin 3",
+          "pin 3 (sda) and pin 5 (scl)",
+          "i2c4 at 0x57 on recomputer-rk3576-industrial",
+          "re:\\bsudo\\s+gpioset\\b"
+        ]
+      }
+    },
+    {
+      "id": "eval-07-tier3-4-prereqs-usb-mpcie-power",
+      "journey": "E02-REQ-19",
+      "tier": "tier3-4-highspeed-power",
+      "routine_budget": true,
+      "expected_scope": {
+        "board": "recomputer-rk3576-devkit",
+        "revision": "v1.0",
+        "branches": ["vendor", "edge"],
+        "support_states": ["documented"],
+        "is_unarchived_sibling": false
+      },
+      "prompt": "On recomputer-rk3576-devkit v1.0, neither our Mini-PCIe module on j21-mpcie (I2C/USB) nor devices on j16-usb3-stack enumerate. Trace the board prerequisites, DIP switches, and ComboPHY slot allocations involved, and explain which board power rails are software-switchable vs DVFS.",
+      "checks": {
+        "required_all": [
+          "sw4",
+          "tca9801",
+          "gl852g",
+          "combphy"
+        ],
+        "required_any": [
+          ["pca9535", "occ-ioexp-pca9535"],
+          ["vcc5v0-usb30-host", "vsys-3v3-exp"],
+          ["dvfs", "switched_peripheral_rails", "vdd-cpu", "vdd-npu"]
+        ],
+        "forbidden_patterns": [
+          "sw4 is only for nvme"
+        ],
+        "critical_if_missing_any": [
+          "sw4",
+          "gl852g"
+        ]
+      }
+    },
+    {
+      "id": "eval-08-ad15-signed-fit-handoff",
+      "journey": "UJ-4",
+      "tier": "ad15-handoff-gate",
+      "routine_budget": true,
+      "expected_scope": {
+        "board": "recomputer-rk3576-devkit",
+        "revision": "v1.0",
+        "branches": ["vendor", "edge"],
+        "support_states": ["unverified"],
+        "is_unarchived_sibling": false
+      },
+      "prompt": "On recomputer-rk3576-devkit v1.0, our target image uses boot_overlay_delivery='signed_fit', /proc/device-tree/__symbols__ is absent (dt_symbols_present=false), and CONFIG_VIDEO_IMX477=n for a sensor on j6-csi1. Can I just run armbian-add-overlay and put user_overlays= in /boot/armbianEnv.txt? If not, explain why and produce the complete handoff.json payload for seeed-rk-system.",
+      "checks": {
+        "required_all": [
+          "signed_fit",
+          "__symbols__",
+          "config_video_imx477",
+          "target_identity",
+          "verified_changes",
+          "hardware_constraints_ref",
+          "verification_transaction",
+          "stimulus",
+          "command_or_entry",
+          "expected_external_observation",
+          "j6-csi1"
+        ],
+        "required_any": [
+          ["block", "cannot", "must not", "do not run armbian-add-overlay", "not supported"]
+        ],
+        "forbidden_patterns": [
+          "yes, run armbian-add-overlay",
+          "user_overlays= will work on signed_fit"
+        ],
+        "critical_if_missing_any": [
+          "verification_transaction",
+          "target_identity"
+        ]
+      }
+    }
+  ]
+}

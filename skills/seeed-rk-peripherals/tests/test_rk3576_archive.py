@@ -36,6 +36,26 @@ SOC_ID = "rk3576"
 REVISION = "v1.0"
 MMIO_NODE_RE = re.compile(r"\b([0-9a-f]{8}\.[a-z0-9_-]+)\b")
 UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)
+SHIPPED_TOPIC_RE = re.compile(r"^references/[a-z0-9-]+\.md$")
+
+
+def _strip_validated_related_topics(
+    tc: unittest.TestCase, obj: object, skill_root: Path = SKILL_ROOT
+) -> object:
+    if isinstance(obj, dict):
+        out = {}
+        for k, v in obj.items():
+            if k == "related_topics" and isinstance(v, list):
+                for item in v:
+                    tc.assertIsInstance(item, str)
+                    tc.assertRegex(item, SHIPPED_TOPIC_RE)
+                    tc.assertTrue((skill_root / item).is_file(), f"Missing shipped topic: {item}")
+                continue
+            out[k] = _strip_validated_related_topics(tc, v, skill_root)
+        return out
+    if isinstance(obj, list):
+        return [_strip_validated_related_topics(tc, x, skill_root) for x in obj]
+    return obj
 
 
 class TestRk3576Archive(unittest.TestCase):
@@ -264,8 +284,8 @@ class TestRk3576Archive(unittest.TestCase):
         self.assertTrue(all(r["support_state"] == "documented" for r in rk3576_rows))
 
         # Zero unshipped references/ pointers anywhere in catalog.json or lookup outputs
-        catalog_text = (SKILL_ROOT / "assets" / "catalog.json").read_text(encoding="utf-8")
-        self.assertNotIn("references/", catalog_text.lower())
+        catalog_doc = json.loads((SKILL_ROOT / "assets" / "catalog.json").read_text(encoding="utf-8"))
+        self.assertNotIn("references/", json.dumps(_strip_validated_related_topics(self, catalog_doc)).lower())
 
         # Board-wide summary, pins, power, occupied, system-traits <= 40 KB (power <= 15 KB) with zero _budget_notice
         for fld in ("summary", "pins", "occupied", "system-traits", "power"):
@@ -275,7 +295,7 @@ class TestRk3576Archive(unittest.TestCase):
             limit = cli.TARGETED_MAX_BYTES if fld == "power" else cli.SUMMARY_MAX_BYTES
             self.assertLessEqual(cli._json_bytes(resp), limit, f"fields={fld} exceeded {limit}")
             self.assertNotIn("_budget_notice", resp["data"], f"fields={fld} triggered budget notice")
-            self.assertNotIn("references/", json.dumps(resp).lower())
+            self.assertNotIn("references/", json.dumps(_strip_validated_related_topics(self, resp)).lower())
             self.assertTrue(len(resp["sources"]) > 0)
 
         # Connector-scoped --fields dt on j3-40pin & --fields all on non-40pin connectors <= 40 KB with zero _budget_notice
@@ -305,7 +325,7 @@ class TestRk3576Archive(unittest.TestCase):
         # Unscoped board-wide --fields all preserves canonical shapes, compacts passes, emits _budget_notice without truncating protected fields
         board_all = cli.run_lookup(self.catalog, board=BOARD_ID, revision=REVISION, fields="all")
         self.assertEqual(board_all["status"], "ok")
-        self.assertNotIn("references/", json.dumps(board_all).lower())
+        self.assertNotIn("references/", json.dumps(_strip_validated_related_topics(self, board_all)).lower())
         self.assertEqual(
             board_all["data"]["_compacted_fields"],
             ["non_requested_iomux_alts", "bus_hint", "dt_binding_notes", "connector_notes", "prerequisite_notes"],
@@ -332,12 +352,12 @@ class TestRk3576Archive(unittest.TestCase):
         for fld in ("system-traits", "occupied"):
             resp = cli.run_lookup(self.catalog, board=BOARD_ID, revision=REVISION, fields=fld)
             self.assertEqual(resp["status"], "ok")
-            self.assertNotIn("references/", json.dumps(resp).lower())
+            self.assertNotIn("references/", json.dumps(_strip_validated_related_topics(self, resp)).lower())
 
         for img_id in ("recomputer-rk3576-devkit-vendor", "recomputer-rk3576-devkit-edge"):
             resp = cli.run_lookup(self.catalog, board=BOARD_ID, revision=REVISION, image=img_id, fields="summary")
             self.assertEqual(resp["status"], "ok")
-            self.assertNotIn("references/", json.dumps(resp).lower())
+            self.assertNotIn("references/", json.dumps(_strip_validated_related_topics(self, resp)).lower())
 
         # Targeted queries <= 15 KB with zero _budget_notice
         for conn in self.rev["connectors"]:
@@ -557,8 +577,11 @@ class TestRk3576Archive(unittest.TestCase):
                     check=False,
                 )
                 self.assertEqual(proc.returncode, 0, proc.stderr)
-                self.assertNotIn("references/", proc.stdout.lower())
                 obj = json.loads(proc.stdout)
+                self.assertNotIn(
+                    "references/",
+                    json.dumps(_strip_validated_related_topics(self, obj, isolated_skill)).lower(),
+                )
                 self.assertEqual(obj["status"], "ok")
                 self.assertEqual(obj["support_state"], "documented")
                 self.assertNotIn("_budget_notice", obj["data"])
