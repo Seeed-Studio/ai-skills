@@ -51,7 +51,7 @@ memory.
 
 ## Workflow
 
-Invoke `cli.py` using its skill directory path (`python3 -I -S <skill-dir>/scripts/cli.py ...`)
+Invoke `cli.py` using its skill directory path (`python3 <skill-dir>/scripts/cli.py ...`)
 rather than assuming the current working directory is the skill root.
 
 ### 1. Identify Environment and Lock Scope
@@ -59,7 +59,7 @@ rather than assuming the current working directory is the skill root.
 - **On the target board (or with a user-provided snapshot):** Run `cli.py probe` (or read the
   provided snapshot) first:
   ```bash
-  python3 -I -S <skill-dir>/scripts/cli.py probe --timeout 10 --output /tmp/probe-snapshot.json
+  python3 <skill-dir>/scripts/cli.py probe --timeout 10 --output /tmp/probe-snapshot.json
   ```
   Note: `cli.py probe` imports sibling `scripts/_*.py` modules on the target. When inspecting
   over SSH without copying `scripts/`, read `/proc/device-tree/compatible`,
@@ -82,7 +82,7 @@ rather than assuming the current working directory is the skill root.
 ### 2. Query Verified Facts
 
 ```bash
-python3 -I -S <skill-dir>/scripts/cli.py lookup --board <board> --revision <rev> \
+python3 <skill-dir>/scripts/cli.py lookup --board <board> --revision <rev> \
   [--connector <conn>] [--interface <iface>] [--image <image-id>] --fields <field>
 ```
 

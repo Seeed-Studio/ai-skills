@@ -68,7 +68,7 @@ from `probe` or driver enumeration without Layer 4 external I/O observation.
 
 ## 2. Interpreting `cli.py probe` Snapshots
 
-`python3 -I -S scripts/cli.py probe --timeout 10` runs only on the Seeed RK target using a
+`python3 scripts/cli.py probe --timeout 10` runs only on the Seeed RK target using a
 strict `shell=False` command whitelist (`uname`, `dpkg-query`, `findmnt`, `lsmod`):
 
 - **`status == "host_mismatch"`:** `/proc/device-tree/compatible` lacked `rockchip` or

@@ -64,19 +64,19 @@ the same SoC:
 
 1. **Discover available connectors and controls:**
    ```bash
-   python3 -I -S scripts/cli.py lookup --board <board> --revision <rev> --fields summary
+   python3 scripts/cli.py lookup --board <board> --revision <rev> --fields summary
    ```
 2. **Filter candidate connector(s) by interface (`<= 15 KB`):**
    ```bash
-   python3 -I -S scripts/cli.py lookup --board <board> --revision <rev> \
+   python3 scripts/cli.py lookup --board <board> --revision <rev> \
      --connector <conn> --interface <iface> --fields pins
    ```
    With `--interface`, `header_pins` returns only pins matching the interface plus power/GND
    reference pins and any pins linked via `conflict_groups`.
 3. **Check shared/switched power rails (`<= 15 KB`) and internal reservations:**
    ```bash
-   python3 -I -S scripts/cli.py lookup --board <board> --fields power
-   python3 -I -S scripts/cli.py lookup --board <board> --fields occupied
+   python3 scripts/cli.py lookup --board <board> --fields power
+   python3 scripts/cli.py lookup --board <board> --fields occupied
    ```
 
 ## 3. Electrical Boundaries and Active Level Shifters
