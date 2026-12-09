@@ -26,8 +26,36 @@
                   <xs:attribute name="irq" type="xs:string" use="optional"/>
                   <xs:attribute name="dt_label" type="xs:string" use="optional"/>
                   <xs:attribute name="dt_label_edge" type="xs:string" use="optional"/>
+                  <xs:attribute name="dt_label_overrides" type="DtLabelOverridesAttrType" use="optional"/>
                   <xs:attribute name="dt_binding_notes" type="xs:string" use="optional"/>
+                  <xs:attribute name="default_pinctrl" type="xs:string" use="optional"/>
                   <xs:attribute name="notes" type="xs:string" use="optional"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="pipelines" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="pipeline" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="stage" minOccurs="1" maxOccurs="unbounded">
+                      <xs:complexType>
+                        <xs:attribute name="role" type="NonEmptyStringType" use="required"/>
+                        <xs:attribute name="dt_label" type="xs:string" use="optional"/>
+                        <xs:attribute name="dt_label_edge" type="xs:string" use="optional"/>
+                        <xs:attribute name="dt_label_overrides" type="DtLabelOverridesAttrType" use="optional"/>
+                        <xs:attribute name="ports_hint" type="xs:string" use="optional"/>
+                        <xs:attribute name="default_pinctrl" type="xs:string" use="optional"/>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="id" type="KebabIdType" use="required"/>
+                  <xs:attribute name="interface" type="InterfaceType" use="required"/>
+                  <xs:attribute name="head_controller_ref" type="KebabIdType" use="required"/>
+                  <xs:attribute name="branch" type="xs:string" use="optional"/>
                 </xs:complexType>
               </xs:element>
             </xs:sequence>

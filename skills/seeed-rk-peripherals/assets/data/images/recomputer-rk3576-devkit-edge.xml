@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<image id="recomputer-rk3576-devkit-edge" schema_version="1.1.0" board_ref="recomputer-rk3576-devkit" branch="edge">
+<image id="recomputer-rk3576-devkit-edge" schema_version="1.2.2" board_ref="recomputer-rk3576-devkit" branch="edge" kernel_profile_ref="rockchip64-edge">
   <!-- Maintainer provenance (build-time only; facts distilled into this XML):
        - armbian_source: references/armbian-build/config/boards/recomputer-rk3576-devkit.conf (L44-L88, L159-L297; non-vendor/edge DTB, mainline U-Boot v2026.07, SPI NOR fw_env.config, bluez)
        - device_tree: references/armbian-build/patch/kernel/archive/rockchip64-7.4/dt/rk3576-recomputer-devkit.dts (L1-L1334; hyphenated compatible, i2c3 enabled, spi3/uart5 disabled, 3 RGB LEDs)
@@ -27,31 +27,8 @@
     <item>In mainline DTS, 40-pin i2c3 (2ac60000.i2c) is enabled by default while spi3 (2ad20000.spi) and uart5 (2ad80000.serial) are disabled by default</item>
     <item>All three RGB channels of LED2 (PCA9535 lines 8/9/10) are bound to gpio-leds (red:indicator, blue:heartbeat, green:indicator)</item>
   </system_policies>
-  <dt_overlay_contract root_compatible="seeed,recomputer-rk3576-devkit" boot_overlay_delivery="bootscr_extlinux" builtin_overlay_dir="/boot/dtb/rockchip/overlay" user_overlay_dir="/boot/overlay-user" env_file="/boot/armbianEnv.txt" env_key="user_overlays" helper_cmd="armbian-add-overlay" requires_headers_for_includes="true">
+  <dt_overlay_contract root_compatible="seeed,recomputer-rk3576-devkit" boot_overlay_delivery="bootscr_extlinux" builtin_overlay_dir="/boot/dtb/rockchip/overlay" user_overlay_dir="/boot/overlay-user" env_file="/boot/armbianEnv.txt" env_key="user_overlays" builtin_env_key="overlays" builtin_prefix_rule="try_prefix_in_order_then_full_name" helper_cmd="armbian-add-overlay" requires_headers_for_includes="true">
     <available_overlays/>
   </dt_overlay_contract>
-  <kernel_configs>
-    <config name="CONFIG_OF_OVERLAY" state="n" note="Apply overlays via U-Boot /boot/overlay-user/*.dtbo + user_overlays="/>
-    <config name="CONFIG_OF_CONFIGFS" state="y"/>
-    <config name="CONFIG_I2C_RK3X" state="y"/>
-    <config name="CONFIG_I2C_CHARDEV" state="y"/>
-    <config name="CONFIG_SPI_ROCKCHIP" state="y"/>
-    <config name="CONFIG_SPI_SPIDEV" state="m" note="Load spidev module on edge"/>
-    <config name="CONFIG_SPI_ROCKCHIP_SFC" state="m"/>
-    <config name="CONFIG_SERIAL_8250_DW" state="y"/>
-    <config name="CONFIG_CAN_ROCKCHIP_CANFD" state="m" note="Mainline CANFD driver"/>
-    <config name="CONFIG_PWM_ROCKCHIP" state="y"/>
-    <config name="CONFIG_SENSORS_PWM_FAN" state="m"/>
-    <config name="CONFIG_ROCKCHIP_SARADC" state="y"/>
-    <config name="CONFIG_GPIO_PCA953X" state="y"/>
-    <config name="CONFIG_SND_SOC_ROCKCHIP_SAI" state="y"/>
-    <config name="CONFIG_SND_SIMPLE_CARD" state="m"/>
-    <config name="CONFIG_SND_SOC_SPDIF" state="m" note="Load snd-soc-spdif-tx for linux,spdif-dit"/>
-    <config name="CONFIG_SND_SOC_ES8311" state="m"/>
-    <config name="CONFIG_VIDEO_ROCKCHIP_ISP" state="n" note="Vendor ISP absent in edge config"/>
-    <config name="CONFIG_DRM_ROCKCHIP" state="m"/>
-    <config name="CONFIG_DRM_PANFROST" state="m"/>
-    <config name="CONFIG_DW_WATCHDOG" state="y"/>
-    <config name="CONFIG_RTC_DRV_PCF8563" state="m"/>
-  </kernel_configs>
+  <kernel_configs/>
 </image>

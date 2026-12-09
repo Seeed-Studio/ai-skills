@@ -48,6 +48,43 @@
     </xs:restriction>
   </xs:simpleType>
 
+  <xs:simpleType name="ControlSignalRoleType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="reset"/>
+      <xs:enumeration value="pwdn"/>
+      <xs:enumeration value="enable"/>
+      <xs:enumeration value="det"/>
+      <xs:enumeration value="hpd"/>
+      <xs:enumeration value="irq"/>
+      <xs:enumeration value="other"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ControlActiveStateType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="high"/>
+      <xs:enumeration value="low"/>
+      <xs:enumeration value="module_defined"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="ControlSignalsType">
+    <xs:sequence>
+      <xs:element name="signal" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="name" type="NonEmptyStringType" use="required"/>
+          <xs:attribute name="role" type="ControlSignalRoleType" use="required"/>
+          <xs:attribute name="active_state" type="ControlActiveStateType" use="required"/>
+          <xs:attribute name="soc_pad" type="xs:string" use="optional"/>
+          <xs:attribute name="expander_ref" type="xs:string" use="optional"/>
+          <xs:attribute name="expander_line" type="xs:string" use="optional"/>
+          <xs:attribute name="dt_ref" type="xs:string" use="optional"/>
+          <xs:attribute name="notes" type="xs:string" use="optional"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
   <xs:element name="pins">
     <xs:complexType>
       <xs:sequence>
@@ -76,6 +113,7 @@
                               <xs:attribute name="voltage" type="NonEmptyStringType" use="required"/>
                               <xs:attribute name="max_current_ma" type="xs:integer" use="optional"/>
                               <xs:attribute name="switched" type="xs:boolean" use="optional"/>
+                              <xs:attribute name="rail_ref" type="KebabIdType" use="optional"/>
                               <xs:attribute name="notes" type="xs:string" use="optional"/>
                             </xs:complexType>
                           </xs:element>
@@ -94,6 +132,7 @@
                               <xs:attribute name="voltage_side_b" type="xs:string" use="optional"/>
                               <xs:attribute name="max_freq_hz" type="xs:string" use="optional"/>
                               <xs:attribute name="direction" type="xs:string" use="optional"/>
+                              <xs:attribute name="board_resource_ref" type="KebabIdListType" use="optional"/>
                               <xs:attribute name="notes" type="xs:string" use="optional"/>
                             </xs:complexType>
                           </xs:element>
@@ -155,17 +194,27 @@
                                     <xs:attribute name="role" type="xs:string" use="optional"/>
                                     <xs:attribute name="voltage" type="xs:string" use="optional"/>
                                     <xs:attribute name="controller_ref" type="KebabIdType" use="optional"/>
+                                    <xs:attribute name="soc_pad" type="xs:string" use="optional"/>
+                                    <xs:attribute name="expander_ref" type="xs:string" use="optional"/>
+                                    <xs:attribute name="expander_line" type="xs:string" use="optional"/>
+                                    <xs:attribute name="signal_role" type="ControlSignalRoleType" use="optional"/>
+                                    <xs:attribute name="active_state" type="ControlActiveStateType" use="optional"/>
                                     <xs:attribute name="notes" type="xs:string" use="optional"/>
                                   </xs:complexType>
                                 </xs:element>
                               </xs:sequence>
                             </xs:complexType>
                           </xs:element>
+                          <xs:element name="control_signals" type="ControlSignalsType" minOccurs="0"/>
                           <xs:element name="control_gpios" type="StringListType" minOccurs="0"/>
                         </xs:sequence>
                         <xs:attribute name="lanes" type="xs:string" use="optional"/>
                         <xs:attribute name="i2c_controller_ref" type="KebabIdType" use="optional"/>
                         <xs:attribute name="mclk" type="xs:string" use="optional"/>
+                        <xs:attribute name="pipeline_ref" type="KebabIdListType" use="optional"/>
+                        <xs:attribute name="clock_ref" type="KebabIdType" use="optional"/>
+                        <xs:attribute name="default_pinctrl" type="xs:string" use="optional"/>
+                        <xs:attribute name="secondary_controller_refs" type="KebabIdListType" use="optional"/>
                       </xs:complexType>
                     </xs:element>
                     <xs:element name="slot_spec" minOccurs="0">
@@ -180,12 +229,17 @@
                                     <xs:attribute name="controller_ref" type="KebabIdType" use="optional"/>
                                     <xs:attribute name="lanes" type="xs:string" use="optional"/>
                                     <xs:attribute name="bus_hint" type="xs:string" use="optional"/>
+                                    <xs:attribute name="pipeline_ref" type="KebabIdListType" use="optional"/>
+                                    <xs:attribute name="clock_ref" type="KebabIdType" use="optional"/>
+                                    <xs:attribute name="default_pinctrl" type="xs:string" use="optional"/>
+                                    <xs:attribute name="secondary_controller_refs" type="KebabIdListType" use="optional"/>
                                     <xs:attribute name="notes" type="xs:string" use="optional"/>
                                   </xs:complexType>
                                 </xs:element>
                               </xs:sequence>
                             </xs:complexType>
                           </xs:element>
+                          <xs:element name="control_signals" type="ControlSignalsType" minOccurs="0"/>
                           <xs:element name="control_gpios" type="StringListType" minOccurs="0"/>
                           <xs:element name="dip_switches" minOccurs="0">
                             <xs:complexType>
@@ -207,10 +261,17 @@
                     </xs:element>
                     <xs:element name="port_spec" minOccurs="0">
                       <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="control_signals" type="ControlSignalsType" minOccurs="0"/>
+                        </xs:sequence>
                         <xs:attribute name="controller_ref" type="KebabIdType" use="optional"/>
                         <xs:attribute name="hub_or_phy" type="xs:string" use="optional"/>
                         <xs:attribute name="shared_with" type="xs:string" use="optional"/>
                         <xs:attribute name="max_capability" type="xs:string" use="optional"/>
+                        <xs:attribute name="pipeline_ref" type="KebabIdListType" use="optional"/>
+                        <xs:attribute name="clock_ref" type="KebabIdType" use="optional"/>
+                        <xs:attribute name="default_pinctrl" type="xs:string" use="optional"/>
+                        <xs:attribute name="secondary_controller_refs" type="KebabIdListType" use="optional"/>
                         <xs:attribute name="notes" type="xs:string" use="optional"/>
                       </xs:complexType>
                     </xs:element>
@@ -222,6 +283,7 @@
                   <xs:attribute name="pin_count" type="xs:positiveInteger" use="optional"/>
                   <xs:attribute name="pitch_mm" type="xs:string" use="optional"/>
                   <xs:attribute name="voltage_nominal" type="xs:string" use="optional"/>
+                  <xs:attribute name="prerequisite_refs" type="KebabIdListType" use="optional"/>
                   <xs:attribute name="notes" type="xs:string" use="optional"/>
                 </xs:complexType>
               </xs:element>

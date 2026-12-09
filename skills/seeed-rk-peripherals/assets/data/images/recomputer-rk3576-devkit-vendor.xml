@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<image id="recomputer-rk3576-devkit-vendor" schema_version="1.1.0" board_ref="recomputer-rk3576-devkit" branch="vendor">
+<image id="recomputer-rk3576-devkit-vendor" schema_version="1.2.2" board_ref="recomputer-rk3576-devkit" branch="vendor" kernel_profile_ref="rk35xx-vendor">
   <!-- Maintainer provenance (build-time only; facts distilled into this XML):
        - armbian_source: references/armbian-build/config/boards/recomputer-rk3576-devkit.conf (L1-L172; GPU panfrost stack, udev audio naming, suspend disable)
        - armbian_source: references/armbian-build/config/bootscripts/boot-seeed-rk35xx.cmd (L1-L231; EEPROM auto-DTB select, overlay_error rollback, armbianEnv.txt.dist fallback)
@@ -42,47 +42,22 @@
     <item>SPI NOR (/dev/mtd0, 16MB loader on 2a340000.spi / spi5) is exposed; /etc/fw_env.config targets /dev/mmcblk1 (0x3f8000/0x3f0000, size 0x8000)</item>
     <item>Available board overlays: 40pin-can0, 40pin-can1, 40pin-i2c3, 40pin-pwm2-ch6, 40pin-uart3, 40pin-uart5, cam0-rpi-v2, cam0-rpi-v3, cam1-rpi-v2, cam1-rpi-v3, dp-4k, halow-wifi, raspi-7inch-touchscreen</item>
   </system_policies>
-  <dt_overlay_contract root_compatible="seeed,recomputer rk3576 devkit" boot_overlay_delivery="bootscr_extlinux" builtin_overlay_dir="/boot/dtb/rockchip/overlay" user_overlay_dir="/boot/overlay-user" env_file="/boot/armbianEnv.txt" env_key="user_overlays" helper_cmd="armbian-add-overlay" requires_headers_for_includes="true">
+  <dt_overlay_contract root_compatible="seeed,recomputer rk3576 devkit" boot_overlay_delivery="bootscr_extlinux" builtin_overlay_dir="/boot/dtb/rockchip/overlay" user_overlay_dir="/boot/overlay-user" env_file="/boot/armbianEnv.txt" env_key="user_overlays" builtin_env_key="overlays" builtin_prefix_rule="try_prefix_in_order_then_full_name" helper_cmd="armbian-add-overlay" requires_headers_for_includes="true">
     <available_overlays>
-      <item>recomputer-rk3576-devkit-40pin-can0</item>
-      <item>recomputer-rk3576-devkit-40pin-can1</item>
-      <item>recomputer-rk3576-devkit-40pin-i2c3</item>
-      <item>recomputer-rk3576-devkit-40pin-pwm2-ch6</item>
-      <item>recomputer-rk3576-devkit-40pin-uart3</item>
-      <item>recomputer-rk3576-devkit-40pin-uart5</item>
-      <item>recomputer-rk3576-devkit-cam0-rpi-v2</item>
-      <item>recomputer-rk3576-devkit-cam0-rpi-v3</item>
-      <item>recomputer-rk3576-devkit-cam1-rpi-v2</item>
-      <item>recomputer-rk3576-devkit-cam1-rpi-v3</item>
-      <item>recomputer-rk3576-devkit-dp-4k</item>
-      <item>recomputer-rk3576-devkit-halow-wifi</item>
-      <item>recomputer-rk3576-devkit-raspi-7inch-touchscreen</item>
+      <overlay name="recomputer-rk3576-devkit-40pin-can0" short_name="40pin-can0" target_connectors="j3-40pin" interfaces="can" purpose="Enable CAN0 (m2 mux) on 40-pin header J3"/>
+      <overlay name="recomputer-rk3576-devkit-40pin-can1" short_name="40pin-can1" target_connectors="j3-40pin" interfaces="can" purpose="Enable CAN1 (m3 mux) on 40-pin header J3"/>
+      <overlay name="recomputer-rk3576-devkit-40pin-i2c3" short_name="40pin-i2c3" target_connectors="j3-40pin" interfaces="i2c" purpose="Enable I2C3 on 40-pin header J3 pins 3/5"/>
+      <overlay name="recomputer-rk3576-devkit-40pin-pwm2-ch6" short_name="40pin-pwm2-ch6" target_connectors="j3-40pin" interfaces="pwm" purpose="Enable PWM2_CH6 (m0 mux) on 40-pin header J3"/>
+      <overlay name="recomputer-rk3576-devkit-40pin-uart3" short_name="40pin-uart3" target_connectors="j3-40pin" interfaces="uart" purpose="Enable UART3 (m1 mux) on 40-pin header J3"/>
+      <overlay name="recomputer-rk3576-devkit-40pin-uart5" short_name="40pin-uart5" target_connectors="j3-40pin" interfaces="uart spi" purpose="Disable default SPI3 and enable UART5 on 40-pin header J3"/>
+      <overlay name="recomputer-rk3576-devkit-cam0-rpi-v2" short_name="cam0-rpi-v2" target_connectors="j10-csi0" interfaces="mipi_csi i2c" purpose="Enable IMX219 (RPi v2) camera pipeline on J10 CSI0"/>
+      <overlay name="recomputer-rk3576-devkit-cam0-rpi-v3" short_name="cam0-rpi-v3" target_connectors="j10-csi0" interfaces="mipi_csi i2c" purpose="Enable IMX708 + DW9817 VCM (RPi v3) camera pipeline on J10 CSI0"/>
+      <overlay name="recomputer-rk3576-devkit-cam1-rpi-v2" short_name="cam1-rpi-v2" target_connectors="j6-csi1" interfaces="mipi_csi i2c" purpose="Enable IMX219 (RPi v2) camera pipeline on J6 CSI1"/>
+      <overlay name="recomputer-rk3576-devkit-cam1-rpi-v3" short_name="cam1-rpi-v3" target_connectors="j6-csi1" interfaces="mipi_csi i2c" purpose="Enable IMX708 + DW9817 VCM (RPi v3) camera pipeline on J6 CSI1"/>
+      <overlay name="recomputer-rk3576-devkit-dp-4k" short_name="dp-4k" target_connectors="j17-usbc-otg j12-hdmi-tx" interfaces="dp hdmi" purpose="Swap VOP2 vp0 to USB-C DP0 (4K) and vp1 to HDMI-TX"/>
+      <overlay name="recomputer-rk3576-devkit-halow-wifi" short_name="halow-wifi" target_connectors="j3-40pin" interfaces="spi gpio" purpose="Bind Morse Micro MM610x HaLow Wi-Fi to J3 SPI3 + PCA9535 reset"/>
+      <overlay name="recomputer-rk3576-devkit-raspi-7inch-touchscreen" short_name="raspi-7inch-touchscreen" target_connectors="j7-dsi" interfaces="mipi_dsi i2c" purpose="Enable RPi 7-inch DSI display + Goodix GT911 touch on J7 via VP2"/>
     </available_overlays>
   </dt_overlay_contract>
-  <kernel_configs>
-    <config name="CONFIG_OF_OVERLAY" state="n" note="Apply overlays via U-Boot /boot/overlay-user/*.dtbo + user_overlays="/>
-    <config name="CONFIG_I2C_RK3X" state="y"/>
-    <config name="CONFIG_I2C_CHARDEV" state="y"/>
-    <config name="CONFIG_SPI_ROCKCHIP" state="y"/>
-    <config name="CONFIG_SPI_SPIDEV" state="y" note="Built-in /dev/spidevX.Y on vendor"/>
-    <config name="CONFIG_SPI_ROCKCHIP_SFC" state="y"/>
-    <config name="CONFIG_SERIAL_8250_DW" state="y"/>
-    <config name="CONFIG_CAN_ROCKCHIP" state="m" note="Vendor CAN driver (edge uses CONFIG_CAN_ROCKCHIP_CANFD)"/>
-    <config name="CONFIG_PWM_ROCKCHIP" state="y"/>
-    <config name="CONFIG_SENSORS_PWM_FAN" state="m"/>
-    <config name="CONFIG_ROCKCHIP_SARADC" state="y"/>
-    <config name="CONFIG_GPIO_CDEV" state="y"/>
-    <config name="CONFIG_GPIO_PCA953X" state="y"/>
-    <config name="CONFIG_SND_SOC_ROCKCHIP_SAI" state="y"/>
-    <config name="CONFIG_SND_SIMPLE_CARD" state="y"/>
-    <config name="CONFIG_SND_SOC_SPDIF" state="y" note="Provides linux,spdif-dit dummy DAI codec"/>
-    <config name="CONFIG_SND_SOC_DUMMY_CODEC" state="y" note="Vendor rockchip,dummy-codec"/>
-    <config name="CONFIG_SND_SOC_ES8311" state="y"/>
-    <config name="CONFIG_VIDEO_ROCKCHIP_CIF" state="y"/>
-    <config name="CONFIG_VIDEO_ROCKCHIP_ISP" state="y"/>
-    <config name="CONFIG_PHY_ROCKCHIP_CSI2_DPHY" state="y"/>
-    <config name="CONFIG_DRM_ROCKCHIP" state="y"/>
-    <config name="CONFIG_DRM_PANFROST" state="m"/>
-    <config name="CONFIG_DW_WATCHDOG" state="y"/>
-  </kernel_configs>
+  <kernel_configs/>
 </image>

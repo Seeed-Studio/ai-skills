@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<board id="recomputer-rk3576-devkit" schema_version="1.0.0">
+<board id="recomputer-rk3576-devkit" schema_version="1.2.2">
   <!-- Maintainer provenance (build-time only; facts distilled into this XML):
        - schematic: references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml (P11-P31)
        - armbian_source: references/armbian-build/config/boards/recomputer-rk3576-devkit.conf (L1-L297)
@@ -20,26 +20,27 @@
       <alias>seeed,recomputer rk3576 devkit</alias>
       <alias>seeed,recomputer-rk3576-devkit</alias>
     </aliases>
+    <differentiator>Monolithic RK3576 carrier+SoM (not SoM+carrier module-devkit or industrial); AT24C256 EEPROM on I2C4@0x57, FCS960KAAMD AIC8800D80 Wi-Fi/BT on SDIO/UART4, single RK806S-5 PMIC, J3 TXS0108E level shifters.</differentiator>
     <not_applicable_to>
       <board reason="SoM+carrier: EEPROM I2C2@0x50 (01A0), WQ9201S Wi-Fi/BT, different carrier">recomputer-rk3576-module-devkit</board>
       <board reason="Industrial: EEPROM I2C2@0x50 (02A0), PCF8563T WDT on I2C3, WQ9201S+HaLow, RS485/CAN">recomputer-rk3576-industrial</board>
     </not_applicable_to>
   </identity>
   <onboard_occupied>
-    <item id="occ-pmic-rk806" controller_ref="i2c1" interface="i2c" address="0x23" device="RK806S-5 PMIC (U9)" reason="System PMIC (rk806, gpiochip5) on 2ac40000.i2c"/>
-    <item id="occ-eeprom-at24c256" controller_ref="i2c4" interface="i2c" address="0x57" device="AT24C256C EEPROM (U2)" reason="Board ID EEPROM (at24, 4-00572/nvmem 0600); WP PCA9535:3"/>
-    <item id="occ-rtc-pcf8563" controller_ref="i2c4" interface="i2c" address="0x51" device="PCF8563T RTC (U26)" reason="RTC (rtc-pcf8563), INT GPIO0_A5, 32kHz out"/>
-    <item id="occ-audio-es8311" controller_ref="i2c4" interface="i2c" address="0x18" device="ES8311 CODEC (U3)" reason="Audio CODEC I2C control (es8311)"/>
-    <item id="occ-audio-sai1" controller_ref="sai1" interface="i2s" device="ES8311 I2S (U3)" reason="SAI1 audio (2a610000.sai -> card0 rockchip-es8311)"/>
-    <item id="occ-ioexp-pca9535" controller_ref="i2c4" interface="i2c" address="0x21" device="PCA9535RGER (U21)" reason="16-bit expander (pca953x, gpiochip6 base 493): USB EN, CSI0_IO1, WP, LTE_RST, LoRa CS, LED2"/>
-    <item id="occ-usbc-pd-aw35615" controller_ref="i2c4" interface="i2c" address="0x22" device="AW35615QNR PD (U36)" reason="USB-C PD (typec_fusb302), INT GPIO0_B4"/>
-    <item id="occ-spi-nor-fspi0" controller_ref="fspi0" interface="storage" device="ZB25LQ128CSJG NOR (U20)" reason="16MB SPI NOR (2a340000.spi -> spi5 /dev/mtd0)"/>
-    <item id="occ-wifi-sdio" controller_ref="sdio" interface="sdio" device="FCS960KAAMD Wi-Fi (U6)" reason="AIC8800D80 SDIO 3.0 (2a320000.mmc -> mmc2/wlan0), REG_ON GPIO1_C6"/>
-    <item id="occ-bt-uart4" controller_ref="uart4" interface="uart" device="FCS960KAAMD BT (U6)" reason="AIC8800D80 HCI UART (2ad70000.serial -> /dev/ttyS4)"/>
-    <item id="occ-gmac0-phy" controller_ref="gmac0" interface="ethernet" address="mdio:0x01" device="RTL8211F-CG 0 (U15)" reason="RGMII0 GbE (2a220000.ethernet -> end0), RST GPIO2_B3"/>
-    <item id="occ-gmac1-phy" controller_ref="gmac1" interface="ethernet" address="mdio:0x00" device="RTL8211F-CG 1 (U14)" reason="RGMII1 GbE (2a230000.ethernet -> end1), RST GPIO2_B4"/>
-    <item id="occ-debug-uart0" controller_ref="uart0" interface="uart" device="Debug UART0" reason="Console (ttyFIQ0 vendor / ttyS0 edge, 1500000n8) on J3:8,10"/>
-    <item id="occ-usb0-gadget" controller_ref="usb0" interface="usb" device="USB-C OTG Gadget" reason="Vendor usbdevice-gadget-rk binds 23000000.usb -> usb0 + ttyGS0"/>
+    <item id="occ-pmic-rk806" controller_ref="i2c1" interface="i2c" address="0x23" device="RK806S-5 PMIC (U9)" init_role="power_rail" dt_label="&amp;rk806" required_configs="CONFIG_I2C_RK3X CONFIG_MFD_RK806_I2C" reason="System PMIC (rk806, gpiochip5) on 2ac40000.i2c; edge uses MFD_RK8XX_I2C"/>
+    <item id="occ-eeprom-at24c256" controller_ref="i2c4" interface="i2c" address="0x57" device="AT24C256C EEPROM (U2)" init_role="other" dt_label="&amp;eeprom" depends_on_refs="occ-ioexp-pca9535" required_configs="CONFIG_I2C_RK3X" reason="Board ID EEPROM (at24, 4-00572/nvmem 0600); WP PCA9535:3"/>
+    <item id="occ-rtc-pcf8563" controller_ref="i2c4" interface="i2c" address="0x51" device="PCF8563T RTC (U26)" init_role="clock_buffer" dt_label="&amp;pcf8563" required_configs="CONFIG_I2C_RK3X CONFIG_RTC_DRV_PCF8563" gpio_or_control="INT GPIO0_A5; 32kHz CLKOUT -> AIC8800" reason="RTC (rtc-pcf8563), INT GPIO0_A5, 32kHz out"/>
+    <item id="occ-audio-es8311" controller_ref="i2c4" interface="i2c" address="0x18" device="ES8311 CODEC (U3)" init_role="other" dt_label="&amp;es8311" required_configs="CONFIG_I2C_RK3X CONFIG_SND_SOC_ES8311" reason="Audio CODEC I2C control (es8311)"/>
+    <item id="occ-audio-sai1" controller_ref="sai1" interface="i2s" device="ES8311 I2S (U3)" dt_label="&amp;sai1" depends_on_refs="occ-audio-es8311" required_configs="CONFIG_SND_SOC_ROCKCHIP_SAI CONFIG_SND_SIMPLE_CARD" reason="SAI1 audio (2a610000.sai -> card0 rockchip-es8311)"/>
+    <item id="occ-ioexp-pca9535" controller_ref="i2c4" interface="i2c" address="0x21" device="PCA9535RGER (U21)" init_role="io_expander" dt_label="&amp;gpio_xten" power_rail_ref="vsys-3v3-exp" required_configs="CONFIG_I2C_RK3X CONFIG_GPIO_PCA953X" reason="16-bit expander (pca953x, gpiochip6 base 493): USB EN, CSI0_IO1, WP, LTE_RST, LoRa CS, LED2"/>
+    <item id="occ-usbc-pd-aw35615" controller_ref="i2c4" interface="i2c" address="0x22" device="AW35615QNR PD (U36)" init_role="typec_pd_mux" dt_label="&amp;usbc0" required_configs="CONFIG_I2C_RK3X CONFIG_TYPEC CONFIG_TYPEC_FUSB302" gpio_or_control="INT GPIO0_B4 active_low" reason="USB-C PD (typec_fusb302), INT GPIO0_B4"/>
+    <item id="occ-spi-nor-fspi0" controller_ref="fspi0" interface="storage" device="ZB25LQ128CSJG NOR (U20)" dt_label="&amp;sfc0" required_configs="CONFIG_SPI_ROCKCHIP_SFC" reason="16MB SPI NOR (2a340000.spi -> spi5 /dev/mtd0)"/>
+    <item id="occ-wifi-sdio" controller_ref="sdio" interface="sdio" device="FCS960KAAMD Wi-Fi (U6)" dt_label="&amp;sdio" depends_on_refs="bridge-sdio-pwrseq" required_configs="CONFIG_MMC_DW_ROCKCHIP" reason="AIC8800D80 SDIO 3.0 (2a320000.mmc -> mmc2/wlan0), REG_ON GPIO1_C6"/>
+    <item id="occ-bt-uart4" controller_ref="uart4" interface="uart" device="FCS960KAAMD BT (U6)" dt_label="&amp;uart4" depends_on_refs="occ-wifi-sdio" required_configs="CONFIG_SERIAL_8250_DW" reason="AIC8800D80 HCI UART (2ad70000.serial -> /dev/ttyS4)"/>
+    <item id="occ-gmac0-phy" controller_ref="gmac0" interface="ethernet" address="mdio:0x01" device="RTL8211F-CG 0 (U15)" init_role="phy_reset" dt_label="&amp;rgmii_phy0" required_configs="CONFIG_STMMAC_ETH CONFIG_REALTEK_PHY" gpio_or_control="RST GPIO2_B3 active_low" reason="RGMII0 GbE (2a220000.ethernet -> end0), RST GPIO2_B3"/>
+    <item id="occ-gmac1-phy" controller_ref="gmac1" interface="ethernet" address="mdio:0x00" device="RTL8211F-CG 1 (U14)" init_role="phy_reset" dt_label="&amp;rgmii_phy1" required_configs="CONFIG_STMMAC_ETH CONFIG_REALTEK_PHY" gpio_or_control="RST GPIO2_B4 active_low" reason="RGMII1 GbE (2a230000.ethernet -> end1), RST GPIO2_B4"/>
+    <item id="occ-debug-uart0" controller_ref="uart0" interface="uart" device="Debug UART0" dt_label="&amp;fiq_debugger" dt_label_edge="&amp;uart0" dt_label_overrides="vendor:&amp;fiq_debugger edge:&amp;uart0" required_configs="CONFIG_SERIAL_8250_DW" reason="Console (ttyFIQ0 vendor / ttyS0 edge, 1500000n8) on J3:8,10"/>
+    <item id="occ-usb0-gadget" controller_ref="usb0" interface="usb" device="USB-C OTG Gadget" dt_label="&amp;usb_drd0_dwc3" depends_on_refs="occ-usbc-pd-aw35615" required_configs="CONFIG_USB_DWC3 CONFIG_PHY_ROCKCHIP_USBDP" dtb_state="vendor:okay_by_default edge:okay_by_default" reason="Vendor usbdevice-gadget-rk binds 23000000.usb -> usb0 + ttyGS0"/>
   </onboard_occupied>
   <onboard_controls>
     <control id="ctrl-led-rgb-r" kind="led" label="LED2 Red" controller_ref="i2c4" gpio_or_node="pca9535@4-0021:8 (gpiochip6:8; edge red:indicator)" active_state="high"/>
@@ -51,6 +52,41 @@
     <control id="ctrl-dip-sw4" kind="dip_switch" label="SW4 Mini-PCIe I2C" gpio_or_node="I2C_SWITCH_EN -> U37 TCA9801 EN" active_state="ON=bridged, OFF=isolated"/>
     <control id="ctrl-fan-j9" kind="fan" label="J9 5V PWM Fan" controller_ref="pwm0-ch0" gpio_or_node="27330000.pwm (pwmchip0, GPIO3_B0/U29); tach GPIO3_C5; hwmon7" active_state="high"/>
   </onboard_controls>
+  <slot_allocations>
+    <allocation pool="vop2_vp" slot="vp0" owner_connector_ref="j12-hdmi-tx" owner_dt_label="&amp;vp0" status="occupied" notes="Default HDMI 2.1 output; dp-4k overlay swaps vp0 to USB-C DP0"/>
+    <allocation pool="vop2_vp" slot="vp1" owner_connector_ref="j17-usbc-otg" owner_dt_label="&amp;vp1" status="occupied" notes="Default USB-C DisplayPort Alt Mode; dp-4k overlay swaps vp1 to HDMI-TX"/>
+    <allocation pool="vop2_vp" slot="vp2" owner_connector_ref="j7-dsi" owner_dt_label="&amp;vp2" status="shared" notes="Available for J7 MIPI DSI via raspi-7inch-touchscreen overlay"/>
+    <allocation pool="combphy" slot="combphy0_ps" owner_connector_ref="j20-m2-nvme" owner_dt_label="&amp;combphy0_ps" status="occupied" notes="Allocated to PCIe0 M.2 Key-M NVMe (Gen2 x1)"/>
+    <allocation pool="combphy" slot="combphy1_psu" owner_connector_ref="j16-usb3-stack" owner_dt_label="&amp;combphy1_psu" status="occupied" notes="Allocated to USB3 Host PHY feeding J16 dual USB 3.0 stack"/>
+  </slot_allocations>
+  <power_rails>
+    <rail id="vdd-cpu-big-s0" category="dvfs" init_role="power_rail" pmic_ref="occ-pmic-rk806" domain="vdd_cpu_big_s0" dt_label="&amp;vdd_cpu_big_s0" voltage_range_mv="550-950" dtb_state="vendor:okay_by_default edge:okay_by_default" required_configs="CONFIG_CPUFREQ_DT" notes="RK806 big-core DVFS (live 712.5 mV)"/>
+    <rail id="vdd-cpu-lit-s0" category="dvfs" init_role="power_rail" pmic_ref="occ-pmic-rk806" domain="vdd_cpu_lit_s0" dt_label="&amp;vdd_cpu_lit_s0" voltage_range_mv="550-950" dtb_state="vendor:okay_by_default edge:okay_by_default" required_configs="CONFIG_CPUFREQ_DT" notes="RK806 little-core DVFS (live 712.5 mV)"/>
+    <rail id="vdd-gpu-s0" category="dvfs" init_role="power_rail" pmic_ref="occ-pmic-rk806" domain="vdd_gpu_s0" dt_label="&amp;vdd_gpu_s0" voltage_range_mv="550-900" suspend_policy="always-on in vendor DT" dtb_state="vendor:okay_by_default edge:okay_by_default" required_configs="CONFIG_DRM_PANFROST" notes="RK806 GPU DVFS (live 712.5 mV)"/>
+    <rail id="vdd-npu-s0" category="dvfs" init_role="power_rail" pmic_ref="occ-pmic-rk806" domain="vdd_npu_s0" dt_label="&amp;vdd_npu_s0" voltage_range_mv="550-950" dtb_state="vendor:disabled_by_default edge:disabled_by_default" notes="RK806 NPU DVFS (787.5 mV when NPU enabled)"/>
+    <rail id="vdd-ddr-s0" category="dvfs" init_role="power_rail" pmic_ref="occ-pmic-rk806" domain="vdd_ddr_s0" dt_label="&amp;vdd_ddr_s0" voltage_range_mv="550-1200" suspend_policy="always-on" dtb_state="vendor:okay_by_default edge:okay_by_default" notes="RK806 DDR DVFS (live 850 mV)"/>
+    <rail id="vsys-3v3-exp" category="peripheral_switched" init_role="power_rail" domain="exp_3v3_en" dt_label="&amp;gpio_exp_3v3_en" dt_label_edge="&amp;vsys_3v3_exp" dt_label_overrides="vendor:&amp;gpio_exp_3v3_en edge:&amp;vsys_3v3_exp" voltage="3.3V" enable_gpio="GPIO2_A7" active_state="high" suspend_policy="always-on" shared_connectors="j3-40pin j21-mpcie j10-csi0 j6-csi1 j7-dsi" dtb_state="vendor:okay_by_default edge:okay_by_default" notes="Master 3.3V switch for TXS0108E level shifters and expansion headers (live 3.3V enabled)"/>
+    <rail id="vcc3v3-pcie" category="peripheral_switched" init_role="power_rail" domain="vcc3v3_pcie" dt_label="&amp;vcc3v3_pcie" voltage="3.3V" enable_gpio="GPIO0_B5" active_state="high" shared_connectors="j20-m2-nvme" dtb_state="vendor:okay_by_default edge:okay_by_default" required_configs="CONFIG_PCIE_ROCKCHIP_HOST" notes="M.2 Key-M NVMe 3.3V power switch"/>
+    <rail id="vcc3v3-sd-s0" category="peripheral_switched" init_role="power_rail" domain="vcc3v3_sd_s0" dt_label="&amp;sdmmc_pwr" dt_label_edge="&amp;vcc3v3_sd_s0" dt_label_overrides="vendor:&amp;sdmmc_pwr edge:&amp;vcc3v3_sd_s0" voltage="3.3V" enable_gpio="GPIO0_B6" active_state="high" shared_connectors="j18-microsd" dtb_state="vendor:okay_by_default edge:okay_by_default" required_configs="CONFIG_MMC_DW_ROCKCHIP" notes="microSD slot VDD 3.3V power switch"/>
+    <rail id="vccio-sd-s0" category="peripheral_switched" init_role="power_rail" pmic_ref="occ-pmic-rk806" domain="vccio_sd_s0" dt_label="&amp;vccio_sd_s0" voltage="1.8V_3.3V" voltage_range_mv="1800-3300" shared_connectors="j18-microsd" dtb_state="vendor:okay_by_default edge:okay_by_default" required_configs="CONFIG_MMC_DW_ROCKCHIP" notes="RK806 dynamic UHS-I 3.3V/1.8V signaling supply for microSD"/>
+    <rail id="vcc5v0-otg" category="peripheral_switched" init_role="power_rail" domain="vcc5v0_otg" dt_label="&amp;vcc5v0_otg" voltage="5.0V" enable_gpio="GPIO2_B6" active_state="high" depends_on_refs="occ-usbc-pd-aw35615" shared_connectors="j17-usbc-otg" dtb_state="vendor:disabled_by_default edge:disabled_by_default" required_configs="CONFIG_TYPEC_FUSB302" notes="USB-C VBUS 5V source switch controlled dynamically by PD role"/>
+    <rail id="vcc5v0-usb30-host" category="peripheral_switched" init_role="power_rail" domain="vcc5v0_usb30_host" dt_label="&amp;vcc5v0_usb30_host" voltage="5.0V" enable_gpio="PCA9535:1" active_state="high" depends_on_refs="occ-ioexp-pca9535" shared_connectors="j16-usb3-stack" dtb_state="vendor:okay_by_default edge:okay_by_default" required_configs="CONFIG_GPIO_PCA953X CONFIG_USB_XHCI_HCD" notes="USB 3.0 Type-A host 5V VBUS switch via PCA9535:1"/>
+    <rail id="vcc5v0-host" category="peripheral_switched" init_role="power_rail" domain="vcc5v0_host" dt_label="&amp;vcc5v0_host" voltage="5.0V" enable_gpio="PCA9535:2" active_state="high" depends_on_refs="occ-ioexp-pca9535" shared_connectors="j15-usb2-stack" dtb_state="vendor:okay_by_default edge:okay_by_default" required_configs="CONFIG_GPIO_PCA953X CONFIG_USB_XHCI_HCD" notes="USB 2.0 Type-A host 5V VBUS switch via PCA9535:2"/>
+    <rail id="cam0-pwr" category="peripheral_switched" init_role="power_rail" domain="cam0_pwr" dt_label="&amp;cam0_pwr" voltage="3.3V" enable_gpio="PCA9535:0" active_state="high" depends_on_refs="occ-ioexp-pca9535" shared_connectors="j10-csi0" dtb_state="vendor:disabled_by_default edge:absent" required_configs="CONFIG_GPIO_PCA953X CONFIG_VIDEO_IMX219" notes="CSI0 camera 3.3V power enable via PCA9535:0; enabled by cam0-rpi-v2/v3 overlay"/>
+    <rail id="cam1-pwr" category="peripheral_switched" init_role="power_rail" domain="cam1_pwr" dt_label="&amp;cam1_pwr" voltage="3.3V" enable_gpio="GPIO1_D1" active_state="high" power_rail_ref="vsys-3v3-exp" depends_on_refs="bridge-txs0108e-u5" shared_connectors="j6-csi1" dtb_state="vendor:disabled_by_default edge:absent" required_configs="CONFIG_VIDEO_IMX219" notes="CSI1 camera power enable GPIO1_D1 (via U5 TXS0108E); enabled by cam1-rpi-v2/v3 overlay"/>
+  </power_rails>
+  <board_clocks>
+    <clock id="clk-cam0-24m" kind="clock" init_role="clock_buffer" dt_label="&amp;clk_cam_24m" freq_hz="24000000" dtb_state="vendor:disabled_by_default edge:absent" notes="24MHz XCLK for J10 CSI0 camera sensors"/>
+    <clock id="clk-cam1-24m" kind="clock" init_role="clock_buffer" dt_label="&amp;clk_cam_24m_1" freq_hz="24000000" dtb_state="vendor:disabled_by_default edge:absent" notes="24MHz XCLK for J6 CSI1 camera sensors"/>
+    <clock id="clk-rtc-32k" kind="clock" init_role="clock_buffer" dt_label="&amp;pcf8563" freq_hz="32768" depends_on_refs="occ-rtc-pcf8563" notes="32.768 kHz external LPO clock from PCF8563T RTC (U26) to AIC8800D80"/>
+  </board_clocks>
+  <board_bridges>
+    <bridge id="bridge-tca9801" init_role="bus_buffer_mux" device="TCA9801DGKR (U37) 3.3V-3.3V I2C4 buffer/isolator (max 400kHz)" controller_ref="i2c4" depends_on_refs="ctrl-dip-sw4" power_rail_ref="vsys-3v3-exp" hardware_condition="SW4=ON bridges I2C4 to J21 Mini-PCIe; SW4=OFF isolates" gpio_or_control="I2C_SWITCH_EN via SW4" notes="Bridges onboard I2C4 to J21 Mini-PCIe socket"/>
+    <bridge id="bridge-txs0108e-u22" init_role="level_shifter" device="TXS0108ERGYR (U22) 1.8V-3.3V 8-bit translator (max 70MHz)" power_rail_ref="vsys-3v3-exp" notes="Auto-direction voltage translator for SPI3/UART5 shared on J3:19,21,23,24 and J21 PCM"/>
+    <bridge id="bridge-txs0108e-u5" init_role="level_shifter" device="TXS0108ERGYR (U5) 1.8V-3.3V 8-bit translator (max 70MHz)" power_rail_ref="vsys-3v3-exp" notes="Auto-direction voltage translator for CSI0_IO2, CSI1_IO1/2, DSI_IO1/2 on J10/J6/J7"/>
+    <bridge id="bridge-usb-hub-gl852g" init_role="reset_hog" device="GL852G-OHY50 (U12+U16) cascaded USB hub reset hog" controller_ref="usb1" dt_label="&amp;usb_hub_reset_hog" power_rail_ref="vcc5v0-usb30-host" depends_on_refs="vcc5v0-usb30-host" gpio_or_control="GPIO0_C3 active_high" notes="Cascaded USB 2.0/3.0 hub reset GPIO hog released high at boot feeding J16/J15/J21"/>
+    <bridge id="bridge-sdio-pwrseq" init_role="power_sequence" device="AIC8800D80 SDIO power sequence (mmc-pwrseq-simple)" controller_ref="sdio" dt_label="&amp;sdio_pwrseq" depends_on_refs="occ-rtc-pcf8563 clk-rtc-32k" gpio_or_control="GPIO1_C6 active_low (post-power-on-delay-ms=200)" required_configs="CONFIG_MMC_DW_ROCKCHIP" notes="AIC8800D80 SDIO power sequence using 32kHz LPO clock + WL_REG_ON"/>
+  </board_bridges>
   <system_traits>
     <boot_soc>rk3576</boot_soc>
     <boardfamily>rk35xx</boardfamily>

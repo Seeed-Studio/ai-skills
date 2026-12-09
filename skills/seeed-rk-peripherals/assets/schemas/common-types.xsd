@@ -14,9 +14,25 @@
     </xs:restriction>
   </xs:simpleType>
 
+  <xs:simpleType name="KebabIdListType">
+    <xs:list itemType="KebabIdType"/>
+  </xs:simpleType>
+
   <xs:simpleType name="BootSocType">
     <xs:restriction base="xs:string">
-      <xs:pattern value="rk[0-9a-z]+"/>
+      <xs:pattern value="[a-z][a-z0-9]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="DtLabelOverridesAttrType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[a-z0-9_-]+:&amp;[A-Za-z0-9_]+(\s+[a-z0-9_-]+:&amp;[A-Za-z0-9_]+)*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="DtbStateAttrType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="(okay_by_default|disabled_by_default|absent|hardware_transparent)|([a-z0-9_-]+:(okay_by_default|disabled_by_default|absent|hardware_transparent)(\s+[a-z0-9_-]+:(okay_by_default|disabled_by_default|absent|hardware_transparent))*)"/>
     </xs:restriction>
   </xs:simpleType>
 

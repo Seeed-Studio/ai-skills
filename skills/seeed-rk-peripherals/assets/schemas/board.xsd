@@ -15,7 +15,47 @@
   <xs:simpleType name="WatchdogTopologyType">
     <xs:restriction base="xs:string">
       <xs:enumeration value="soc_internal"/>
+      <xs:enumeration value="external_i2c_rtc_wdt"/>
+      <xs:enumeration value="external_gpio_wdt"/>
       <xs:enumeration value="external_i2c_pcf8563t"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="InitRoleType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="power_rail"/>
+      <xs:enumeration value="io_expander"/>
+      <xs:enumeration value="bus_buffer_mux"/>
+      <xs:enumeration value="level_shifter"/>
+      <xs:enumeration value="reset_hog"/>
+      <xs:enumeration value="typec_pd_mux"/>
+      <xs:enumeration value="clock_buffer"/>
+      <xs:enumeration value="power_sequence"/>
+      <xs:enumeration value="phy_reset"/>
+      <xs:enumeration value="other"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="SlotStatusType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="occupied"/>
+      <xs:enumeration value="free"/>
+      <xs:enumeration value="shared"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="PowerRailCategoryType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="dvfs"/>
+      <xs:enumeration value="peripheral_switched"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="BoardClockKindType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="clock"/>
+      <xs:enumeration value="sound"/>
+      <xs:enumeration value="other"/>
     </xs:restriction>
   </xs:simpleType>
 
@@ -48,7 +88,8 @@
                   </xs:sequence>
                 </xs:complexType>
               </xs:element>
-              <xs:element name="not_applicable_to">
+              <xs:element name="differentiator" type="NonEmptyStringType" minOccurs="0"/>
+              <xs:element name="not_applicable_to" minOccurs="0">
                 <xs:complexType>
                   <xs:sequence>
                     <xs:element name="board" minOccurs="1" maxOccurs="unbounded">
@@ -77,6 +118,17 @@
                   <xs:attribute name="address" type="xs:string" use="optional"/>
                   <xs:attribute name="device" type="NonEmptyStringType" use="required"/>
                   <xs:attribute name="reason" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="dt_label" type="xs:string" use="optional"/>
+                  <xs:attribute name="dt_label_edge" type="xs:string" use="optional"/>
+                  <xs:attribute name="dt_label_overrides" type="DtLabelOverridesAttrType" use="optional"/>
+                  <xs:attribute name="init_role" type="InitRoleType" use="optional"/>
+                  <xs:attribute name="power_rail_ref" type="KebabIdType" use="optional"/>
+                  <xs:attribute name="depends_on_refs" type="KebabIdListType" use="optional"/>
+                  <xs:attribute name="required_configs" type="xs:string" use="optional"/>
+                  <xs:attribute name="hardware_condition" type="xs:string" use="optional"/>
+                  <xs:attribute name="dtb_state" type="DtbStateAttrType" use="optional"/>
+                  <xs:attribute name="gpio_or_control" type="xs:string" use="optional"/>
+                  <xs:attribute name="notes" type="xs:string" use="optional"/>
                 </xs:complexType>
               </xs:element>
             </xs:sequence>
@@ -93,6 +145,103 @@
                   <xs:attribute name="controller_ref" type="KebabIdType" use="optional"/>
                   <xs:attribute name="gpio_or_node" type="xs:string" use="optional"/>
                   <xs:attribute name="active_state" type="xs:string" use="optional"/>
+                  <xs:attribute name="notes" type="xs:string" use="optional"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="slot_allocations" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="allocation" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="pool" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="slot" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="owner_connector_ref" type="KebabIdType" use="optional"/>
+                  <xs:attribute name="owner_dt_label" type="xs:string" use="optional"/>
+                  <xs:attribute name="status" type="SlotStatusType" use="required"/>
+                  <xs:attribute name="notes" type="xs:string" use="optional"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="power_rails" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="rail" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="id" type="KebabIdType" use="required"/>
+                  <xs:attribute name="category" type="PowerRailCategoryType" use="required"/>
+                  <xs:attribute name="dt_label" type="xs:string" use="optional"/>
+                  <xs:attribute name="dt_label_edge" type="xs:string" use="optional"/>
+                  <xs:attribute name="dt_label_overrides" type="DtLabelOverridesAttrType" use="optional"/>
+                  <xs:attribute name="domain" type="xs:string" use="optional"/>
+                  <xs:attribute name="pmic_ref" type="KebabIdType" use="optional"/>
+                  <xs:attribute name="voltage" type="xs:string" use="optional"/>
+                  <xs:attribute name="voltage_range_mv" type="xs:string" use="optional"/>
+                  <xs:attribute name="enable_gpio" type="xs:string" use="optional"/>
+                  <xs:attribute name="active_state" type="xs:string" use="optional"/>
+                  <xs:attribute name="suspend_policy" type="xs:string" use="optional"/>
+                  <xs:attribute name="shared_connectors" type="xs:string" use="optional"/>
+                  <xs:attribute name="init_role" type="InitRoleType" use="optional"/>
+                  <xs:attribute name="controller_ref" type="KebabIdType" use="optional"/>
+                  <xs:attribute name="power_rail_ref" type="KebabIdType" use="optional"/>
+                  <xs:attribute name="depends_on_refs" type="KebabIdListType" use="optional"/>
+                  <xs:attribute name="required_configs" type="xs:string" use="optional"/>
+                  <xs:attribute name="hardware_condition" type="xs:string" use="optional"/>
+                  <xs:attribute name="dtb_state" type="DtbStateAttrType" use="optional"/>
+                  <xs:attribute name="gpio_or_control" type="xs:string" use="optional"/>
+                  <xs:attribute name="notes" type="xs:string" use="optional"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="board_clocks" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="clock" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="id" type="KebabIdType" use="required"/>
+                  <xs:attribute name="kind" type="BoardClockKindType" use="required"/>
+                  <xs:attribute name="dt_label" type="xs:string" use="optional"/>
+                  <xs:attribute name="dt_label_edge" type="xs:string" use="optional"/>
+                  <xs:attribute name="dt_label_overrides" type="DtLabelOverridesAttrType" use="optional"/>
+                  <xs:attribute name="freq_hz" type="xs:string" use="optional"/>
+                  <xs:attribute name="init_role" type="InitRoleType" use="optional"/>
+                  <xs:attribute name="controller_ref" type="KebabIdType" use="optional"/>
+                  <xs:attribute name="power_rail_ref" type="KebabIdType" use="optional"/>
+                  <xs:attribute name="depends_on_refs" type="KebabIdListType" use="optional"/>
+                  <xs:attribute name="required_configs" type="xs:string" use="optional"/>
+                  <xs:attribute name="hardware_condition" type="xs:string" use="optional"/>
+                  <xs:attribute name="dtb_state" type="DtbStateAttrType" use="optional"/>
+                  <xs:attribute name="gpio_or_control" type="xs:string" use="optional"/>
+                  <xs:attribute name="notes" type="xs:string" use="optional"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="board_bridges" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="bridge" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="id" type="KebabIdType" use="required"/>
+                  <xs:attribute name="init_role" type="InitRoleType" use="required"/>
+                  <xs:attribute name="device" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="controller_ref" type="KebabIdType" use="optional"/>
+                  <xs:attribute name="dt_label" type="xs:string" use="optional"/>
+                  <xs:attribute name="dt_label_edge" type="xs:string" use="optional"/>
+                  <xs:attribute name="dt_label_overrides" type="DtLabelOverridesAttrType" use="optional"/>
+                  <xs:attribute name="power_rail_ref" type="KebabIdType" use="optional"/>
+                  <xs:attribute name="depends_on_refs" type="KebabIdListType" use="optional"/>
+                  <xs:attribute name="required_configs" type="xs:string" use="optional"/>
+                  <xs:attribute name="hardware_condition" type="xs:string" use="optional"/>
+                  <xs:attribute name="dtb_state" type="DtbStateAttrType" use="optional"/>
+                  <xs:attribute name="gpio_or_control" type="xs:string" use="optional"/>
                   <xs:attribute name="notes" type="xs:string" use="optional"/>
                 </xs:complexType>
               </xs:element>
@@ -147,6 +296,7 @@
                     <xs:element name="required_systemd_knobs" type="StringListType"/>
                   </xs:sequence>
                   <xs:attribute name="topology" type="WatchdogTopologyType" use="required"/>
+                  <xs:attribute name="device" type="xs:string" use="optional"/>
                   <xs:attribute name="reset_persists_across_reboot" type="xs:boolean" use="required"/>
                   <xs:attribute name="i2c_bus_and_addr" type="xs:string" use="optional"/>
                 </xs:complexType>

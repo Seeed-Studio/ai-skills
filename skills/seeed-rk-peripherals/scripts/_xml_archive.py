@@ -216,7 +216,121 @@ def _parse_verification_transaction(root: ET.Element, ctx: str, errors: List[str
     }
 
 
-_FORBIDDEN_PINS_DT_ATTRS = ("dt_label", "dt_label_edge", "dt_binding_notes", "mux_group", "dt_pinctrl")
+_FORBIDDEN_PINS_DT_ATTRS = (
+    "dt_label",
+    "dt_label_edge",
+    "dt_label_overrides",
+    "dt_binding_notes",
+    "default_pinctrl",
+    "mux_group",
+    "dt_pinctrl",
+)
+_SOC_SILKSCREEN_RE = re.compile(r"\bJ\d+(?:[:/,-]\w+)?\b", re.IGNORECASE)
+_FIXED_RAIL_RE = re.compile(
+    r"dcin|sys[_-]s5|nldo[_-]s3|pldo[_-]s3|vdd[_-]rtc|poe[_-]12v|\b(?:emc|emi|esd|tvs)\b",
+    re.IGNORECASE,
+)
+
+
+def _parse_id_list(elem: ET.Element, name: str, ctx: str, errors: List[str]) -> List[str]:
+    raw = _opt_attr(elem, name, ctx, errors)
+    if not raw:
+        return []
+    out: List[str] = []
+    for tok in raw.split():
+        if not _core.KEBAB_RE.match(tok):
+            errors.append(f"{ctx}: attribute '{name}' token '{tok}' does not match {_core.KEBAB_RE.pattern}")
+        else:
+            out.append(tok)
+    return out
+
+
+def _parse_string_tokens(elem: ET.Element, name: str) -> List[str]:
+    raw = elem.attrib.get(name)
+    if not raw or not raw.strip():
+        return []
+    return raw.strip().split()
+
+
+def _parse_dt_label_attrs(
+    elem: ET.Element, ctx: str, errors: List[str], target: Dict[str, Any]
+) -> None:
+    import _dt_graph
+
+    dt_label = _opt_attr(elem, "dt_label", ctx, errors)
+    dt_label_edge = _opt_attr(elem, "dt_label_edge", ctx, errors)
+    dt_label_overrides = _opt_attr(elem, "dt_label_overrides", ctx, errors)
+    if dt_label is not None:
+        target["dt_label"] = dt_label
+    if dt_label_edge is not None:
+        target["dt_label_edge"] = dt_label_edge
+    if dt_label_overrides is not None:
+        for tok in dt_label_overrides.split():
+            if not _core.DT_LABEL_OVERRIDE_RE.match(tok):
+                errors.append(
+                    f"{ctx}: attribute 'dt_label_overrides' token '{tok}' must match branch:&label"
+                )
+        target["dt_label_overrides"] = dt_label_overrides
+    by_branch = _dt_graph.normalize_dt_labels(dt_label, dt_label_edge, dt_label_overrides)
+    if by_branch:
+        target["dt_label_by_branch"] = by_branch
+
+
+def _parse_dtb_state(elem: ET.Element, ctx: str, errors: List[str]) -> Optional[Dict[str, str]]:
+    raw = _opt_attr(elem, "dtb_state", ctx, errors)
+    if not raw:
+        return None
+    tokens = raw.split()
+    if len(tokens) == 1 and tokens[0] in _core.VALID_DTB_INIT_STATES:
+        return {"*": tokens[0]}
+    out: Dict[str, str] = {}
+    for tok in tokens:
+        if not _core.DTB_STATE_BRANCH_RE.match(tok):
+            errors.append(
+                f"{ctx}: invalid dtb_state token '{tok}'; expected bare state or branch:state"
+            )
+            continue
+        branch, state = tok.split(":", 1)
+        out[branch] = state
+    return out or None
+
+
+def _parse_required_configs(elem: ET.Element, ctx: str, errors: List[str]) -> List[str]:
+    raw = _opt_attr(elem, "required_configs", ctx, errors)
+    if not raw:
+        return []
+    out: List[str] = []
+    for tok in raw.split():
+        if not _core.KCONFIG_NAME_RE.match(tok):
+            errors.append(f"{ctx}: invalid required_configs token '{tok}' (expected CONFIG_*)")
+        else:
+            out.append(tok)
+    return out
+
+
+def _parse_shared_prereq_attrs(
+    elem: ET.Element, ctx: str, errors: List[str], target: Dict[str, Any]
+) -> None:
+    _parse_dt_label_attrs(elem, ctx, errors, target)
+    init_role = _opt_attr(elem, "init_role", ctx, errors, allowed=_core.VALID_INIT_ROLES)
+    if init_role is not None:
+        target["init_role"] = init_role
+    cref = _opt_attr(elem, "controller_ref", ctx, errors, pattern=_core.KEBAB_RE)
+    if cref is not None:
+        target["controller_ref"] = cref
+    prail = _opt_attr(elem, "power_rail_ref", ctx, errors, pattern=_core.KEBAB_RE)
+    if prail is not None:
+        target["power_rail_ref"] = prail
+    deps = _parse_id_list(elem, "depends_on_refs", ctx, errors)
+    if deps:
+        target["depends_on_refs"] = deps
+    rcfgs = _parse_required_configs(elem, ctx, errors)
+    if rcfgs:
+        target["required_configs"] = rcfgs
+    _copy_opt_attrs(target, elem, ("hardware_condition", "gpio_or_control", "notes"), ctx, errors)
+    dtb_state = _parse_dtb_state(elem, ctx, errors)
+    if dtb_state is not None:
+        target["dtb_state"] = dtb_state
 
 
 def _parse_alts(
@@ -299,10 +413,33 @@ def _parse_common_header(
 # ---------------------------------------------------------------------------
 
 
+def _check_soc_purity_static(root: ET.Element, rel_path: str, errors: List[str]) -> None:
+    """Enforce SoC-level purity in elements and attributes (XML comments exempt)."""
+    for elem in root.iter():
+        candidates: List[Tuple[str, str]] = []
+        if elem.text and elem.text.strip():
+            candidates.append((f"{rel_path}/<{elem.tag}>", elem.text.strip()))
+        for attr, val in elem.attrib.items():
+            if val and val.strip():
+                candidates.append((f"{rel_path}/<{elem.tag}>/@{attr}", val.strip()))
+        for where, val in candidates:
+            low = val.lower()
+            if "recomputer-" in low:
+                errors.append(f"{where}: SoC purity violation ('recomputer-' board leak in '{val}')")
+            if ".dtbo" in low:
+                errors.append(f"{where}: SoC purity violation ('.dtbo' board overlay leak in '{val}')")
+            m = _SOC_SILKSCREEN_RE.search(val)
+            if m:
+                errors.append(
+                    f"{where}: SoC purity violation (board connector silkscreen '{m.group(0)}' in '{val}')"
+                )
+
+
 def parse_and_validate_soc(path: Path, rel_path: str) -> Tuple[Optional[Dict[str, Any]], List[str]]:
     root, raw, errors = _load_xml_root(path, ("soc",))
     if root is None:
         return None, errors
+    _check_soc_purity_static(root, rel_path, errors)
     rec = _parse_common_header(root, rel_path, raw, errors)
     rec["name"] = _req_text(root, "name", rel_path, errors)
 
@@ -326,11 +463,48 @@ def parse_and_validate_soc(path: Path, rel_path: str) -> Tuple[Optional[Dict[str
             _copy_opt_attrs(
                 entry,
                 c,
-                ("compatible", "bus_hint", "max_freq_hz", "dma", "irq", "dt_label", "dt_label_edge", "dt_binding_notes", "notes"),
+                ("compatible", "bus_hint", "max_freq_hz", "dma", "irq", "dt_binding_notes", "notes"),
                 cctx,
                 errors,
             )
+            _parse_dt_label_attrs(c, cctx, errors, entry)
+            dp_tokens = _parse_string_tokens(c, "default_pinctrl")
+            if dp_tokens:
+                entry["default_pinctrl"] = dp_tokens
             controllers.append(entry)
+
+    pipelines: List[Dict[str, Any]] = []
+    pl_node = root.find("pipelines")
+    if pl_node is not None:
+        seen_pids: Set[str] = set()
+        for idx, p in enumerate(pl_node.findall("pipeline")):
+            pctx = f"{rel_path}/pipelines/pipeline[{idx}]"
+            pid = _req_attr(p, "id", pctx, errors, pattern=_core.KEBAB_RE)
+            if pid and pid in seen_pids:
+                errors.append(f"{pctx}: duplicate pipeline id '{pid}'")
+            seen_pids.add(pid)
+            pentry: Dict[str, Any] = {
+                "id": pid,
+                "interface": _req_attr(p, "interface", pctx, errors, allowed=_core.VALID_INTERFACES_SET),
+                "head_controller_ref": _req_attr(p, "head_controller_ref", pctx, errors, pattern=_core.KEBAB_RE),
+            }
+            _copy_opt_attrs(pentry, p, ("branch",), pctx, errors)
+            stages: List[Dict[str, Any]] = []
+            for sidx, st in enumerate(p.findall("stage")):
+                stctx = f"{pctx}/stage[{sidx}]"
+                sentry: Dict[str, Any] = {"role": _req_attr(st, "role", stctx, errors)}
+                _parse_dt_label_attrs(st, stctx, errors, sentry)
+                if "dt_label" not in sentry and "dt_label_overrides" not in sentry:
+                    errors.append(f"{stctx}: stage must define dt_label or dt_label_overrides")
+                _copy_opt_attrs(sentry, st, ("ports_hint",), stctx, errors)
+                sdp = _parse_string_tokens(st, "default_pinctrl")
+                if sdp:
+                    sentry["default_pinctrl"] = sdp
+                stages.append(sentry)
+            if not stages:
+                errors.append(f"{pctx}: <pipeline> must contain at least one <stage>")
+            pentry["stages"] = stages
+            pipelines.append(pentry)
 
     pads: List[Dict[str, Any]] = []
     pads_node = root.find("pads")
@@ -339,7 +513,7 @@ def parse_and_validate_soc(path: Path, rel_path: str) -> Tuple[Optional[Dict[str
     else:
         for idx, p in enumerate(pads_node.findall("pad")):
             pctx = f"{rel_path}/pads/pad[{idx}]"
-            pentry: Dict[str, Any] = {
+            pentry = {
                 "name": _req_attr(p, "name", pctx, errors),
                 "power_domain": _req_attr(p, "power_domain", pctx, errors),
                 "alts": _parse_alts(p, pctx, errors, include_soc_dt=True),
@@ -354,7 +528,7 @@ def parse_and_validate_soc(path: Path, rel_path: str) -> Tuple[Optional[Dict[str
         boot_and_wdt = {"boot_soc": _req_attr(bw, "boot_soc", bctx, errors, pattern=_core.BOOT_SOC_RE)}
         _copy_opt_attrs(boot_and_wdt, bw, ("internal_watchdog", "spl_loader", "notes"), bctx, errors)
 
-    rec.update({"controllers": controllers, "pads": pads, "boot_and_wdt": boot_and_wdt})
+    rec.update({"controllers": controllers, "pipelines": pipelines, "pads": pads, "boot_and_wdt": boot_and_wdt})
     return rec, errors
 
 
@@ -404,12 +578,17 @@ def _parse_system_traits(
         }
 
     def _parse_wdt(n: ET.Element, c: str) -> Dict[str, Any]:
-        topo = _req_attr(n, "topology", c, errors, allowed=_core.VALID_WATCHDOG_TOPOLOGIES)
+        raw_topo = _req_attr(n, "topology", c, errors, allowed=_core.VALID_WATCHDOG_TOPOLOGIES)
+        topo = "external_i2c_rtc_wdt" if raw_topo == "external_i2c_pcf8563t" else raw_topo
+        device = _opt_attr(n, "device", c, errors)
+        if raw_topo == "external_i2c_pcf8563t" and device is None:
+            device = "PCF8563T"
         i2c_ba = _opt_attr(n, "i2c_bus_and_addr", c, errors)
         if topo == "soc_internal" and i2c_ba is not None:
             errors.append(f"{c}: i2c_bus_and_addr must be omitted/null when topology is soc_internal")
         return {
             "topology": topo,
+            "device": device,
             "reset_persists_across_reboot": _core.parse_bool(
                 n.attrib.get("reset_persists_across_reboot"), "reset_persists_across_reboot", c, errors
             ),
@@ -462,7 +641,7 @@ def _parse_system_traits(
         ),
         "watchdog": _req_section(
             "watchdog",
-            {"topology": "soc_internal", "reset_persists_across_reboot": False, "i2c_bus_and_addr": None, "required_systemd_knobs": []},
+            {"topology": "soc_internal", "device": None, "reset_persists_across_reboot": False, "i2c_bus_and_addr": None, "required_systemd_knobs": []},
             _parse_wdt,
         ),
         "power_and_suspend": _req_section(
@@ -497,11 +676,11 @@ def parse_and_validate_board(path: Path, rel_path: str) -> Tuple[Optional[Dict[s
         ictx = f"{rel_path}/identity"
         al_node = ident_node.find("aliases")
         aliases = [a.text.strip() for a in (al_node.findall("alias") if al_node is not None else []) if a.text and a.text.strip()]
+        diff_node = ident_node.find("differentiator")
+        differentiator = diff_node.text.strip() if (diff_node is not None and diff_node.text and diff_node.text.strip()) else None
         nat_node = ident_node.find("not_applicable_to")
         not_applicable_to: List[Dict[str, Any]] = []
-        if nat_node is None:
-            errors.append(f"{ictx}: missing required <not_applicable_to> (INV-5)")
-        else:
+        if nat_node is not None:
             for b in nat_node.findall("board"):
                 if b.text and b.text.strip():
                     item: Dict[str, Any] = {"board": b.text.strip()}
@@ -512,7 +691,7 @@ def parse_and_validate_board(path: Path, rel_path: str) -> Tuple[Optional[Dict[s
                 else:
                     errors.append(f"{ictx}/not_applicable_to: empty <board> element")
             if not not_applicable_to:
-                errors.append(f"{ictx}/not_applicable_to: must list at least one sibling board (INV-5)")
+                errors.append(f"{ictx}/not_applicable_to: <not_applicable_to> must contain at least one <board> when present")
         identity = {
             "commercial_name": _req_text(ident_node, "commercial_name", ictx, errors),
             "vendor": _req_text(ident_node, "vendor", ictx, errors, pattern=_core.KEBAB_RE),
@@ -520,6 +699,8 @@ def parse_and_validate_board(path: Path, rel_path: str) -> Tuple[Optional[Dict[s
             "aliases": aliases,
             "not_applicable_to": not_applicable_to,
         }
+        if differentiator is not None:
+            identity["differentiator"] = differentiator
 
     onboard_occupied: List[Dict[str, Any]] = []
     occ_node = root.find("onboard_occupied")
@@ -534,8 +715,8 @@ def parse_and_validate_board(path: Path, rel_path: str) -> Tuple[Optional[Dict[s
                 "device": _req_attr(item, "device", octx, errors),
                 "reason": _req_attr(item, "reason", octx, errors),
             }
-            _copy_opt_attrs(entry, item, ("controller_ref",), octx, errors, pattern=_core.KEBAB_RE)
             _copy_opt_attrs(entry, item, ("address",), octx, errors)
+            _parse_shared_prereq_attrs(item, octx, errors, entry)
             onboard_occupied.append(entry)
 
     onboard_controls: List[Dict[str, Any]] = []
@@ -554,6 +735,86 @@ def parse_and_validate_board(path: Path, rel_path: str) -> Tuple[Optional[Dict[s
             _copy_opt_attrs(entry, c, ("gpio_or_node", "active_state", "notes"), cctx, errors)
             onboard_controls.append(entry)
 
+    slot_allocations: List[Dict[str, Any]] = []
+    sa_node = root.find("slot_allocations")
+    if sa_node is not None:
+        for idx, alloc in enumerate(sa_node.findall("allocation")):
+            actx = f"{rel_path}/slot_allocations/allocation[{idx}]"
+            aentry: Dict[str, Any] = {
+                "pool": _req_attr(alloc, "pool", actx, errors),
+                "slot": _req_attr(alloc, "slot", actx, errors),
+                "status": _req_attr(alloc, "status", actx, errors, allowed=_core.VALID_SLOT_STATUSES),
+            }
+            _copy_opt_attrs(aentry, alloc, ("owner_connector_ref",), actx, errors, pattern=_core.KEBAB_RE)
+            _copy_opt_attrs(aentry, alloc, ("owner_dt_label", "notes"), actx, errors)
+            slot_allocations.append(aentry)
+
+    power_rails: List[Dict[str, Any]] = []
+    pr_node = root.find("power_rails")
+    if pr_node is not None:
+        for idx, rail in enumerate(pr_node.findall("rail")):
+            rctx = f"{rel_path}/power_rails/rail[{idx}]"
+            rid = _req_attr(rail, "id", rctx, errors, pattern=_core.KEBAB_RE)
+            cat = _req_attr(rail, "category", rctx, errors, allowed=_core.VALID_POWER_RAIL_CATEGORIES)
+            rentry: Dict[str, Any] = {"id": rid, "category": cat}
+            _copy_opt_attrs(
+                rentry,
+                rail,
+                ("domain", "voltage", "voltage_range_mv", "enable_gpio", "active_state", "suspend_policy", "shared_connectors"),
+                rctx,
+                errors,
+            )
+            _copy_opt_attrs(rentry, rail, ("pmic_ref",), rctx, errors, pattern=_core.KEBAB_RE)
+            _parse_shared_prereq_attrs(rail, rctx, errors, rentry)
+
+            # AD-11 fixed-rail / passive EMC exclusion guard
+            for check_field in ("id", "dt_label", "dt_label_edge", "domain"):
+                cval = rentry.get(check_field)
+                if cval and _FIXED_RAIL_RE.search(cval):
+                    errors.append(
+                        f"{rctx}: AD-11 violation: '{check_field}={cval}' matches excluded fixed power or EMC/EMI rail"
+                    )
+            if cat == "dvfs":
+                if not rentry.get("domain") or not rentry.get("pmic_ref"):
+                    errors.append(f"{rctx}: dvfs rail must specify both @domain and @pmic_ref")
+            elif cat == "peripheral_switched":
+                has_sw = any(
+                    rentry.get(k)
+                    for k in ("enable_gpio", "dt_label", "dt_label_edge", "dt_label_overrides", "suspend_policy")
+                )
+                if not has_sw:
+                    errors.append(
+                        f"{rctx}: peripheral_switched rail must specify at least one software-control marker "
+                        "(enable_gpio, dt_label, dt_label_edge, dt_label_overrides, or suspend_policy)"
+                    )
+            power_rails.append(rentry)
+
+    board_clocks: List[Dict[str, Any]] = []
+    bc_node = root.find("board_clocks")
+    if bc_node is not None:
+        for idx, clk in enumerate(bc_node.findall("clock")):
+            kctx = f"{rel_path}/board_clocks/clock[{idx}]"
+            kentry: Dict[str, Any] = {
+                "id": _req_attr(clk, "id", kctx, errors, pattern=_core.KEBAB_RE),
+                "kind": _req_attr(clk, "kind", kctx, errors, allowed=_core.VALID_BOARD_CLOCK_KINDS),
+            }
+            _copy_opt_attrs(kentry, clk, ("freq_hz",), kctx, errors)
+            _parse_shared_prereq_attrs(clk, kctx, errors, kentry)
+            board_clocks.append(kentry)
+
+    board_bridges: List[Dict[str, Any]] = []
+    bb_node = root.find("board_bridges")
+    if bb_node is not None:
+        for idx, br in enumerate(bb_node.findall("bridge")):
+            bctx = f"{rel_path}/board_bridges/bridge[{idx}]"
+            bentry: Dict[str, Any] = {
+                "id": _req_attr(br, "id", bctx, errors, pattern=_core.KEBAB_RE),
+                "init_role": _req_attr(br, "init_role", bctx, errors, allowed=_core.VALID_INIT_ROLES),
+                "device": _req_attr(br, "device", bctx, errors),
+            }
+            _parse_shared_prereq_attrs(br, bctx, errors, bentry)
+            board_bridges.append(bentry)
+
     st_node = root.find("system_traits")
     if st_node is None:
         errors.append(f"{rel_path}: missing required <system_traits>")
@@ -566,6 +827,10 @@ def parse_and_validate_board(path: Path, rel_path: str) -> Tuple[Optional[Dict[s
             "identity": identity,
             "onboard_occupied": onboard_occupied,
             "onboard_controls": onboard_controls,
+            "slot_allocations": slot_allocations,
+            "power_rails": power_rails,
+            "board_clocks": board_clocks,
+            "board_bridges": board_bridges,
             "system_traits": system_traits,
         }
     )
@@ -610,11 +875,38 @@ def _parse_header_pins(hp_node: ET.Element, cctx: str, errors: List[str]) -> Lis
     return header_pins
 
 
+def _parse_control_signals(parent: ET.Element, ctx: str, errors: List[str]) -> List[Dict[str, Any]]:
+    cs_node = parent.find("control_signals")
+    if cs_node is None:
+        return []
+    signals: List[Dict[str, Any]] = []
+    for idx, sig in enumerate(cs_node.findall("signal")):
+        sctx = f"{ctx}/control_signals/signal[{idx}]"
+        entry: Dict[str, Any] = {
+            "name": _req_attr(sig, "name", sctx, errors),
+            "role": _req_attr(sig, "role", sctx, errors, allowed=_core.VALID_CONTROL_SIGNAL_ROLES),
+            "active_state": _req_attr(sig, "active_state", sctx, errors, allowed=_core.VALID_CONTROL_ACTIVE_STATES),
+        }
+        _copy_opt_attrs(entry, sig, ("soc_pad", "expander_ref", "expander_line", "dt_ref", "notes"), sctx, errors)
+        signals.append(entry)
+    return signals
+
+
 def _parse_fpc_spec(fpc_node: ET.Element, cctx: str, errors: List[str]) -> Dict[str, Any]:
     fctx = f"{cctx}/fpc_spec"
     spec: Dict[str, Any] = {}
     _copy_opt_attrs(spec, fpc_node, ("lanes", "mclk"), fctx, errors)
-    _copy_opt_attrs(spec, fpc_node, ("i2c_controller_ref",), fctx, errors, pattern=_core.KEBAB_RE)
+    _copy_opt_attrs(spec, fpc_node, ("i2c_controller_ref", "clock_ref"), fctx, errors, pattern=_core.KEBAB_RE)
+    pl_refs = _parse_id_list(fpc_node, "pipeline_ref", fctx, errors)
+    if pl_refs:
+        spec["pipeline_ref"] = pl_refs
+    dp_tokens = _parse_string_tokens(fpc_node, "default_pinctrl")
+    if dp_tokens:
+        spec["default_pinctrl"] = dp_tokens
+    sec_ctrls = _parse_id_list(fpc_node, "secondary_controller_refs", fctx, errors)
+    if sec_ctrls:
+        spec["secondary_controller_refs"] = sec_ctrls
+
     fpc_pins: List[Dict[str, Any]] = []
     fp_node = fpc_node.find("fpc_pins")
     if fp_node is not None:
@@ -624,10 +916,25 @@ def _parse_fpc_spec(fpc_node: ET.Element, cctx: str, errors: List[str]) -> Dict[
             if pnum is None or pnum <= 0:
                 errors.append(f"{pctx}: pin 'number' must be a positive integer")
             pentry: Dict[str, Any] = {"number": pnum or 0, "name": _req_attr(p, "name", pctx, errors)}
-            _copy_opt_attrs(pentry, p, ("net", "role", "voltage", "notes"), pctx, errors)
+            _copy_opt_attrs(
+                pentry,
+                p,
+                ("net", "role", "voltage", "soc_pad", "expander_ref", "expander_line", "notes"),
+                pctx,
+                errors,
+            )
             _copy_opt_attrs(pentry, p, ("controller_ref",), pctx, errors, pattern=_core.KEBAB_RE)
+            srole = _opt_attr(p, "signal_role", pctx, errors, allowed=_core.VALID_CONTROL_SIGNAL_ROLES)
+            if srole is not None:
+                pentry["signal_role"] = srole
+            astate = _opt_attr(p, "active_state", pctx, errors, allowed=_core.VALID_CONTROL_ACTIVE_STATES)
+            if astate is not None:
+                pentry["active_state"] = astate
             fpc_pins.append(pentry)
     spec["fpc_pins"] = fpc_pins
+    csigs = _parse_control_signals(fpc_node, fctx, errors)
+    if csigs:
+        spec["control_signals"] = csigs
     spec["control_gpios"] = _parse_string_list(fpc_node, "control_gpios", False, fctx, errors)
     return spec
 
@@ -646,10 +953,22 @@ def _parse_slot_spec(slot_node: ET.Element, cctx: str, errors: List[str]) -> Dic
             bentry: Dict[str, Any] = {
                 "interface": _req_attr(b, "interface", bctx, errors, allowed=_core.VALID_INTERFACES_SET)
             }
-            _copy_opt_attrs(bentry, b, ("controller_ref",), bctx, errors, pattern=_core.KEBAB_RE)
+            _copy_opt_attrs(bentry, b, ("controller_ref", "clock_ref"), bctx, errors, pattern=_core.KEBAB_RE)
             _copy_opt_attrs(bentry, b, ("lanes", "bus_hint", "notes"), bctx, errors)
+            pl_refs = _parse_id_list(b, "pipeline_ref", bctx, errors)
+            if pl_refs:
+                bentry["pipeline_ref"] = pl_refs
+            dp_tokens = _parse_string_tokens(b, "default_pinctrl")
+            if dp_tokens:
+                bentry["default_pinctrl"] = dp_tokens
+            sec_ctrls = _parse_id_list(b, "secondary_controller_refs", bctx, errors)
+            if sec_ctrls:
+                bentry["secondary_controller_refs"] = sec_ctrls
             buses.append(bentry)
     spec["buses"] = buses
+    csigs = _parse_control_signals(slot_node, sctx, errors)
+    if csigs:
+        spec["control_signals"] = csigs
     spec["control_gpios"] = _parse_string_list(slot_node, "control_gpios", False, sctx, errors)
     swnode = slot_node.find("dip_switches")
     spec["dip_switches"] = [
@@ -681,6 +1000,7 @@ def _parse_connector(c: ET.Element, cctx: str, errors: List[str]) -> Dict[str, A
             rentry["max_current_ma"] = mc
         if "switched" in r.attrib:
             rentry["switched"] = _core.parse_bool(r.attrib.get("switched"), "switched", rctx, errors)
+        _copy_opt_attrs(rentry, r, ("rail_ref",), rctx, errors, pattern=_core.KEBAB_RE)
         _copy_opt_attrs(rentry, r, ("notes",), rctx, errors)
         power_rails.append(rentry)
 
@@ -694,6 +1014,9 @@ def _parse_connector(c: ET.Element, cctx: str, errors: List[str]) -> Dict[str, A
             "type": _req_attr(a, "type", actx, errors),
         }
         _copy_opt_attrs(aentry, a, ("voltage_side_a", "voltage_side_b", "max_freq_hz", "direction", "notes"), actx, errors)
+        brefs = _parse_id_list(a, "board_resource_ref", actx, errors)
+        if brefs:
+            aentry["board_resource_ref"] = brefs
         active_constraints.append(aentry)
 
     conn_obj: Dict[str, Any] = {
@@ -705,6 +1028,9 @@ def _parse_connector(c: ET.Element, cctx: str, errors: List[str]) -> Dict[str, A
         "active_path_constraints": active_constraints,
     }
     _copy_opt_attrs(conn_obj, c, ("silkscreen", "pitch_mm", "voltage_nominal"), cctx, errors)
+    prereq_refs = _parse_id_list(c, "prerequisite_refs", cctx, errors)
+    if prereq_refs:
+        conn_obj["prerequisite_refs"] = prereq_refs
     pc = _core.parse_opt_int(c.attrib.get("pin_count"), "pin_count", cctx, errors)
     if pc is not None:
         conn_obj["pin_count"] = pc
@@ -731,8 +1057,20 @@ def _parse_connector(c: ET.Element, cctx: str, errors: List[str]) -> Dict[str, A
     if port_node is not None:
         pctx = f"{cctx}/port_spec"
         port_spec: Dict[str, Any] = {}
-        _copy_opt_attrs(port_spec, port_node, ("controller_ref",), pctx, errors, pattern=_core.KEBAB_RE)
+        _copy_opt_attrs(port_spec, port_node, ("controller_ref", "clock_ref"), pctx, errors, pattern=_core.KEBAB_RE)
         _copy_opt_attrs(port_spec, port_node, ("hub_or_phy", "shared_with", "max_capability", "notes"), pctx, errors)
+        pl_refs = _parse_id_list(port_node, "pipeline_ref", pctx, errors)
+        if pl_refs:
+            port_spec["pipeline_ref"] = pl_refs
+        dp_tokens = _parse_string_tokens(port_node, "default_pinctrl")
+        if dp_tokens:
+            port_spec["default_pinctrl"] = dp_tokens
+        sec_ctrls = _parse_id_list(port_node, "secondary_controller_refs", pctx, errors)
+        if sec_ctrls:
+            port_spec["secondary_controller_refs"] = sec_ctrls
+        csigs = _parse_control_signals(port_node, pctx, errors)
+        if csigs:
+            port_spec["control_signals"] = csigs
         conn_obj["port_spec"] = port_spec
 
     return conn_obj
@@ -890,6 +1228,82 @@ def parse_and_validate_stack(path: Path, rel_path: str) -> Tuple[Optional[Dict[s
     return rec, errors
 
 
+def _parse_kernel_configs(
+    parent: ET.Element, ctx: str, errors: List[str], *, required: bool = False
+) -> List[Dict[str, Any]]:
+    kc_node = parent.find("kernel_configs")
+    if kc_node is None:
+        if required:
+            errors.append(f"{ctx}: missing required <kernel_configs>")
+        return []
+    kernel_configs: List[Dict[str, Any]] = []
+    seen_kconfigs: Set[str] = set()
+    for idx, cfg in enumerate(kc_node.findall("config")):
+        kctx = f"{ctx}/kernel_configs/config[{idx}]"
+        kname = _req_attr(cfg, "name", kctx, errors, pattern=_core.KCONFIG_NAME_RE)
+        if kname and kname in seen_kconfigs:
+            errors.append(f"{kctx}: duplicate kernel config '{kname}'")
+        seen_kconfigs.add(kname)
+        kentry: Dict[str, Any] = {
+            "name": kname,
+            "state": _req_attr(cfg, "state", kctx, errors, allowed=_core.VALID_KCONFIG_STATES),
+        }
+        cat = _opt_attr(cfg, "category", kctx, errors, allowed=_core.VALID_KCONFIG_CATEGORIES)
+        if cat is not None:
+            kentry["category"] = cat
+        _copy_opt_attrs(kentry, cfg, ("note",), kctx, errors)
+        kernel_configs.append(kentry)
+    return kernel_configs
+
+
+def _parse_available_overlays(doc_node: ET.Element, dctx: str, errors: List[str]) -> List[Any]:
+    av_node = doc_node.find("available_overlays")
+    if av_node is None:
+        return []
+    out: List[Any] = []
+    for idx, child in enumerate(av_node):
+        if child.tag == "item":
+            if child.text and child.text.strip():
+                out.append(child.text.strip())
+            else:
+                errors.append(f"{dctx}/available_overlays: empty <item>")
+        elif child.tag == "overlay":
+            octx = f"{dctx}/available_overlays/overlay[{idx}]"
+            entry: Dict[str, Any] = {
+                "name": _req_attr(child, "name", octx, errors),
+            }
+            _copy_opt_attrs(entry, child, ("short_name", "purpose"), octx, errors)
+            tconns = _opt_attr(child, "target_connectors", octx, errors)
+            if tconns is not None:
+                entry["target_connectors"] = [t for t in re.split(r"[\s,]+", tconns) if t]
+            tifaces = _opt_attr(child, "interfaces", octx, errors)
+            if tifaces is not None:
+                iface_list: List[str] = []
+                for itok in re.split(r"[\s,]+", tifaces):
+                    if not itok:
+                        continue
+                    if itok not in ("all", "*") and itok not in _core.VALID_INTERFACES_SET:
+                        errors.append(f"{octx}: invalid interface '{itok}' in @interfaces")
+                    else:
+                        iface_list.append(itok)
+                entry["interfaces"] = iface_list
+            out.append(entry)
+        else:
+            errors.append(f"{dctx}/available_overlays: unexpected child <{child.tag}>")
+    return out
+
+
+def parse_and_validate_kernel_profile(path: Path, rel_path: str) -> Tuple[Optional[Dict[str, Any]], List[str]]:
+    root, raw, errors = _load_xml_root(path, ("kernel_profile",))
+    if root is None:
+        return None, errors
+    rec = _parse_common_header(root, rel_path, raw, errors)
+    rec["family"] = _req_attr(root, "family", rel_path, errors)
+    rec["branch"] = _req_attr(root, "branch", rel_path, errors)
+    rec["kernel_configs"] = _parse_kernel_configs(root, rel_path, errors, required=True)
+    return rec, errors
+
+
 def parse_and_validate_image(path: Path, rel_path: str) -> Tuple[Optional[Dict[str, Any]], List[str]]:
     root, raw, errors = _load_xml_root(path, ("image",))
     if root is None:
@@ -897,6 +1311,9 @@ def parse_and_validate_image(path: Path, rel_path: str) -> Tuple[Optional[Dict[s
     rec = _parse_common_header(root, rel_path, raw, errors)
     rec["board_ref"] = _req_attr(root, "board_ref", rel_path, errors, pattern=_core.KEBAB_RE)
     rec["branch"] = _req_attr(root, "branch", rel_path, errors)
+    kpref = _opt_attr(root, "kernel_profile_ref", rel_path, errors, pattern=_core.KEBAB_RE)
+    if kpref is not None:
+        rec["kernel_profile_ref"] = kpref
     for tag in ("kernel_version", "armbian_version", "fdt_file", "overlay_prefix"):
         rec[tag] = _req_text(root, tag, rel_path, errors)
     for tag in ("default_overlays", "preinstalled_packages", "system_policies"):
@@ -924,29 +1341,15 @@ def parse_and_validate_image(path: Path, rel_path: str) -> Tuple[Optional[Dict[s
             "user_overlay_dir": _opt_attr(doc_node, "user_overlay_dir", dctx, errors) or "/boot/overlay-user",
             "env_file": _opt_attr(doc_node, "env_file", dctx, errors) or "/boot/armbianEnv.txt",
             "env_key": _opt_attr(doc_node, "env_key", dctx, errors) or "user_overlays",
+            "builtin_env_key": _opt_attr(doc_node, "builtin_env_key", dctx, errors) or "overlays",
+            "builtin_prefix_rule": _opt_attr(doc_node, "builtin_prefix_rule", dctx, errors)
+            or "try_prefix_in_order_then_full_name",
             "helper_cmd": _opt_attr(doc_node, "helper_cmd", dctx, errors) or "armbian-add-overlay",
             "requires_headers_for_includes": req_headers,
-            "available_overlays": _parse_string_list(doc_node, "available_overlays", False, dctx, errors),
+            "available_overlays": _parse_available_overlays(doc_node, dctx, errors),
         }
     rec["dt_overlay_contract"] = dt_overlay_contract
-
-    kc_node = root.find("kernel_configs")
-    kernel_configs: List[Dict[str, Any]] = []
-    if kc_node is not None:
-        seen_kconfigs: Set[str] = set()
-        for idx, cfg in enumerate(kc_node.findall("config")):
-            kctx = f"{rel_path}/kernel_configs/config[{idx}]"
-            kname = _req_attr(cfg, "name", kctx, errors, pattern=_core.KCONFIG_NAME_RE)
-            if kname and kname in seen_kconfigs:
-                errors.append(f"{kctx}: duplicate kernel config '{kname}'")
-            seen_kconfigs.add(kname)
-            kentry: Dict[str, Any] = {
-                "name": kname,
-                "state": _req_attr(cfg, "state", kctx, errors, allowed=_core.VALID_KCONFIG_STATES),
-            }
-            _copy_opt_attrs(kentry, cfg, ("note",), kctx, errors)
-            kernel_configs.append(kentry)
-    rec["kernel_configs"] = kernel_configs
+    rec["kernel_configs"] = _parse_kernel_configs(root, rel_path, errors, required=False)
     return rec, errors
 
 
@@ -1004,12 +1407,38 @@ def parse_and_validate_verified(path: Path, rel_path: str) -> Tuple[Optional[Dic
 # ---------------------------------------------------------------------------
 
 
+def _iter_soc_strings(obj: Any) -> List[str]:
+    out: List[str] = []
+    if isinstance(obj, str):
+        out.append(obj)
+    elif isinstance(obj, list):
+        for x in obj:
+            out.extend(_iter_soc_strings(x))
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            if k in ("_file", "_sha256", "id"):
+                continue
+            out.extend(_iter_soc_strings(v))
+    return out
+
+
 def _validate_soc_and_board_refs(
     socs: Dict[str, Dict[str, Any]],
     boards: Dict[str, Dict[str, Any]],
     soc_ctrl_ids: Dict[str, Set[str]],
     errors: List[str],
 ) -> None:
+    import _dt_graph
+
+    board_leak_patterns: List[Tuple[str, re.Pattern]] = []
+    for bid, board in boards.items():
+        board_leak_patterns.append(
+            (bid, re.compile(rf"(?<![a-z0-9-]){re.escape(bid.lower())}(?![a-z0-9-])"))
+        )
+        cname = board.get("identity", {}).get("commercial_name", "").strip()
+        if cname:
+            board_leak_patterns.append((cname, re.compile(re.escape(cname.lower()))))
+
     for sid, soc in socs.items():
         valid_ctrls = soc_ctrl_ids[sid]
         for pad in soc["pads"]:
@@ -1019,12 +1448,26 @@ def _validate_soc_and_board_refs(
                     errors.append(
                         f"{soc['_file']}: pad '{pad['name']}' alt '{alt['fn']}' references unknown controller '{cref}'"
                     )
+        for pl in soc.get("pipelines", []):
+            hcref = pl.get("head_controller_ref")
+            if hcref and hcref not in valid_ctrls:
+                errors.append(
+                    f"{soc['_file']}: pipeline '{pl['id']}' references unknown head_controller_ref '{hcref}'"
+                )
+        if board_leak_patterns:
+            soc_strings = _iter_soc_strings(soc)
+            for s in soc_strings:
+                low = s.lower()
+                for leak_label, pat in board_leak_patterns:
+                    if pat.search(low):
+                        errors.append(
+                            f"{soc['_file']}: SoC purity violation (archived board leak '{leak_label}' in '{s}')"
+                        )
+                        break
 
-    boards_by_soc: Dict[str, List[str]] = {}
     for bid, board in boards.items():
         ctx = board["_file"]
         soc_ref = board["identity"].get("soc_ref", "")
-        boards_by_soc.setdefault(soc_ref, []).append(bid)
         soc_known = soc_ref in socs
         if not soc_known:
             errors.append(f"{ctx}: board references unknown soc_ref '{soc_ref}'")
@@ -1032,23 +1475,16 @@ def _validate_soc_and_board_refs(
         else:
             valid_ctrls = soc_ctrl_ids[soc_ref]
 
-        for label, items in (("onboard_occupied", board["onboard_occupied"]), ("onboard_controls", board["onboard_controls"])):
-            for item in items:
-                cref = item.get("controller_ref")
-                if cref and soc_known and cref not in valid_ctrls:
-                    errors.append(f"{ctx}: {label} '{item['id']}' references unknown controller '{cref}'")
+        for nat in board["identity"].get("not_applicable_to", []):
+            if nat.get("board") == bid:
+                errors.append(f"{ctx}: <not_applicable_to> cannot list self board '{bid}'")
 
-    for soc_ref, bids in boards_by_soc.items():
-        if len(bids) <= 1:
-            continue
-        for bid in bids:
-            nat_names = {item["board"] for item in boards[bid]["identity"].get("not_applicable_to", [])}
-            for sibling in bids:
-                if sibling != bid and sibling not in nat_names:
-                    errors.append(
-                        f"{boards[bid]['_file']}: sibling board '{sibling}' sharing soc '{soc_ref}' "
-                        "must be listed in <not_applicable_to> (INV-5)"
-                    )
+        _dt_graph.validate_board_resource_graph(board, valid_ctrls, soc_known, errors)
+        resources = _dt_graph.collect_board_resources(board)
+        for rail in board.get("power_rails", []):
+            pmic = rail.get("pmic_ref")
+            if pmic and pmic not in resources:
+                errors.append(f"{ctx}: power_rail '{rail['id']}' pmic_ref '{pmic}' references unknown board resource")
 
 
 def _validate_pins_refs(
@@ -1058,20 +1494,56 @@ def _validate_pins_refs(
     pins_by_board_rev: Dict[Tuple[str, str], Dict[str, Any]],
     errors: List[str],
 ) -> None:
+    import _dt_graph
+
+    soc_pipeline_ids = {
+        sid: {p["id"] for p in s.get("pipelines", [])} for sid, s in socs.items()
+    }
+    board_conn_ids: Dict[str, Set[str]] = {}
+    for (bref, _rev), prec in pins_by_board_rev.items():
+        board_conn_ids.setdefault(bref, set()).update(c["id"] for c in prec["connectors"])
+
+    for bid, board in boards.items():
+        all_conns = board_conn_ids.get(bid, set())
+        for alloc in board.get("slot_allocations", []):
+            ocref = alloc.get("owner_connector_ref")
+            if ocref and all_conns and ocref not in all_conns:
+                errors.append(
+                    f"{board['_file']}: slot_allocation ({alloc['pool']}:{alloc['slot']}) references unknown connector '{ocref}'"
+                )
+
     for (bref, _rev), prec in pins_by_board_rev.items():
         ctx = prec["_file"]
         soc_known = False
+        board_resources: Dict[str, Dict[str, Any]] = {}
+        board_rail_ids: Set[str] = set()
+        board_clock_ids: Set[str] = set()
         if bref not in boards:
             errors.append(f"{ctx}: pins references unknown board_ref '{bref}'")
             valid_ctrls: Set[str] = set()
+            valid_pipelines: Set[str] = set()
         else:
-            soc_ref = boards[bref]["identity"].get("soc_ref", "")
+            bobj = boards[bref]
+            soc_ref = bobj["identity"].get("soc_ref", "")
             soc_known = soc_ref in socs
             valid_ctrls = soc_ctrl_ids.get(soc_ref, set())
+            valid_pipelines = soc_pipeline_ids.get(soc_ref, set())
+            board_resources = _dt_graph.collect_board_resources(bobj)
+            board_rail_ids = {r["id"] for r in bobj.get("power_rails", []) if r.get("id")}
+            board_clock_ids = {c["id"] for c in bobj.get("board_clocks", []) if c.get("id")}
 
         def _check_ctrl(cref: Optional[str], where: str) -> None:
             if cref and soc_known and cref not in valid_ctrls:
                 errors.append(f"{ctx}: {where} references unknown controller '{cref}'")
+
+        def _check_pipelines(pids: List[str], where: str) -> None:
+            for pid in pids:
+                if soc_known and pid not in valid_pipelines:
+                    errors.append(f"{ctx}: {where} references unknown pipeline '{pid}'")
+
+        def _check_clock(cid_ref: Optional[str], where: str) -> None:
+            if cid_ref and bref in boards and cid_ref not in board_clock_ids and cid_ref not in board_resources:
+                errors.append(f"{ctx}: {where} references unknown clock_ref '{cid_ref}'")
 
         conn_ids = {c["id"] for c in prec["connectors"]}
         cg_ids = {cg["id"] for cg in prec["conflict_groups"]}
@@ -1086,6 +1558,21 @@ def _validate_pins_refs(
 
         for conn in prec["connectors"]:
             cid = conn["id"]
+            if bref in boards:
+                for pr_id in conn.get("prerequisite_refs", []):
+                    if pr_id not in board_resources:
+                        errors.append(f"{ctx}: connector '{cid}' prerequisite_refs references unknown resource '{pr_id}'")
+                for prail in conn.get("power_rails", []):
+                    rref = prail.get("rail_ref")
+                    if rref and rref not in board_rail_ids:
+                        errors.append(f"{ctx}: connector '{cid}' rail '{prail['name']}' references unknown board power_rail '{rref}'")
+                for ac in conn.get("active_path_constraints", []):
+                    for bref_id in ac.get("board_resource_ref", []):
+                        if bref_id not in board_resources:
+                            errors.append(
+                                f"{ctx}: connector '{cid}' constraint '{ac['id']}' board_resource_ref references unknown resource '{bref_id}'"
+                            )
+
             ac_ids = {ac["id"] for ac in conn.get("active_path_constraints", [])}
             for pin in conn.get("header_pins", []):
                 _check_ctrl(pin.get("controller_ref"), f"connector '{cid}' pin {pin['number']}")
@@ -1098,12 +1585,25 @@ def _validate_pins_refs(
             fpc = conn.get("fpc_spec")
             if fpc:
                 _check_ctrl(fpc.get("i2c_controller_ref"), f"connector '{cid}' fpc_spec")
+                for sc in fpc.get("secondary_controller_refs", []):
+                    _check_ctrl(sc, f"connector '{cid}' fpc_spec secondary_controller_refs")
+                _check_pipelines(fpc.get("pipeline_ref", []), f"connector '{cid}' fpc_spec")
+                _check_clock(fpc.get("clock_ref"), f"connector '{cid}' fpc_spec")
                 for fp in fpc.get("fpc_pins", []):
                     _check_ctrl(fp.get("controller_ref"), f"connector '{cid}' fpc_spec pin {fp['number']}")
             for bus in (conn.get("slot_spec") or {}).get("buses", []):
                 _check_ctrl(bus.get("controller_ref"), f"connector '{cid}' slot_spec bus")
+                for sc in bus.get("secondary_controller_refs", []):
+                    _check_ctrl(sc, f"connector '{cid}' slot_spec bus secondary_controller_refs")
+                _check_pipelines(bus.get("pipeline_ref", []), f"connector '{cid}' slot_spec bus")
+                _check_clock(bus.get("clock_ref"), f"connector '{cid}' slot_spec bus")
             if conn.get("port_spec"):
-                _check_ctrl(conn["port_spec"].get("controller_ref"), f"connector '{cid}' port_spec")
+                port = conn["port_spec"]
+                _check_ctrl(port.get("controller_ref"), f"connector '{cid}' port_spec")
+                for sc in port.get("secondary_controller_refs", []):
+                    _check_ctrl(sc, f"connector '{cid}' port_spec secondary_controller_refs")
+                _check_pipelines(port.get("pipeline_ref", []), f"connector '{cid}' port_spec")
+                _check_clock(port.get("clock_ref"), f"connector '{cid}' port_spec")
 
 
 def _validate_periph_image_verified_refs(
@@ -1112,11 +1612,14 @@ def _validate_periph_image_verified_refs(
     errors: List[str],
     warnings: List[str],
 ) -> None:
+    import _dt_graph
+
     boards = archive["boards"]
     pins_by_board_rev = archive["pins_by_board_rev"]
     peripherals = archive["peripherals"]
     stacks = archive["stacks"]
     images = archive["images"]
+    kernel_profiles = archive.get("kernel_profiles", {})
 
     for periph in peripherals.values():
         ctx = periph["_file"]
@@ -1137,12 +1640,35 @@ def _validate_periph_image_verified_refs(
                 if board_cids and econn not in board_cids:
                     errors.append(f"{ctx}: peripheral exclusion references unknown connector '{econn}' on board '{eb}'")
 
-    for img in images.values():
-        if img["board_ref"] not in boards:
-            errors.append(f"{img['_file']}: image references unknown board_ref '{img['board_ref']}'")
+    board_req_configs: Dict[str, List[Tuple[str, str]]] = {}
+    for bid, bobj in boards.items():
+        reqs: List[Tuple[str, str]] = []
+        for rid, res in _dt_graph.collect_board_resources(bobj).items():
+            for cfg in res.get("required_configs", []):
+                reqs.append((rid, cfg))
+        board_req_configs[bid] = reqs
 
-    for key in ("socs", "boards", "pins_by_board_rev", "peripherals", "stacks", "images"):
-        for rec in archive[key].values():
+    for img in images.values():
+        bref = img["board_ref"]
+        if bref not in boards:
+            errors.append(f"{img['_file']}: image references unknown board_ref '{bref}'")
+        kpref = img.get("kernel_profile_ref")
+        if kpref and kpref not in kernel_profiles:
+            errors.append(f"{img['_file']}: image references unknown kernel_profile_ref '{kpref}'")
+        else:
+            effective_img = _core.merge_image_with_profile(img, kernel_profiles)
+            eff_cfgs = effective_img.get("kernel_configs", [])
+            if eff_cfgs and bref in board_req_configs:
+                declared_names = {c["name"] for c in eff_cfgs}
+                for rid, req_cfg in board_req_configs[bref]:
+                    if req_cfg not in declared_names:
+                        errors.append(
+                            f"{img['_file']}: board '{bref}' resource '{rid}' requires '{req_cfg}', "
+                            "which is missing from effective merged kernel_configs"
+                        )
+
+    for key in ("socs", "boards", "pins_by_board_rev", "peripherals", "stacks", "kernel_profiles", "images"):
+        for rec in archive.get(key, {}).values():
             for dep in rec.get("depends_on", []):
                 if dep["ref"] not in sha_by_ref:
                     errors.append(f"{rec['_file']}: depends_on references unknown ref '{dep['ref']}'")
@@ -1167,6 +1693,19 @@ def _validate_periph_image_verified_refs(
             errors.append(f"{ctx}: verified binding references unknown peripheral_ref '{pref}'")
         if sref and sref not in stacks:
             errors.append(f"{ctx}: verified binding references unknown stack_ref '{sref}'")
+
+        # Transitive kernel_profile dependency check
+        if iref in images and images[iref].get("kernel_profile_ref"):
+            kpref = images[iref]["kernel_profile_ref"]
+            valid_profile_refs = {kpref}
+            if kpref in kernel_profiles:
+                valid_profile_refs.add(kernel_profiles[kpref]["_file"])
+            dep_refs = {d["ref"] for d in vrec["depends_on"]}
+            if not (dep_refs & valid_profile_refs):
+                errors.append(
+                    f"{ctx}: verified record bound to image '{iref}' (kernel_profile_ref='{kpref}') "
+                    f"must include '{kpref}' in <depends_on>"
+                )
 
         stale_deps: List[Dict[str, str]] = []
         for dep in vrec["depends_on"]:
@@ -1197,6 +1736,7 @@ def load_archive(skill_dir: Path) -> Tuple[Dict[str, Any], List[str], List[str]]
     pins_by_board_rev: Dict[Tuple[str, str], Dict[str, Any]] = {}
     peripherals: Dict[str, Dict[str, Any]] = {}
     stacks: Dict[str, Dict[str, Any]] = {}
+    kernel_profiles: Dict[str, Dict[str, Any]] = {}
     images: Dict[str, Dict[str, Any]] = {}
     verified: Dict[str, Dict[str, Any]] = {}
     sha_by_ref: Dict[str, str] = {}
@@ -1248,6 +1788,7 @@ def load_archive(skill_dir: Path) -> Tuple[Dict[str, Any], List[str], List[str]]
 
         _load_group(data_dir / "peripherals", "*.xml", parse_and_validate_peripheral, peripherals, "peripheral")
         _load_group(data_dir / "stacks", "*.xml", parse_and_validate_stack, stacks, "stack")
+        _load_group(data_dir / "kernel_profiles", "*.xml", parse_and_validate_kernel_profile, kernel_profiles, "kernel_profile")
         _load_group(data_dir / "images", "*.xml", parse_and_validate_image, images, "image")
         _load_group(data_dir / "verified", "*.xml", parse_and_validate_verified, verified, "verified")
 
@@ -1257,6 +1798,7 @@ def load_archive(skill_dir: Path) -> Tuple[Dict[str, Any], List[str], List[str]]
         "pins_by_board_rev": pins_by_board_rev,
         "peripherals": peripherals,
         "stacks": stacks,
+        "kernel_profiles": kernel_profiles,
         "images": images,
         "verified": verified,
     }

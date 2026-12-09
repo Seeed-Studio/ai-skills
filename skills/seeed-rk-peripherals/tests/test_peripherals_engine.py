@@ -396,7 +396,7 @@ class TestPeripheralsEngine(unittest.TestCase):
             # E02-REQ-01a: absent seeed-rk-system yields info skip notice
             self.assertTrue(any("seeed-rk-system" in i for i in infos))
 
-            # 1) Missing not_applicable_to -> fail
+            # 1) v1.2.2: optional not_applicable_to passes; empty or self-listing fails
             board_xml = skills_dir / "seeed-rk-peripherals/assets/data/boards/seeed/synth-devkit/board.xml"
             orig_board = board_xml.read_text(encoding="utf-8")
             board_xml.write_text(
@@ -407,8 +407,17 @@ class TestPeripheralsEngine(unittest.TestCase):
                 encoding="utf-8",
             )
             ok, _, _, errors, _, _ = maintain.run_check(skills_dir)
+            self.assertTrue(ok, f"Expected optional not_applicable_to to pass under v1.2.2, got {errors}")
+            board_xml.write_text(
+                orig_board.replace(
+                    "<board reason=\"Different carrier pinout and EEPROM bus\">synth-industrial</board>",
+                    "<board reason=\"Self\">synth-devkit</board>",
+                ),
+                encoding="utf-8",
+            )
+            ok, _, _, errors, _, _ = maintain.run_check(skills_dir)
             self.assertFalse(ok)
-            self.assertTrue(any("not_applicable_to" in e for e in errors))
+            self.assertTrue(any("not_applicable_to" in e or "itself" in e for e in errors))
             board_xml.write_text(orig_board, encoding="utf-8")
 
             # 2) Dangling controller_ref -> fail
@@ -1174,9 +1183,407 @@ class TestPeripheralsEngine(unittest.TestCase):
             self.assertEqual(snap_present["devicetree_and_drivers"]["user_overlays_installed"]["value"], ["a.dtbo", "b.dtbo"])
             self.assertEqual(snap_present["devicetree_and_drivers"]["user_overlays_installed"]["state"], "observed")
 
+    def test_e02_req_20_21_v1_2_2_gates_graph_compaction_and_extractor(self) -> None:
+        """Exercise v1.2.2 static gates, kernel_profile transitive C14N, DAG/BFS/Kahn, power, 7-pass compaction, and extract_soc_dtsi."""
+        with tempfile.TemporaryDirectory() as td:
+            skills_dir = _build_synthetic_skills_tree(Path(td), include_system=False)
+            peri = skills_dir / "seeed-rk-peripherals"
+            board_xml = peri / "assets/data/boards/seeed/synth-devkit/board.xml"
+            pins_xml = peri / "assets/data/boards/seeed/synth-devkit/revisions/v1.0/pins.xml"
+            soc_xml = peri / "assets/data/socs/rk-synth.xml"
+            img_xml = peri / "assets/data/images/synth-devkit-vendor.xml"
+            ver_xml = peri / "assets/data/verified/case-sens33-v1.xml"
+
+            # Add valid kernel_profile + v1.2.2 board_bridges + power_rails + board_clocks + pipeline + sibling archived board
+            kp_xml = _write(
+                peri / "assets/data/kernel_profiles/synth-vendor.xml",
+                """<?xml version="1.0" encoding="UTF-8"?>
+<kernel_profile id="synth-vendor" schema_version="1.2.2" family="rk-synth" branch="vendor">
+  <sources>
+    <source kind="armbian_source" path_or_url="config/kernel/linux-synth-vendor.config" locator="CONFIG_*"/>
+  </sources>
+  <kernel_configs>
+    <config name="CONFIG_I2C_RK3X" state="y" category="bus" note="Base I2C"/>
+    <config name="CONFIG_GPIO_PCA953X" state="y" category="gpio_pwm" note="PCA9535"/>
+    <config name="CONFIG_DRM_PANFROST" state="m" category="display" note="GPU"/>
+    <config name="CONFIG_TYPEC_FUSB302" state="y" category="usb" note="PD"/>
+  </kernel_configs>
+</kernel_profile>
+""",
+            )
+            orig_soc = soc_xml.read_text(encoding="utf-8")
+            soc_xml.write_text(
+                orig_soc.replace(
+                    'id="i2c1"',
+                    'id="i2c1" dt_label="&amp;i2c1"',
+                ).replace(
+                    "</controllers>",
+                    """</controllers>
+  <pipelines>
+    <pipeline id="i2c1-pipe" interface="i2c" head_controller_ref="i2c1">
+      <stage role="controller" dt_label="&amp;i2c1" dt_label_overrides="edge:&amp;i2c1_mainline"/>
+    </pipeline>
+  </pipelines>""",
+                ),
+                encoding="utf-8",
+            )
+            orig_board = board_xml.read_text(encoding="utf-8")
+            # Set occ-ioexp on i2c4 (not wired on j1-40pin) so upstream controller auto-pull into dt.controllers without polluting pinctrl_groups is verified
+            board_v122 = orig_board.replace(
+                "<not_applicable_to>",
+                "<differentiator>Synth monolithic reference</differentiator>\n    <not_applicable_to>",
+            ).replace(
+                '  <onboard_occupied>\n    <item id="occ-eeprom" controller_ref="i2c4" interface="i2c" address="0x57" device="AT24C256" reason="Board identity EEPROM"/>\n  </onboard_occupied>',
+                """  <onboard_occupied>
+    <item id="occ-pmic" controller_ref="i2c1" interface="i2c" address="0x20" device="RK806" init_role="power_rail" dt_label="&amp;rk806" required_configs="CONFIG_I2C_RK3X" reason="System PMIC"/>
+    <item id="occ-ioexp" controller_ref="i2c4" interface="i2c" address="0x21" device="PCA9535" init_role="io_expander" dt_label="&amp;pca9535" dt_label_overrides="vendor:&amp;pca9535 edge:&amp;pca_edge" required_configs="CONFIG_GPIO_PCA953X" reason="Expander"/>
+  </onboard_occupied>""",
+            ).replace(
+                "  <system_traits>",
+                """  <slot_allocations>
+    <allocation pool="vop2_vp" slot="vp0" owner_connector_ref="j1-40pin" owner_dt_label="&amp;vp0" status="occupied" notes="Main"/>
+  </slot_allocations>
+  <power_rails>
+    <rail id="vdd-gpu" category="dvfs" pmic_ref="occ-pmic" domain="vdd_gpu_s0" dt_label="&amp;vdd_gpu" voltage_range_mv="550-900" required_configs="CONFIG_DRM_PANFROST" notes="GPU DVFS"/>
+    <rail id="vsys-exp" category="peripheral_switched" domain="exp_3v3" dt_label="&amp;vsys_exp" voltage="3.3V" enable_gpio="GPIO1_A0" active_state="high" depends_on_refs="occ-ioexp" shared_connectors="j1-40pin" dtb_state="vendor:okay_by_default edge:disabled_by_default" notes="Expander 3V3"/>
+  </power_rails>
+  <board_clocks>
+    <clock id="clk-24m" kind="clock" dt_label="&amp;clk_24m" freq_hz="24000000" dtb_state="disabled_by_default" notes="24M clock"/>
+  </board_clocks>
+  <board_bridges>
+    <bridge id="bridge-ls" init_role="level_shifter" device="TXS0108E" power_rail_ref="vsys-exp" depends_on_refs="clk-24m" notes="Level shifter"/>
+  </board_bridges>
+  <system_traits>""",
+            )
+            board_xml.write_text(board_v122, encoding="utf-8")
+
+            orig_pins = pins_xml.read_text(encoding="utf-8")
+            pins_v122 = orig_pins.replace(
+                '<connector id="j1-40pin"',
+                '<connector id="j1-40pin" prerequisite_refs="bridge-ls"',
+            ).replace(
+                '<rail name="VCC_3V3" voltage="3.3V" max_current_ma="500" switched="false"/>',
+                '<rail name="VSYS_EXP" voltage="3.3V" switched="true" rail_ref="vsys-exp"/>',
+            )
+            pins_xml.write_text(pins_v122, encoding="utf-8")
+
+            # Bind image to kernel_profile_ref and test inline CONFIG_* override
+            img_xml.write_text(
+                """<?xml version="1.0" encoding="UTF-8"?>
+<image id="synth-devkit-vendor" schema_version="1.2.2" board_ref="synth-devkit" branch="vendor" kernel_profile_ref="synth-vendor">
+  <sources>
+    <source kind="armbian_source" path_or_url="config/boards/synth-devkit.conf" locator="L1-L20"/>
+  </sources>
+  <kernel_version>6.1.172-vendor-rk35xx</kernel_version>
+  <armbian_version>26.11.0-trunk</armbian_version>
+  <fdt_file>rockchip/rk-synth-vendor.dtb</fdt_file>
+  <overlay_prefix>rk-synth</overlay_prefix>
+  <default_overlays><item>rk-synth-i2c1</item></default_overlays>
+  <dt_overlay_contract root_compatible="seeed,synth-devkit" boot_overlay_delivery="bootscr_extlinux" builtin_env_key="overlays" builtin_prefix_rule="try_prefix_in_order_then_full_name">
+    <available_overlays>
+      <overlay name="rk-synth-i2c1" short_name="i2c1" target_connectors="j1-40pin" interfaces="i2c" purpose="Enable I2C1"/>
+      <overlay name="rk-synth-spi0" short_name="spi0" target_connectors="j9-other" interfaces="spi" purpose="Unrelated"/>
+    </available_overlays>
+  </dt_overlay_contract>
+  <kernel_configs>
+    <config name="CONFIG_TYPEC_FUSB302" state="m" category="usb" note="Board override wins"/>
+  </kernel_configs>
+</image>
+""",
+                encoding="utf-8",
+            )
+
+            # Inline-only second branch image (v1.1.0 without @kernel_profile_ref stays valid and creates multi-branch board)
+            _write(
+                peri / "assets" / "data" / "images" / "synth-devkit-edge.xml",
+                """<?xml version="1.0" encoding="UTF-8"?>
+<image id="synth-devkit-edge" schema_version="1.1.0" board_ref="synth-devkit" branch="edge">
+  <scope note="Mainline edge test fixture (inline-only, not live-calibrated)"/>
+  <kernel_version>6.12.0-edge</kernel_version>
+  <armbian_version>26.11.0-trunk</armbian_version>
+  <fdt_file>rockchip/rk-synth-edge.dtb</fdt_file>
+  <overlay_prefix>rk-synth</overlay_prefix>
+  <kernel_configs>
+    <config name="CONFIG_I2C_RK3X" state="y" category="bus"/>
+    <config name="CONFIG_GPIO_PCA953X" state="y" category="gpio_pwm"/>
+    <config name="CONFIG_DRM_PANFROST" state="m" category="display"/>
+  </kernel_configs>
+</image>
+""",
+            )
+
+            # Without kernel_profile dep in verified -> maintain.run_check fails
+            ok, _, _, errs, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok)
+            self.assertTrue(any("kernel_profile" in e or "synth-vendor" in e for e in errs), errs)
+
+            # Update verified depends_on with pins, board, and kernel_profile SHA
+            kp_sha = _core.xml_c14n_sha256(kp_xml.read_bytes())
+            p_sha = _core.xml_c14n_sha256(pins_xml.read_bytes())
+            b_sha = _core.xml_c14n_sha256(board_xml.read_bytes())
+            ver_text = ver_xml.read_text(encoding="utf-8")
+            ver_lines = [
+                f'    <dep ref="synth-devkit-v1-0-pins" sha256="{p_sha}"/>',
+                f'    <dep ref="synth-devkit" sha256="{b_sha}"/>',
+                f'    <dep ref="synth-vendor" sha256="{kp_sha}"/>',
+            ]
+            ver_xml.write_text(
+                ver_text[: ver_text.index("<depends_on>")]
+                + "<depends_on>\n"
+                + "\n".join(ver_lines)
+                + "\n  </depends_on>"
+                + ver_text[ver_text.index("</depends_on>") + len("</depends_on>") :],
+                encoding="utf-8",
+            )
+
+            ok, _, _, errs, warns, _ = maintain.run_check(skills_dir)
+            self.assertTrue(ok, f"Expected valid v1.2.2 tree to pass: {errs}")
+            self.assertEqual(warns, [])
+
+            # Check build + catalog merge: kernel_profile override & auto same-SoC sibling derivation
+            b2_dir = peri / "assets/data/boards/seeed/synth-carrier2"
+            _write(
+                b2_dir / "board.xml",
+                board_v122.replace('id="synth-devkit"', 'id="synth-carrier2"')
+                .replace("Synth DevKit", "Synth Carrier 2")
+                .replace("<differentiator>Synth monolithic reference</differentiator>", "<differentiator>Second carrier</differentiator>")
+                .replace("<not_applicable_to>\n      <board reason=\"Different carrier pinout and EEPROM bus\">synth-industrial</board>\n    </not_applicable_to>", ""),
+            )
+            _write(
+                b2_dir / "revisions/v1.0/pins.xml",
+                pins_v122.replace('id="synth-devkit-v1-0-pins"', 'id="synth-carrier2-v1-0-pins"').replace('board_ref="synth-devkit"', 'board_ref="synth-carrier2"'),
+            )
+            ok, arch, topics, errs, _, _ = maintain.run_check(skills_dir)
+            self.assertTrue(ok, errs)
+            cat = _core.build_catalog_dict(arch, topics)
+
+            # Kernel config override & source merge check
+            merged_img = cat["boards"]["synth-devkit"]["images"]["synth-devkit-vendor"]
+            kcfg_map = {c["name"]: c["state"] for c in merged_img["kernel_configs"]}
+            self.assertEqual(kcfg_map["CONFIG_TYPEC_FUSB302"], "m")
+            self.assertEqual(kcfg_map["CONFIG_I2C_RK3X"], "y")
+            self.assertTrue(any(s["path_or_url"] == "config/kernel/linux-synth-vendor.config" for s in merged_img["sources"]))
+
+            # Auto-merged archived + unarchived not_applicable_to
+            sum_res = cli.run_lookup(cat, board="synth-devkit", revision="v1.0", fields="summary")
+            nat_by_board = {x["board"]: x for x in sum_res["data"]["not_applicable_to"]}
+            self.assertTrue(nat_by_board["synth-carrier2"]["archived"])
+            self.assertEqual(nat_by_board["synth-carrier2"]["reason"], "Second carrier")
+            self.assertFalse(nat_by_board["synth-industrial"]["archived"])
+
+            # Kahn ordering, branch_disambiguation_required, upstream controller_ref auto-pull, occupied board_bridges, pins prerequisite_summary, power <= 15 KB
+            dt_res = cli.run_lookup(cat, board="synth-devkit", revision="v1.0", connector="j1-40pin", interface="i2c", fields="dt")
+            self.assertEqual(dt_res["status"], "ok")
+            self.assertTrue(dt_res["data"].get("branch_disambiguation_required"))
+            self.assertTrue(dt_res["data"]["image_dt_context"]["synth-devkit-vendor"]["branch_disambiguation_required"])
+            dt_single_img = cli.run_lookup(
+                cat, board="synth-devkit", revision="v1.0", connector="j1-40pin", interface="i2c", image="synth-devkit-vendor", fields="dt"
+            )
+            self.assertNotIn("branch_disambiguation_required", dt_single_img["data"])
+            self.assertFalse(dt_single_img["data"]["image_dt_context"]["branch_disambiguation_required"])
+            self.assertIn("i2c4", [c["id"] for c in dt_res["data"]["controllers"]])
+            self.assertNotIn("i2c4", {g["controller_ref"] for g in dt_res["data"]["pinctrl_groups"]})
+            pr_ids = [p["id"] for p in dt_res["data"]["board_resources"]["prerequisites"]]
+            self.assertTrue(pr_ids.index("occ-ioexp") < pr_ids.index("vsys-exp") < pr_ids.index("bridge-ls"))
+            pr_by_id = {p["id"]: p for p in dt_res["data"]["board_resources"]["prerequisites"]}
+            self.assertEqual(pr_by_id["vsys-exp"]["dt_label_by_branch"]["default"], "&vsys_exp")
+            self.assertEqual(pr_by_id["occ-ioexp"]["dt_label_by_branch"]["edge"], "&pca_edge")
+
+            pwr_res = cli.run_lookup(cat, board="synth-devkit", fields="power")
+            self.assertLessEqual(cli._json_bytes(pwr_res), cli.TARGETED_MAX_BYTES)
+            self.assertEqual([r["id"] for r in pwr_res["data"]["dvfs_rails"]], ["vdd-gpu"])
+            self.assertEqual([r["id"] for r in pwr_res["data"]["switched_peripheral_rails"]], ["vsys-exp"])
+
+            occ_res = cli.run_lookup(cat, board="synth-devkit", fields="occupied")
+            self.assertEqual([b["id"] for b in occ_res["data"]["board_bridges"]], ["bridge-ls"])
+            pins_res = cli.run_lookup(cat, board="synth-devkit", revision="v1.0", connector="j1-40pin", interface="i2c", fields="pins")
+            self.assertTrue(len(pins_res["data"]["prerequisite_summary"]) >= 3)
+
+            # Negative static gates:
+            # a) soc.xml board/silkscreen leak fails; JTAG & XML comments stay allowed
+            saved_soc = soc_xml.read_text(encoding="utf-8")
+            soc_xml.write_text(
+                saved_soc.replace(
+                    'bus_hint="1"',
+                    'dt_binding_notes="Supports JTAG multiplexing" bus_hint="1"',
+                )
+                + "\n<!-- recomputer-foo J3 header .dtbo provenance comment -->\n",
+                encoding="utf-8",
+            )
+            ok_jtag, _, _, errs_jtag, _, _ = maintain.run_check(skills_dir)
+            self.assertTrue(ok_jtag, f"Expected JTAG + XML comment in soc.xml to be allowed: {errs_jtag}")
+            soc_xml.write_text(saved_soc.replace('bus_hint="1"', 'dt_binding_notes="On recomputer-foo J3 header .dtbo" bus_hint="1"'), encoding="utf-8")
+            ok_neg, _, _, errs_neg, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok_neg)
+            self.assertTrue(any("purity" in e.lower() or "leak" in e.lower() or "forbidden" in e.lower() for e in errs_neg), errs_neg)
+            soc_xml.write_text(saved_soc.replace('bus_hint="1"', 'dt_binding_notes="Route to j10-csi0" bus_hint="1"'), encoding="utf-8")
+            ok_neg, _, _, errs_neg, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok_neg)
+            self.assertTrue(any("j10-csi0" in e.lower() for e in errs_neg), errs_neg)
+            soc_xml.write_text(saved_soc, encoding="utf-8")
+
+            # b) SKILL.md mentioning extract_soc_dtsi.py fails
+            skill_md = peri / "SKILL.md"
+            saved_skill = skill_md.read_text(encoding="utf-8")
+            skill_md.write_text(saved_skill + "\nRun scripts/extract_soc_dtsi.py\n", encoding="utf-8")
+            ok_neg, _, _, errs_neg, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok_neg)
+            self.assertTrue(any("extract_soc_dtsi.py" in e for e in errs_neg), errs_neg)
+            skill_md.write_text(saved_skill, encoding="utf-8")
+
+            # c) DAG cycle fails
+            saved_board2 = board_xml.read_text(encoding="utf-8")
+            board_xml.write_text(saved_board2.replace('id="clk-24m" kind="clock"', 'id="clk-24m" kind="clock" depends_on_refs="bridge-ls"'), encoding="utf-8")
+            ok_neg, _, _, errs_neg, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok_neg)
+            self.assertTrue(any("cycle" in e.lower() for e in errs_neg), errs_neg)
+
+            # d) Cross-section @id collision fails
+            board_xml.write_text(saved_board2.replace('id="bridge-ls"', 'id="occ-pmic"'), encoding="utf-8")
+            ok_neg, _, _, errs_neg, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok_neg)
+            self.assertTrue(any("duplicate" in e.lower() or "collision" in e.lower() for e in errs_neg), errs_neg)
+
+            # e) AD-11 fixed/EMC rail rejected
+            board_xml.write_text(saved_board2.replace('id="vsys-exp"', 'id="vcc-dcin-s5"'), encoding="utf-8")
+            ok_neg, _, _, errs_neg, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok_neg)
+            self.assertTrue(any("ad-11" in e.lower() or "fixed" in e.lower() for e in errs_neg), errs_neg)
+
+            # f) Missing required_configs rejected
+            board_xml.write_text(saved_board2.replace('required_configs="CONFIG_GPIO_PCA953X"', 'required_configs="CONFIG_NONEXISTENT_DRV"'), encoding="utf-8")
+            ok_neg, _, _, errs_neg, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok_neg)
+            self.assertTrue(any("CONFIG_NONEXISTENT_DRV" in e for e in errs_neg), errs_neg)
+
+            # f2) Invalid dtb_state & invalid dt_label_overrides fail
+            board_xml.write_text(saved_board2.replace('dtb_state="disabled_by_default"', 'dtb_state="vendor:bogus_state"'), encoding="utf-8")
+            ok_neg, _, _, errs_neg, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok_neg)
+            self.assertTrue(any("dtb_state" in e for e in errs_neg), errs_neg)
+
+            board_xml.write_text(saved_board2.replace('dt_label_overrides="vendor:&amp;pca9535 edge:&amp;pca_edge"', 'dt_label_overrides="edge:no_ampersand"'), encoding="utf-8")
+            ok_neg, _, _, errs_neg, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok_neg)
+            self.assertTrue(any("dt_label_overrides" in e for e in errs_neg), errs_neg)
+            board_xml.write_text(saved_board2, encoding="utf-8")
+
+            # f3) Dangling pipeline_ref & secondary_controller_refs in pins.xml fail
+            saved_pins2 = pins_xml.read_text(encoding="utf-8")
+            pins_xml.write_text(saved_pins2.replace('<fpc_spec ', '<fpc_spec pipeline_ref="missing-pipe" '), encoding="utf-8")
+            ok_neg, _, _, errs_neg, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok_neg)
+            self.assertTrue(any("missing-pipe" in e for e in errs_neg), errs_neg)
+
+            pins_xml.write_text(saved_pins2.replace('<fpc_spec ', '<fpc_spec secondary_controller_refs="missing-ctrl" '), encoding="utf-8")
+            ok_neg, _, _, errs_neg, _, _ = maintain.run_check(skills_dir)
+            self.assertFalse(ok_neg)
+            self.assertTrue(any("missing-ctrl" in e for e in errs_neg), errs_neg)
+            pins_xml.write_text(saved_pins2, encoding="utf-8")
+
+            # g) Stale kernel_profile C14N digest downgrades verified record to stale_needs_retest
+            saved_kp = kp_xml.read_text(encoding="utf-8")
+            kp_xml.write_text(saved_kp.replace('note="GPU"', 'note="GPU changed"'), encoding="utf-8")
+            _ok_s, arch_s, _t_s, errs_s, warns_s, _ = maintain.run_check(skills_dir)
+            self.assertEqual(errs_s, [])
+            self.assertTrue(any("stale" in w.lower() for w in warns_s), warns_s)
+            cat_s = _core.build_catalog_dict(arch_s)
+            stale_lookup = cli.run_lookup(
+                cat_s, board="synth-devkit", revision="v1.0", connector="j1-40pin", peripheral="sensor-3v3", image="synth-devkit-vendor", fields="verification"
+            )
+            self.assertEqual(stale_lookup["support_state"], "stale_needs_retest")
+            kp_xml.write_text(saved_kp, encoding="utf-8")
+
+            # h) 7-pass compaction: test Passes 1..7 incl. non_matching_overlays, non_matching_kernel_configs (retaining prerequisite required_configs), and prerequisite_notes
+            big_cat = json.loads(json.dumps(cat))
+            big_cat["boards"]["synth-devkit"]["images"]["synth-devkit-vendor"]["dt_overlay_contract"]["builtin_env_key"] = "overlays"
+            big_cat["boards"]["synth-devkit"]["board_bridges"][0]["notes"] = "N" * 20000
+            comp = cli.run_lookup(
+                big_cat, board="synth-devkit", revision="v1.0", connector="j1-40pin", interface="i2c", image="synth-devkit-vendor", fields="dt"
+            )
+            self.assertIn("prerequisite_notes", comp["data"]["_compacted_fields"])
+            self.assertEqual(comp["data"]["image_dt_context"]["dt_overlay_contract"]["builtin_env_key"], "overlays")
+            self.assertEqual(comp["data"]["image_dt_context"]["dt_overlay_contract"]["root_compatible"], "seeed,synth-devkit")
+            self.assertEqual(comp["data"]["controllers"][0]["dt_label"], "&i2c1")
+            self.assertEqual([p["id"] for p in comp["data"]["board_resources"]["prerequisites"]], pr_ids)
+            self.assertTrue(all("notes" not in p for p in comp["data"]["board_resources"]["prerequisites"]))
+
+            # Direct Pass 2 & Pass 3 compaction verification (non_matching_overlays + non_matching_kernel_configs while keeping prerequisite required_configs)
+            env_p23 = cli.run_lookup(
+                cat, board="synth-devkit", revision="v1.0", connector="j1-40pin", interface="i2c", image="synth-devkit-vendor", fields="dt"
+            )
+            env_p23["data"]["image_dt_context"]["dt_overlay_contract"]["available_overlays"].append(
+                {"name": "rk-synth-spi0", "short_name": "spi0", "target_connectors": ["j9-other"], "interfaces": ["spi"], "purpose": "P" * 500}
+            )
+            env_p23["data"]["image_dt_context"]["kernel_configs"].append(
+                {"name": "CONFIG_UNRELATED_PCIE", "state": "y", "category": "pcie", "note": "U" * 500}
+            )
+            env_p23["data"]["board_resources"]["prerequisites"][0]["notes"] = "Prereq long note " + ("N" * 400)
+            limit_p23 = cli._json_bytes(env_p23) - 700
+            comp_p23 = cli._compact_response(
+                env_p23,
+                limit_p23,
+                "i2c",
+                requested_connector="j1-40pin",
+                matched_conn_ids={"j1-40pin"},
+                protected_kconfigs={"CONFIG_GPIO_PCA953X"},
+            )
+            self.assertIn("non_matching_overlays", comp_p23["data"]["_compacted_fields"])
+            self.assertIn("non_matching_kernel_configs", comp_p23["data"]["_compacted_fields"])
+            ov_names = [o["name"] for o in comp_p23["data"]["image_dt_context"]["dt_overlay_contract"]["available_overlays"]]
+            self.assertEqual(ov_names, ["rk-synth-i2c1"])
+            kcfg_names = {c["name"] for c in comp_p23["data"]["image_dt_context"]["kernel_configs"]}
+            self.assertIn("CONFIG_GPIO_PCA953X", kcfg_names)
+            self.assertNotIn("CONFIG_UNRELATED_PCIE", kcfg_names)
+            self.assertEqual([p["id"] for p in comp_p23["data"]["board_resources"]["prerequisites"]], pr_ids)
+
+            # i) extract_soc_dtsi.py positive & negative tests
+            dtsi_path = _write(
+                Path(td) / "rk-test-pinctrl.dtsi",
+                """&pinctrl {
+    i2c1 {
+        i2c1m0_xfer: i2c1m0-xfer {
+            rockchip,pins =
+                /* i2c1_scl_m0 */
+                <0 RK_PA1 9 &pcfg_pull_none_drv_level_0>,
+                /* i2c1_sda_m0 */
+                <0 RK_PA2 9 &pcfg_pull_none_drv_level_0>;
+        };
+    };
+    gmac0 {
+        rgmiim0_miim: rgmiim0-miim {
+            rockchip,pins = <2 RK_PA0 1 &pcfg_pull_none>;
+        };
+    };
+    jtag {
+        jtagm0_pins: jtagm0-pins {
+            rockchip,pins = <0 RK_PB0 2 &pcfg_pull_none>;
+        };
+    };
+};
+""",
+            )
+            pdom_path = _write(Path(td) / "pdom.json", '{"GPIO0_A0-GPIO0_D7": "PMUIO_1V8"}')
+            target_soc = _write(Path(td) / "out-soc.xml", saved_soc)
+            proc_ok = subprocess.run(
+                [sys.executable, "-I", "-S", str(SCRIPTS_DIR / "extract_soc_dtsi.py"), "--pinctrl-dtsi", str(dtsi_path), "--power-domains", str(pdom_path), "--soc-xml", str(target_soc)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc_ok.returncode, 0, proc_ok.stderr)
+            out_text = target_soc.read_text(encoding="utf-8")
+            self.assertIn("GPIO0_A1", out_text)
+            self.assertNotIn("rgmiim0", out_text)
+            self.assertNotIn("jtagm0", out_text)
+            self.assertNotIn("references/", out_text)
+            proc_bad = subprocess.run(
+                [sys.executable, "-I", "-S", str(SCRIPTS_DIR / "extract_soc_dtsi.py")],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(proc_bad.returncode, 0)
+
     def test_static_security_and_stdlib_only_invariants(self) -> None:
         """Verify zero third-party imports, zero shell=True, zero forbidden probe commands."""
-        local_modules = {"_core", "_probe", "_xml_archive", "cli", "maintain"}
+        local_modules = {"_core", "_dt_graph", "_probe", "_xml_archive", "cli", "extract_soc_dtsi", "maintain"}
         stdlib_names = set(getattr(sys, "stdlib_module_names", set())) | set(sys.builtin_module_names)
         # Python 3.9 compatibility fallback when sys.stdlib_module_names is absent
         stdlib_dir = Path(sysconfig.get_paths()["stdlib"])

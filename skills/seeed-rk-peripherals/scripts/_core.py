@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-SCHEMA_VERSION = "1.1.0"
+SCHEMA_VERSION = "1.2.2"
 
 REQUIRED_SCHEMA_FILES = (
     "common-types.xsd",
@@ -83,7 +83,58 @@ VALID_ENDPOINT_KINDS = frozenset(("soc_pad", "io_expander", "power", "gnd", "nc"
 VALID_CONFLICT_SEVERITIES = frozenset(("hard", "warning"))
 VALID_DISCREPANCY_STATUSES = frozenset(("disabled_by_default", "occupied_by_kernel", "mismatch"))
 VALID_HW_ID_METHODS = frozenset(("none", "saradc", "gpio_strap"))
-VALID_WATCHDOG_TOPOLOGIES = frozenset(("soc_internal", "external_i2c_pcf8563t"))
+VALID_WATCHDOG_TOPOLOGIES = frozenset(
+    ("soc_internal", "external_i2c_rtc_wdt", "external_gpio_wdt", "external_i2c_pcf8563t")
+)
+VALID_INIT_ROLES = frozenset(
+    (
+        "power_rail",
+        "io_expander",
+        "bus_buffer_mux",
+        "level_shifter",
+        "reset_hog",
+        "typec_pd_mux",
+        "clock_buffer",
+        "power_sequence",
+        "phy_reset",
+        "other",
+    )
+)
+INIT_ROLE_RANK: Dict[str, int] = {
+    "power_rail": 0,
+    "clock_buffer": 1,
+    "power_sequence": 2,
+    "io_expander": 3,
+    "bus_buffer_mux": 4,
+    "level_shifter": 5,
+    "typec_pd_mux": 6,
+    "reset_hog": 7,
+    "phy_reset": 8,
+    "other": 9,
+}
+VALID_DTB_INIT_STATES = frozenset(
+    ("okay_by_default", "disabled_by_default", "absent", "hardware_transparent")
+)
+VALID_POWER_RAIL_CATEGORIES = frozenset(("dvfs", "peripheral_switched"))
+VALID_BOARD_CLOCK_KINDS = frozenset(("clock", "sound", "other"))
+VALID_SLOT_STATUSES = frozenset(("occupied", "free", "shared"))
+VALID_CONTROL_SIGNAL_ROLES = frozenset(("reset", "pwdn", "enable", "det", "hpd", "irq", "other"))
+VALID_CONTROL_ACTIVE_STATES = frozenset(("high", "low", "module_defined"))
+VALID_KCONFIG_CATEGORIES = frozenset(
+    (
+        "core",
+        "bus",
+        "gpio_pwm",
+        "audio",
+        "mipi_csi",
+        "display",
+        "ethernet",
+        "pcie",
+        "usb",
+        "storage",
+        "power_dvfs",
+    )
+)
 VALID_CONTROL_KINDS = frozenset(("led", "key", "dip_switch", "fan", "other"))
 VALID_STACK_KINDS = frozenset(
     ("c_library", "python_sdk", "cli_tool", "kernel_subsystem", "gstreamer_plugin", "other")
@@ -96,9 +147,13 @@ VALID_KCONFIG_STATES = frozenset(("y", "m", "n"))
 
 KEBAB_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
-BOOT_SOC_RE = re.compile(r"^rk[0-9a-z]+$")
+BOOT_SOC_RE = re.compile(r"^[a-z][a-z0-9]+$")
 VOLTAGE_NUM_RE = re.compile(r"([0-9]+(?:\.[0-9]+)?)\s*[vV]")
 KCONFIG_NAME_RE = re.compile(r"^CONFIG_[A-Z0-9_]+$")
+DT_LABEL_OVERRIDE_RE = re.compile(r"^[a-z0-9_-]+:&[A-Za-z0-9_]+$")
+DTB_STATE_BRANCH_RE = re.compile(
+    r"^[a-z0-9_-]+:(okay_by_default|disabled_by_default|absent|hardware_transparent)$"
+)
 
 
 def xml_c14n_sha256(xml_bytes: bytes) -> str:
@@ -445,16 +500,64 @@ def _match_topics_for_interfaces(interfaces: List[str], topics: List[Dict[str, A
     )
 
 
+def merge_image_with_profile(
+    img: Dict[str, Any], kernel_profiles: Dict[str, Dict[str, Any]]
+) -> Dict[str, Any]:
+    """Merge optional kernel_profile baseline kernel_configs and sources into an image copy."""
+    img_out = _strip_internal(img)
+    pref = img.get("kernel_profile_ref")
+    if not pref or pref not in kernel_profiles:
+        return img_out
+    prof = _strip_internal(kernel_profiles[pref])
+
+    merged_cfgs: Dict[str, Dict[str, Any]] = {}
+    order: List[str] = []
+    for cfg in prof.get("kernel_configs", []):
+        name = cfg.get("name")
+        if name:
+            if name not in merged_cfgs:
+                order.append(name)
+            merged_cfgs[name] = dict(cfg)
+    for cfg in img_out.get("kernel_configs", []):
+        name = cfg.get("name")
+        if name:
+            if name not in merged_cfgs:
+                order.append(name)
+            else:
+                base = dict(merged_cfgs[name])
+                base.update(cfg)
+                merged_cfgs[name] = base
+                continue
+            merged_cfgs[name] = dict(cfg)
+    img_out["kernel_configs"] = [merged_cfgs[n] for n in order]
+
+    seen_src = {
+        (str(s.get("kind", "")), str(s.get("path_or_url", "")), str(s.get("locator", "")))
+        for s in img_out.get("sources", [])
+    }
+    merged_sources = list(img_out.get("sources", []))
+    for src in prof.get("sources", []):
+        key = (str(src.get("kind", "")), str(src.get("path_or_url", "")), str(src.get("locator", "")))
+        if key not in seen_src:
+            seen_src.add(key)
+            merged_sources.append(src)
+    img_out["sources"] = merged_sources
+    return img_out
+
+
 def build_catalog_dict(archive: Dict[str, Any], topics: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
     """Build the canonical catalog.json dictionary from a validated archive."""
+    import _dt_graph
+
     topics = topics or []
     socs_out = {sid: _strip_internal(s) for sid, s in sorted(archive["socs"].items())}
     peripherals_out = {pid: _strip_internal(p) for pid, p in sorted(archive["peripherals"].items())}
     stacks_out = {sid: _strip_internal(s) for sid, s in sorted(archive["stacks"].items())}
+    kernel_profiles = archive.get("kernel_profiles", {})
 
     images_by_board: Dict[str, Dict[str, Any]] = {}
     for iid, img in sorted(archive["images"].items()):
-        images_by_board.setdefault(img["board_ref"], {})[iid] = _strip_internal(img)
+        images_by_board.setdefault(img["board_ref"], {})[iid] = merge_image_with_profile(img, kernel_profiles)
 
     verified_by_board: Dict[str, List[Dict[str, Any]]] = {}
     for _vid, vrec in sorted(archive["verified"].items()):
@@ -565,6 +668,9 @@ def build_catalog_dict(archive: Dict[str, Any], topics: Optional[List[Dict[str, 
                 )
 
         b_entry = _strip_internal(board)
+        b_entry["identity"]["not_applicable_to"] = _dt_graph.effective_not_applicable_to(
+            archive["boards"], bid
+        )
         b_entry.update(
             {"revisions": revisions_out, "images": images_by_board.get(bid, {}), "verified_records": b_verified}
         )

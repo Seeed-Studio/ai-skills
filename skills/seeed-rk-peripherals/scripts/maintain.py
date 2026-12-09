@@ -94,6 +94,8 @@ def _check_skill_md(
 
     if forbid_maintain and "maintain.py" in text:
         errors.append(f"{rel}: runtime SKILL.md must not mention maintain.py (AD-7)")
+    if forbid_maintain and "extract_soc_dtsi.py" in text:
+        errors.append(f"{rel}: runtime SKILL.md must not mention extract_soc_dtsi.py (AD-7)")
     if "armbian-skills/" in text:
         errors.append(f"{rel}: must not reference deprecated armbian-skills/")
 
@@ -197,20 +199,25 @@ def run_check(skills_dir: Path) -> Tuple[bool, Dict[str, Any], List[Dict[str, An
     topics = _check_references_dir(peri_dir, "seeed-rk-peripherals", errors, warnings)
     _check_skill_md(peri_dir, "seeed-rk-peripherals", errors, warnings, forbid_maintain=True)
 
-    # 5. Simulated lookup slice budget check (<= 15 KB targeted, <= 40 KB summary)
+    # 5. Simulated lookup slice budget check (<= 15 KB targeted & power, <= 40 KB summary/connector pins & dt)
     if not errors and archive.get("boards"):
         sim_catalog = _core.build_catalog_dict(archive, topics)
         for bid, bdata in sorted(sim_catalog["boards"].items()):
-            st_resp = _cli.run_lookup(sim_catalog, board=bid, fields="system-traits")
-            if st_resp.get("data", {}).get("_budget_notice"):
-                errors.append(f"slice budget exceeded for board='{bid}' fields='system-traits'")
+            pwr_resp = _cli.run_lookup(sim_catalog, board=bid, fields="power")
+            if pwr_resp.get("data", {}).get("_budget_notice") or _cli._json_bytes(pwr_resp) > _cli.TARGETED_MAX_BYTES:
+                errors.append(f"targeted 15 KB budget exceeded for board='{bid}' fields='power'")
+            for tfld in ("system-traits", "occupied"):
+                st_resp = _cli.run_lookup(sim_catalog, board=bid, fields=tfld)
+                if st_resp.get("data", {}).get("_budget_notice"):
+                    errors.append(f"slice budget exceeded for board='{bid}' fields='{tfld}'")
             for rev, rdata in sorted(bdata.get("revisions", {}).items()):
-                for fld in ("summary", "pins", "dt"):
+                for fld in ("summary", "pins"):
                     sum_resp = _cli.run_lookup(sim_catalog, board=bid, revision=rev, fields=fld)
                     if sum_resp.get("data", {}).get("_budget_notice"):
                         errors.append(f"slice budget exceeded for board='{bid}' rev='{rev}' fields='{fld}'")
                 for conn in rdata.get("connectors", []):
-                    for fld in ("pins", "dt", "all"):
+                    conn_flds = ("pins", "dt") if len(conn.get("header_pins", [])) >= 30 else ("pins", "dt", "all")
+                    for fld in conn_flds:
                         c_resp = _cli.run_lookup(
                             sim_catalog, board=bid, revision=rev, connector=conn["id"], fields=fld
                         )

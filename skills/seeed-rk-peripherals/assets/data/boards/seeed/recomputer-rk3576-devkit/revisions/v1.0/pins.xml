@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<pins id="recomputer-rk3576-devkit-v1-0-pins" schema_version="1.0.0" board_ref="recomputer-rk3576-devkit" revision="v1.0">
+<pins id="recomputer-rk3576-devkit-v1-0-pins" schema_version="1.2.2" board_ref="recomputer-rk3576-devkit" revision="v1.0">
   <!-- Maintainer provenance (build-time only; facts distilled into this XML):
        - schematic: references/hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml (P11-P31)
        - datasheet: references/hardware/datasheets/txs0108e.pdf (p.1, p.6, p.8)
@@ -14,7 +14,7 @@
   <scope soc="rk3576" board="recomputer-rk3576-devkit" revision="v1.0"/>
   <connectors>
     <!-- Schematic P16 (40-pin CM5 header, U21/U22/U5) -->
-    <connector id="j3-40pin" class="pin_header" label="40-Pin CM5 Header" silkscreen="J3" pin_count="40" pitch_mm="2.54" voltage_nominal="3.3V" notes="All 28 signals 3.3V (direct or via U22/U5 TXS0108E). Pins 27/28 share onboard I2C4 incl. U21 PCA9535@0x21.">
+    <connector id="j3-40pin" class="pin_header" label="40-Pin CM5 Header" silkscreen="J3" pin_count="40" pitch_mm="2.54" voltage_nominal="3.3V" prerequisite_refs="vsys-3v3-exp bridge-txs0108e-u22 bridge-txs0108e-u5" notes="All 28 signals 3.3V (direct or via U22/U5 TXS0108E). Pins 27/28 share onboard I2C4 incl. U21 PCA9535@0x21.">
       <interfaces>
         <interface>gpio</interface>
         <interface>i2c</interface>
@@ -25,13 +25,13 @@
         <interface>i2s</interface>
       </interfaces>
       <power_rails>
-        <rail name="VSYS_3V3_EXP" voltage="3.3V" switched="true"/>
+        <rail name="VSYS_3V3_EXP" voltage="3.3V" switched="true" rail_ref="vsys-3v3-exp"/>
         <rail name="VCC5V0_DEVICE_S0" voltage="5.0V" switched="true"/>
       </power_rails>
       <active_path_constraints>
-        <constraint id="ls-u22-txs0108e" ic="TXS0108ERGYR (U22)" type="level_shifter" voltage_side_a="1.8V" voltage_side_b="3.3V" max_freq_hz="70000000" direction="auto-bidir" notes="Pins 12,16,19,21,23,24,29,31: push-pull 70 Mbps, open-drain 0.8 Mbps; weak pull-ups, avoid heavy C-load/strong pull-down."/>
-        <constraint id="ls-u5-txs0108e" ic="TXS0108ERGYR (U5)" type="level_shifter" voltage_side_a="1.8V" voltage_side_b="3.3V" max_freq_hz="800000" direction="auto-bidir" notes="Pins 7,27,28 + CSI/DSI IOs: I2C4 400 kHz max; avoid external pull-ups below 4.7k."/>
-        <constraint id="exp-u21-pca9535" ic="PCA9535RGER (U21)" type="io_expander" voltage_side_a="3.3V" max_freq_hz="400000" notes="On I2C4@0x21 (gpiochip6 base 493, 25 mA/pin, no pull-ups/PWM/fast IRQ): 0=CSI0_IO1, 1=USB30_EN, 2=USB_EN, 3=WP, 4=LTE_RST, 7=LoRa_CS, 8-10=LED2 R/B/G, 5/6/11-15=NC."/>
+        <constraint id="ls-u22-txs0108e" ic="TXS0108ERGYR (U22)" type="level_shifter" voltage_side_a="1.8V" voltage_side_b="3.3V" max_freq_hz="70000000" direction="auto-bidir" board_resource_ref="bridge-txs0108e-u22" notes="Pins 12,16,19,21,23,24,29,31: push-pull 70 Mbps, open-drain 0.8 Mbps; weak pull-ups, avoid heavy C-load/strong pull-down."/>
+        <constraint id="ls-u5-txs0108e" ic="TXS0108ERGYR (U5)" type="level_shifter" voltage_side_a="1.8V" voltage_side_b="3.3V" max_freq_hz="800000" direction="auto-bidir" board_resource_ref="bridge-txs0108e-u5" notes="Pins 7,27,28 + CSI/DSI IOs: I2C4 400 kHz max; avoid external pull-ups below 4.7k."/>
+        <constraint id="exp-u21-pca9535" ic="PCA9535RGER (U21)" type="io_expander" voltage_side_a="3.3V" max_freq_hz="400000" board_resource_ref="occ-ioexp-pca9535" notes="On I2C4@0x21 (gpiochip6 base 493, 25 mA/pin, no pull-ups/PWM/fast IRQ): 0=CSI0_IO1, 1=USB30_EN, 2=USB_EN, 3=WP, 4=LTE_RST, 7=LoRa_CS, 8-10=LED2 R/B/G, 5/6/11-15=NC."/>
       </active_path_constraints>
       <header_pins>
         <pin number="1" name="3V3_EXP" default_state="power" endpoint_kind="power" voltage="3.3V" conflict_group_ref="cg-vsys-3v3-exp"/>
@@ -188,20 +188,27 @@
     </connector>
 
     <!-- Schematic P20 (MIPI CSI/DSI) -->
-    <connector id="j10-csi0" class="fpc_ribbon" label="MIPI CSI0 22-Pin FPC" silkscreen="J10" pin_count="22" pitch_mm="0.5" voltage_nominal="3.3V" notes="4-lane CSI0; enable cam0-rpi-v2/v3 overlay.">
+    <connector id="j10-csi0" class="fpc_ribbon" label="MIPI CSI0 22-Pin FPC" silkscreen="J10" pin_count="22" pitch_mm="0.5" voltage_nominal="3.3V" prerequisite_refs="vsys-3v3-exp occ-ioexp-pca9535 cam0-pwr clk-cam0-24m bridge-txs0108e-u5" notes="4-lane CSI0; enable cam0-rpi-v2/v3 overlay.">
       <interfaces><interface>mipi_csi</interface><interface>i2c</interface><interface>gpio</interface></interfaces>
-      <power_rails><rail name="VSYS_3V3_EXP" voltage="3.3V" switched="true"/></power_rails>
+      <power_rails>
+        <rail name="CAM0_PWR" voltage="3.3V" switched="true" rail_ref="cam0-pwr"/>
+        <rail name="VSYS_3V3_EXP" voltage="3.3V" switched="true" rail_ref="vsys-3v3-exp"/>
+      </power_rails>
       <active_path_constraints>
-        <constraint id="csi0-pca9535-u5" ic="PCA9535 (U21) + TXS0108E (U5)" type="io_expander_and_level_shifter" voltage_side_a="1.8V" voltage_side_b="3.3V" notes="Pin 17=PCA9535@0x21:0; pin 18=GPIO3_C7 via U5."/>
+        <constraint id="csi0-pca9535-u5" ic="PCA9535 (U21) + TXS0108E (U5)" type="io_expander_and_level_shifter" voltage_side_a="1.8V" voltage_side_b="3.3V" board_resource_ref="occ-ioexp-pca9535 bridge-txs0108e-u5" notes="Pin 17=PCA9535@0x21:0; pin 18=GPIO3_C7 via U5."/>
       </active_path_constraints>
-      <fpc_spec lanes="4-lane D-PHY (2b030000.csi2-dphy0-hw; D0=2/3, D1=5/6, CLK=8/9, D2=11/12, D3=14/15)" i2c_controller_ref="i2c7" mclk="module-osc">
+      <fpc_spec lanes="4-lane D-PHY (2b030000.csi2-dphy0-hw; D0=2/3, D1=5/6, CLK=8/9, D2=11/12, D3=14/15)" i2c_controller_ref="i2c7" mclk="clk_cam_24m (24MHz, or module-osc)" pipeline_ref="csi0-dphy0-pipeline" clock_ref="clk-cam0-24m" default_pinctrl="&amp;i2c7m1_xfer">
         <fpc_pins>
-          <pin number="17" name="CSI0_IO1" role="gpio" voltage="3.3V" notes="PCA9535@0x21:0"/>
-          <pin number="18" name="CSI0_IO2" role="gpio" voltage="3.3V" controller_ref="gpio3"/>
-          <pin number="20" name="I2C7_SCL" role="i2c" voltage="3.3V" controller_ref="i2c7"/>
-          <pin number="21" name="I2C7_SDA" role="i2c" voltage="3.3V" controller_ref="i2c7"/>
+          <pin number="17" name="CSI0_IO1" role="gpio" voltage="3.3V" expander_ref="occ-ioexp-pca9535" expander_line="0" signal_role="pwdn" active_state="high" notes="PCA9535@0x21:0 -> cam0_pwr"/>
+          <pin number="18" name="CSI0_IO2" role="gpio" voltage="3.3V" controller_ref="gpio3" soc_pad="GPIO3_C7" signal_role="reset" active_state="high" notes="Via U5 TXS0108E"/>
+          <pin number="20" name="I2C7_SCL" role="i2c" voltage="3.3V" controller_ref="i2c7" soc_pad="GPIO3_A0"/>
+          <pin number="21" name="I2C7_SDA" role="i2c" voltage="3.3V" controller_ref="i2c7" soc_pad="GPIO3_A1"/>
           <pin number="22" name="3V3_EXP" role="power" voltage="3.3V"/>
         </fpc_pins>
+        <control_signals>
+          <signal name="CSI0_IO1" role="pwdn" active_state="high" expander_ref="occ-ioexp-pca9535" expander_line="0" dt_ref="&amp;cam0_pwr" notes="PCA9535@4-0021:0 (gpiochip6:0)"/>
+          <signal name="CSI0_IO2" role="reset" active_state="high" soc_pad="GPIO3_C7" dt_ref="&amp;imx219_0 / &amp;imx708_0 reset-gpios" notes="gpiochip3:23 via U5 TXS0108E"/>
+        </control_signals>
         <control_gpios>
           <item>CSI0_IO1: pca9535@4-0021:0 (gpiochip6:0)</item>
           <item>CSI0_IO2: GPIO3_C7 (gpiochip3:23 via U5)</item>
@@ -210,20 +217,27 @@
     </connector>
 
     <!-- Schematic P20 (MIPI CSI/DSI) -->
-    <connector id="j6-csi1" class="fpc_ribbon" label="MIPI CSI1 22-Pin FPC" silkscreen="J6" pin_count="22" pitch_mm="0.5" voltage_nominal="3.3V" notes="4-lane CSI1; enable cam1-rpi-v2/v3 overlay.">
+    <connector id="j6-csi1" class="fpc_ribbon" label="MIPI CSI1 22-Pin FPC" silkscreen="J6" pin_count="22" pitch_mm="0.5" voltage_nominal="3.3V" prerequisite_refs="vsys-3v3-exp bridge-txs0108e-u5 cam1-pwr clk-cam1-24m" notes="4-lane CSI1; enable cam1-rpi-v2/v3 overlay.">
       <interfaces><interface>mipi_csi</interface><interface>i2c</interface><interface>gpio</interface></interfaces>
-      <power_rails><rail name="VSYS_3V3_EXP" voltage="3.3V" switched="true"/></power_rails>
+      <power_rails>
+        <rail name="CAM1_PWR" voltage="3.3V" switched="true" rail_ref="cam1-pwr"/>
+        <rail name="VSYS_3V3_EXP" voltage="3.3V" switched="true" rail_ref="vsys-3v3-exp"/>
+      </power_rails>
       <active_path_constraints>
-        <constraint id="csi1-u5-txs0108e" ic="TXS0108E (U5)" type="level_shifter" voltage_side_a="1.8V" voltage_side_b="3.3V"/>
+        <constraint id="csi1-u5-txs0108e" ic="TXS0108E (U5)" type="level_shifter" voltage_side_a="1.8V" voltage_side_b="3.3V" board_resource_ref="bridge-txs0108e-u5"/>
       </active_path_constraints>
-      <fpc_spec lanes="4-lane D-PHY (2b070000.csi2-dphy1-hw; D0=2/3, D1=5/6, CLK=8/9, D2=11/12, D3=14/15)" i2c_controller_ref="i2c2" mclk="module-osc">
+      <fpc_spec lanes="4-lane D-PHY (2b070000.csi2-dphy1-hw; D0=2/3, D1=5/6, CLK=8/9, D2=11/12, D3=14/15)" i2c_controller_ref="i2c2" mclk="clk_cam_24m_1 (24MHz, or module-osc)" pipeline_ref="csi1-dphy1-pipeline" clock_ref="clk-cam1-24m" default_pinctrl="&amp;i2c2m0_xfer">
         <fpc_pins>
-          <pin number="17" name="CSI1_IO1" role="gpio" voltage="3.3V" controller_ref="gpio1"/>
-          <pin number="18" name="CSI1_IO2" role="gpio" voltage="3.3V" controller_ref="gpio1"/>
-          <pin number="20" name="I2C2_SCL" role="i2c" voltage="3.3V" controller_ref="i2c2"/>
-          <pin number="21" name="I2C2_SDA" role="i2c" voltage="3.3V" controller_ref="i2c2"/>
+          <pin number="17" name="CSI1_IO1" role="gpio" voltage="3.3V" controller_ref="gpio1" soc_pad="GPIO1_D1" signal_role="pwdn" active_state="high"/>
+          <pin number="18" name="CSI1_IO2" role="gpio" voltage="3.3V" controller_ref="gpio1" soc_pad="GPIO1_D0" signal_role="reset" active_state="high"/>
+          <pin number="20" name="I2C2_SCL" role="i2c" voltage="3.3V" controller_ref="i2c2" soc_pad="GPIO0_B7"/>
+          <pin number="21" name="I2C2_SDA" role="i2c" voltage="3.3V" controller_ref="i2c2" soc_pad="GPIO0_C0"/>
           <pin number="22" name="3V3_EXP" role="power" voltage="3.3V"/>
         </fpc_pins>
+        <control_signals>
+          <signal name="CSI1_IO1" role="pwdn" active_state="high" soc_pad="GPIO1_D1" dt_ref="&amp;cam1_pwr" notes="gpiochip1:25 via U5 TXS0108E"/>
+          <signal name="CSI1_IO2" role="reset" active_state="high" soc_pad="GPIO1_D0" dt_ref="&amp;imx219_1 / &amp;imx708_1 reset-gpios" notes="gpiochip1:24 via U5 TXS0108E"/>
+        </control_signals>
         <control_gpios>
           <item>CSI1_IO1: GPIO1_D1 (gpiochip1:25 via U5)</item>
           <item>CSI1_IO2: GPIO1_D0 (gpiochip1:24 via U5)</item>
@@ -232,20 +246,24 @@
     </connector>
 
     <!-- Schematic P20 (MIPI CSI/DSI) -->
-    <connector id="j7-dsi" class="fpc_ribbon" label="MIPI DSI 22-Pin FPC" silkscreen="J7" pin_count="22" pitch_mm="0.5" voltage_nominal="3.3V" notes="4-lane DSI; enable raspi-7inch-touchscreen overlay.">
+    <connector id="j7-dsi" class="fpc_ribbon" label="MIPI DSI 22-Pin FPC" silkscreen="J7" pin_count="22" pitch_mm="0.5" voltage_nominal="3.3V" prerequisite_refs="vsys-3v3-exp bridge-txs0108e-u5" notes="4-lane DSI; enable raspi-7inch-touchscreen overlay.">
       <interfaces><interface>mipi_dsi</interface><interface>i2c</interface><interface>gpio</interface></interfaces>
-      <power_rails><rail name="VSYS_3V3_EXP" voltage="3.3V" switched="true"/></power_rails>
+      <power_rails><rail name="VSYS_3V3_EXP" voltage="3.3V" switched="true" rail_ref="vsys-3v3-exp"/></power_rails>
       <active_path_constraints>
-        <constraint id="dsi-u5-txs0108e" ic="TXS0108E (U5)" type="level_shifter" voltage_side_a="1.8V" voltage_side_b="3.3V"/>
+        <constraint id="dsi-u5-txs0108e" ic="TXS0108E (U5)" type="level_shifter" voltage_side_a="1.8V" voltage_side_b="3.3V" board_resource_ref="bridge-txs0108e-u5"/>
       </active_path_constraints>
-      <fpc_spec lanes="4-lane D-PHY (27d80000.dsi; D0=2/3, D1=5/6, CLK=8/9, D2=11/12, D3=14/15)" i2c_controller_ref="i2c0">
+      <fpc_spec lanes="4-lane D-PHY (27d80000.dsi; D0=2/3, D1=5/6, CLK=8/9, D2=11/12, D3=14/15)" i2c_controller_ref="i2c0" pipeline_ref="dsi0-vop2-pipeline" default_pinctrl="&amp;i2c0m1_xfer">
         <fpc_pins>
-          <pin number="17" name="DSI_IO1" role="gpio" voltage="3.3V" controller_ref="gpio1"/>
-          <pin number="18" name="DSI_IO2" role="gpio" voltage="3.3V" controller_ref="gpio1"/>
-          <pin number="20" name="I2C0_SCL" role="i2c" voltage="3.3V" controller_ref="i2c0"/>
-          <pin number="21" name="I2C0_SDA" role="i2c" voltage="3.3V" controller_ref="i2c0"/>
+          <pin number="17" name="DSI_IO1" role="gpio" voltage="3.3V" controller_ref="gpio1" soc_pad="GPIO1_D3" signal_role="other" active_state="module_defined"/>
+          <pin number="18" name="DSI_IO2" role="gpio" voltage="3.3V" controller_ref="gpio1" soc_pad="GPIO1_D2" signal_role="other" active_state="module_defined"/>
+          <pin number="20" name="I2C0_SCL" role="i2c" voltage="3.3V" controller_ref="i2c0" soc_pad="GPIO0_C1"/>
+          <pin number="21" name="I2C0_SDA" role="i2c" voltage="3.3V" controller_ref="i2c0" soc_pad="GPIO0_C2"/>
           <pin number="22" name="3V3_EXP" role="power" voltage="3.3V"/>
         </fpc_pins>
+        <control_signals>
+          <signal name="DSI_IO1" role="other" active_state="module_defined" soc_pad="GPIO1_D3" notes="gpiochip1:27 via U5 TXS0108E"/>
+          <signal name="DSI_IO2" role="other" active_state="module_defined" soc_pad="GPIO1_D2" notes="gpiochip1:26 via U5 TXS0108E"/>
+        </control_signals>
         <control_gpios>
           <item>DSI_IO1: GPIO1_D3 (gpiochip1:27 via U5)</item>
           <item>DSI_IO2: GPIO1_D2 (gpiochip1:26 via U5)</item>
@@ -254,29 +272,39 @@
     </connector>
 
     <!-- Schematic P19 (M.2 NVMe) -->
-    <connector id="j20-m2-nvme" class="expansion_slot" label="M.2 Key-M NVMe Slot" silkscreen="J20" voltage_nominal="3.3V" notes="PCIe 2.1 x1 NVMe; vendor sets pcie_aspm=off.">
+    <connector id="j20-m2-nvme" class="expansion_slot" label="M.2 Key-M NVMe Slot" silkscreen="J20" voltage_nominal="3.3V" prerequisite_refs="vcc3v3-pcie" notes="PCIe 2.1 x1 NVMe; vendor sets pcie_aspm=off.">
       <interfaces><interface>pcie</interface><interface>storage</interface></interfaces>
-      <power_rails><rail name="VCC3V3_PCIE" voltage="3.3V" switched="true"/></power_rails>
+      <power_rails><rail name="VCC3V3_PCIE" voltage="3.3V" switched="true" rail_ref="vcc3v3-pcie"/></power_rails>
       <slot_spec sim_slot="false" form_factor="m.2-key-m">
-        <buses><bus interface="pcie" controller_ref="pcie0" lanes="x1" bus_hint="2a200000.pcie"/></buses>
+        <buses><bus interface="pcie" controller_ref="pcie0" lanes="x1" bus_hint="2a200000.pcie" pipeline_ref="pcie0-combphy0-pipeline"/></buses>
+        <control_signals>
+          <signal name="PERSTN" role="reset" active_state="high" soc_pad="GPIO2_B1" dt_ref="&amp;pcie0 reset-gpios" notes="M.2 PERST# driven active-high in rockchip pcie DT binding"/>
+          <signal name="PWREN" role="enable" active_state="high" soc_pad="GPIO0_B5" dt_ref="&amp;vcc3v3_pcie" notes="Controls 3.3V M.2 power switch"/>
+        </control_signals>
         <control_gpios><item>PERSTN: GPIO2_B1</item><item>PWREN: GPIO0_B5</item></control_gpios>
       </slot_spec>
     </connector>
 
     <!-- Schematic P31 (Mini-PCIe & SIM) -->
-    <connector id="j21-mpcie" class="expansion_slot" label="Mini-PCIe (4G/LoRaWAN) + SIM" silkscreen="J21/J19" voltage_nominal="3.3V" notes="USB 2.0 + SPI3 + gated I2C4 + SIM J19; NO PCIe lanes wired.">
+    <connector id="j21-mpcie" class="expansion_slot" label="Mini-PCIe (4G/LoRaWAN) + SIM" silkscreen="J21/J19" voltage_nominal="3.3V" prerequisite_refs="vsys-3v3-exp ctrl-dip-sw4 bridge-tca9801 bridge-txs0108e-u22 occ-ioexp-pca9535 vcc5v0-usb30-host bridge-usb-hub-gl852g" notes="USB 2.0 + SPI3 + gated I2C4 + SIM J19; NO PCIe lanes wired.">
       <interfaces><interface>usb</interface><interface>spi</interface><interface>i2c</interface><interface>gpio</interface></interfaces>
-      <power_rails><rail name="VDD_LTE_3V3" voltage="3.3V" switched="true"/></power_rails>
+      <power_rails><rail name="VDD_LTE_3V3" voltage="3.3V" switched="true" rail_ref="vsys-3v3-exp"/></power_rails>
       <active_path_constraints>
-        <constraint id="buf-u37-tca9801" ic="TCA9801DGKR (U37)" type="i2c_buffer" voltage_side_a="3.3V" voltage_side_b="3.3V" max_freq_hz="400000" direction="bidir" notes="Bridges I2C4 to J21 when SW4=ON. B-side internal current source (no external B-side pull-ups; do not cascade another offset buffer)."/>
-        <constraint id="mpcie-u22-spi3" ic="TXS0108ERGYR (U22)" type="level_shifter" voltage_side_a="1.8V" voltage_side_b="3.3V" max_freq_hz="70000000" notes="SPI3 on PCM pins shares U22 with J3:19,21,23,24."/>
+        <constraint id="buf-u37-tca9801" ic="TCA9801DGKR (U37)" type="i2c_buffer" voltage_side_a="3.3V" voltage_side_b="3.3V" max_freq_hz="400000" direction="bidir" board_resource_ref="bridge-tca9801 ctrl-dip-sw4" notes="Bridges I2C4 to J21 when SW4=ON. B-side internal current source (no external B-side pull-ups; do not cascade another offset buffer)."/>
+        <constraint id="mpcie-u22-spi3" ic="TXS0108ERGYR (U22)" type="level_shifter" voltage_side_a="1.8V" voltage_side_b="3.3V" max_freq_hz="70000000" board_resource_ref="bridge-txs0108e-u22" notes="SPI3 on PCM pins shares U22 with J3:19,21,23,24."/>
       </active_path_constraints>
       <slot_spec sim_slot="true" form_factor="mini-pcie">
         <buses>
-          <bus interface="usb" controller_ref="usb1" bus_hint="U12 GL852G P3"/>
-          <bus interface="spi" controller_ref="spi3" bus_hint="2ad20000.spi"/>
-          <bus interface="i2c" controller_ref="i2c4" bus_hint="i2c-4 via U37+SW4"/>
+          <bus interface="usb" controller_ref="usb1" bus_hint="U12 GL852G P3" pipeline_ref="usb1-combphy1-pipeline"/>
+          <bus interface="spi" controller_ref="spi3" bus_hint="2ad20000.spi" default_pinctrl="&amp;spi3m1_pins"/>
+          <bus interface="i2c" controller_ref="i2c4" bus_hint="i2c-4 via U37+SW4" default_pinctrl="&amp;i2c4m3_xfer"/>
         </buses>
+        <control_signals>
+          <signal name="LTE_RESET" role="reset" active_state="low" expander_ref="occ-ioexp-pca9535" expander_line="4" notes="mPCIe PERST# via pca9535@4-0021:4"/>
+          <signal name="LORAWAN_CS" role="other" active_state="low" expander_ref="occ-ioexp-pca9535" expander_line="7" notes="LoRaWAN SPI CS via pca9535@4-0021:7"/>
+          <signal name="LTE_LED_WWAN" role="other" active_state="module_defined" soc_pad="GPIO0_D0"/>
+          <signal name="SX1261_BUSY" role="irq" active_state="high" soc_pad="GPIO3_D0"/>
+        </control_signals>
         <control_gpios>
           <item>LTE_RESET (PERST#): pca9535@4-0021:4</item>
           <item>LORAWAN_CS (UART_RTS): pca9535@4-0021:7</item>
@@ -291,62 +319,100 @@
     </connector>
 
     <!-- Schematic P17 (MicroSD) -->
-    <connector id="j18-microsd" class="expansion_slot" label="MicroSD / TF Slot" silkscreen="J18" voltage_nominal="3.3V" notes="4-bit SD 3.0 SDR104; no eMMC/UFS on v1.0.">
+    <connector id="j18-microsd" class="expansion_slot" label="MicroSD / TF Slot" silkscreen="J18" voltage_nominal="3.3V" prerequisite_refs="vcc3v3-sd-s0 vccio-sd-s0 occ-pmic-rk806" notes="4-bit SD 3.0 SDR104; no eMMC/UFS on v1.0.">
       <interfaces><interface>storage</interface></interfaces>
       <power_rails>
-        <rail name="VCC3V3_SD_S0" voltage="3.3V" max_current_ma="1446" switched="true"/>
-        <rail name="VCCIO_SD_S0" voltage="1.8V_3.3V" switched="true"/>
+        <rail name="VCC3V3_SD_S0" voltage="3.3V" max_current_ma="1446" switched="true" rail_ref="vcc3v3-sd-s0"/>
+        <rail name="VCCIO_SD_S0" voltage="1.8V_3.3V" switched="true" rail_ref="vccio-sd-s0"/>
       </power_rails>
       <slot_spec sim_slot="false" form_factor="microsd">
         <buses><bus interface="storage" controller_ref="sdmmc0" lanes="4-bit" bus_hint="mmcblk1 (vendor) / mmcblk0 (edge)"/></buses>
+        <control_signals>
+          <signal name="PWREN" role="enable" active_state="high" soc_pad="GPIO0_B6" dt_ref="&amp;sdmmc_pwr / &amp;vcc3v3_sd_s0"/>
+          <signal name="DET_L" role="det" active_state="low" soc_pad="GPIO0_A7" dt_ref="&amp;sdmmc cd-gpios"/>
+        </control_signals>
         <control_gpios><item>PWREN: GPIO0_B6</item><item>DET_L: GPIO0_A7</item></control_gpios>
       </slot_spec>
     </connector>
 
     <!-- Schematic P14 (USB-C OTG / DP Alt) -->
-    <connector id="j17-usbc-otg" class="standard_port" label="USB-C 3.2 Gen1 DRD + DP Alt" silkscreen="J17" voltage_nominal="5.0V" notes="OTG + DP 1.4 Alt + MaskROM; vendor gadget usb0 + ttyGS0.">
+    <connector id="j17-usbc-otg" class="standard_port" label="USB-C 3.2 Gen1 DRD + DP Alt" silkscreen="J17" voltage_nominal="5.0V" prerequisite_refs="occ-usbc-pd-aw35615 vcc5v0-otg" notes="OTG + DP 1.4 Alt + MaskROM; vendor gadget usb0 + ttyGS0.">
       <interfaces><interface>usb</interface><interface>dp</interface><interface>audio</interface></interfaces>
-      <power_rails><rail name="VBUS5V0_TYPEC" voltage="5.0V" max_current_ma="1000" switched="true"/></power_rails>
-      <port_spec controller_ref="usb0" hub_or_phy="U36 AW35615QNR (i2c4@0x22) + USBDP PHY" shared_with="dp0 (27e40000.dp, card0-DP-1, ALSA card2)" max_capability="USB 3.2 Gen1 5 Gbps + DP 1.4 Alt"/>
+      <power_rails><rail name="VBUS5V0_TYPEC" voltage="5.0V" max_current_ma="1000" switched="true" rail_ref="vcc5v0-otg"/></power_rails>
+      <port_spec controller_ref="usb0" hub_or_phy="U36 AW35615QNR (i2c4@0x22) + USBDP PHY" shared_with="dp0 (27e40000.dp, card0-DP-1, ALSA card2)" max_capability="USB 3.2 Gen1 5 Gbps + DP 1.4 Alt" pipeline_ref="usb0-usbdp-pipeline dp0-usbdp-pipeline" secondary_controller_refs="dp0 spdif-tx3">
+        <control_signals>
+          <signal name="CC_INT" role="irq" active_state="low" soc_pad="GPIO0_B4" dt_ref="&amp;usbc0 interrupt-gpios" notes="AW35615QNR / FUSB302 Type-C PD interrupt"/>
+          <signal name="VBUS_OTG_EN" role="enable" active_state="high" soc_pad="GPIO2_B6" dt_ref="&amp;vcc5v0_otg" notes="Type-C 5V VBUS source enable"/>
+          <signal name="SBU1_SEL" role="other" active_state="module_defined" soc_pad="GPIO4_C4" dt_ref="&amp;usbdp_phy0 sbu1-dc-gpios"/>
+          <signal name="SBU2_SEL" role="other" active_state="module_defined" soc_pad="GPIO4_C5" dt_ref="&amp;usbdp_phy0 sbu2-dc-gpios"/>
+        </control_signals>
+      </port_spec>
     </connector>
 
     <!-- Schematic P15 (USB3/USB2 Host & Hub) -->
-    <connector id="j16-usb3-stack" class="standard_port" label="Dual USB-A (USB 3.2 + USB 2.0)" silkscreen="J16" voltage_nominal="5.0V" notes="P0=USB3+USB2 (U12 port 1), P1=USB2 (U12 port 2).">
+    <connector id="j16-usb3-stack" class="standard_port" label="Dual USB-A (USB 3.2 + USB 2.0)" silkscreen="J16" voltage_nominal="5.0V" prerequisite_refs="occ-ioexp-pca9535 vcc5v0-usb30-host bridge-usb-hub-gl852g" notes="P0=USB3+USB2 (U12 port 1), P1=USB2 (U12 port 2).">
       <interfaces><interface>usb</interface></interfaces>
-      <power_rails><rail name="VCC5V0_USB30_HOST" voltage="5.0V" max_current_ma="1446" switched="true"/></power_rails>
-      <port_spec controller_ref="usb1" hub_or_phy="U12 GL852G (P1-P2) + direct USB3 SS" shared_with="J15 (U16) and J21 USB" max_capability="1x 5 Gbps + 1x 480 Mbps"/>
+      <power_rails><rail name="VCC5V0_USB30_HOST" voltage="5.0V" max_current_ma="1446" switched="true" rail_ref="vcc5v0-usb30-host"/></power_rails>
+      <port_spec controller_ref="usb1" hub_or_phy="U12 GL852G (P1-P2) + direct USB3 SS" shared_with="J15 (U16) and J21 USB" max_capability="1x 5 Gbps + 1x 480 Mbps" pipeline_ref="usb1-combphy1-pipeline">
+        <control_signals>
+          <signal name="USB30_PWR_EN" role="enable" active_state="high" expander_ref="occ-ioexp-pca9535" expander_line="1" dt_ref="&amp;vcc5v0_usb30_host"/>
+          <signal name="USB_HUB_RST" role="reset" active_state="high" soc_pad="GPIO0_C3" dt_ref="&amp;usb_hub_reset_hog"/>
+        </control_signals>
+      </port_spec>
     </connector>
 
     <!-- Schematic P15 (USB2 Host Hub) -->
-    <connector id="j15-usb2-stack" class="standard_port" label="Dual USB 2.0 Type-A" silkscreen="J15" voltage_nominal="5.0V" notes="2x USB 2.0 via cascaded U16 GL852G.">
+    <connector id="j15-usb2-stack" class="standard_port" label="Dual USB 2.0 Type-A" silkscreen="J15" voltage_nominal="5.0V" prerequisite_refs="occ-ioexp-pca9535 vcc5v0-host vcc5v0-usb30-host bridge-usb-hub-gl852g" notes="2x USB 2.0 via cascaded U16 GL852G.">
       <interfaces><interface>usb</interface></interfaces>
-      <power_rails><rail name="VCC5V0_USB_HOST1" voltage="5.0V" max_current_ma="1000" switched="true"/></power_rails>
-      <port_spec controller_ref="usb1" hub_or_phy="U12 GL852G (P4) -> U16 GL852G (P3-P4)" shared_with="J16 USB2 and J21 USB" max_capability="2x 480 Mbps shared"/>
+      <power_rails><rail name="VCC5V0_USB_HOST1" voltage="5.0V" max_current_ma="1000" switched="true" rail_ref="vcc5v0-host"/></power_rails>
+      <port_spec controller_ref="usb1" hub_or_phy="U12 GL852G (P4) -> U16 GL852G (P3-P4)" shared_with="J16 USB2 and J21 USB" max_capability="2x 480 Mbps shared" pipeline_ref="usb1-combphy1-pipeline">
+        <control_signals>
+          <signal name="USB_HOST_PWR_EN" role="enable" active_state="high" expander_ref="occ-ioexp-pca9535" expander_line="2" dt_ref="&amp;vcc5v0_host"/>
+          <signal name="USB_HUB_RST" role="reset" active_state="high" soc_pad="GPIO0_C3" dt_ref="&amp;usb_hub_reset_hog"/>
+        </control_signals>
+      </port_spec>
     </connector>
 
     <!-- Schematic P21 (HDMI TX) -->
     <connector id="j12-hdmi-tx" class="standard_port" label="HDMI 2.1 Type-A TX" silkscreen="J12" voltage_nominal="5.0V" notes="HDMI TX; card0-HDMI-A-1, DDC i2c-10, ALSA card1.">
       <interfaces><interface>hdmi</interface><interface>audio</interface></interfaces>
       <power_rails><rail name="VCC5V_HDMI_TX" voltage="5.0V" switched="false"/></power_rails>
-      <port_spec controller_ref="hdmi0" hub_or_phy="HDPTX PHY (FRL EN GPIO4_C6)" max_capability="HDMI 2.1 4K@120Hz (VP0), CEC, Audio"/>
+      <port_spec controller_ref="hdmi0" hub_or_phy="HDPTX PHY (FRL EN GPIO4_C6)" max_capability="HDMI 2.1 4K@120Hz (VP0), CEC, Audio" pipeline_ref="hdmi0-vop2-pipeline" secondary_controller_refs="sai6">
+        <control_signals>
+          <signal name="HDMI_FRL_EN" role="enable" active_state="high" soc_pad="GPIO4_C6" dt_ref="&amp;hdmi" notes="HDMI 2.1 FRL / level-shifter enable"/>
+        </control_signals>
+      </port_spec>
     </connector>
 
     <!-- Schematic P23/P25 (GMAC0 / RJ45) -->
-    <connector id="j13-gbe0" class="standard_port" label="Gigabit Ethernet 0 (RJ45)" silkscreen="J13-P0" voltage_nominal="3.3V" notes="GMAC0 RGMII; netdev end0.">
+    <connector id="j13-gbe0" class="standard_port" label="Gigabit Ethernet 0 (RJ45)" silkscreen="J13-P0" voltage_nominal="3.3V" prerequisite_refs="occ-gmac0-phy" notes="GMAC0 RGMII; netdev end0.">
       <interfaces><interface>ethernet</interface></interfaces>
-      <port_spec controller_ref="gmac0" hub_or_phy="U15 RTL8211F-CG (MDIO 0x01, RST GPIO2_B3)" max_capability="10/100/1000 Mbps"/>
+      <port_spec controller_ref="gmac0" hub_or_phy="U15 RTL8211F-CG (MDIO 0x01, RST GPIO2_B3)" max_capability="10/100/1000 Mbps" pipeline_ref="gmac0-rgmii-pipeline">
+        <control_signals>
+          <signal name="GMAC0_PHY_RST" role="reset" active_state="low" soc_pad="GPIO2_B3" dt_ref="&amp;rgmii_phy0 snps,reset-gpio"/>
+        </control_signals>
+      </port_spec>
     </connector>
 
     <!-- Schematic P24/P25 (GMAC1 / RJ45) -->
-    <connector id="j13-gbe1" class="standard_port" label="Gigabit Ethernet 1 (RJ45)" silkscreen="J13-P1" voltage_nominal="3.3V" notes="GMAC1 RGMII; netdev end1.">
+    <connector id="j13-gbe1" class="standard_port" label="Gigabit Ethernet 1 (RJ45)" silkscreen="J13-P1" voltage_nominal="3.3V" prerequisite_refs="occ-gmac1-phy" notes="GMAC1 RGMII; netdev end1.">
       <interfaces><interface>ethernet</interface></interfaces>
-      <port_spec controller_ref="gmac1" hub_or_phy="U14 RTL8211F-CG (MDIO 0x00, RST GPIO2_B4)" max_capability="10/100/1000 Mbps"/>
+      <port_spec controller_ref="gmac1" hub_or_phy="U14 RTL8211F-CG (MDIO 0x00, RST GPIO2_B4)" max_capability="10/100/1000 Mbps" pipeline_ref="gmac1-rgmii-pipeline">
+        <control_signals>
+          <signal name="GMAC1_PHY_RST" role="reset" active_state="low" soc_pad="GPIO2_B4" dt_ref="&amp;rgmii_phy1 snps,reset-gpio"/>
+        </control_signals>
+      </port_spec>
     </connector>
 
     <!-- Schematic P26 (Audio ES8311) -->
-    <connector id="j4-audio-jack" class="standard_port" label="3.5mm Headset Audio Jack" silkscreen="J4" voltage_nominal="3.3V" notes="ES8311 headset; ALSA card0 rockchip-es8311.">
+    <connector id="j4-audio-jack" class="standard_port" label="3.5mm Headset Audio Jack" silkscreen="J4" voltage_nominal="3.3V" prerequisite_refs="occ-audio-es8311 occ-audio-sai1" notes="ES8311 headset; ALSA card0 rockchip-es8311.">
       <interfaces><interface>audio</interface><interface>i2s</interface></interfaces>
-      <port_spec controller_ref="sai1" hub_or_phy="U3 ES8311 (i2c4@0x18), EN GPIO2_A6, DET GPIO2_B7" max_capability="24-bit 8-96 kHz ADC/DAC"/>
+      <port_spec controller_ref="sai1" hub_or_phy="U3 ES8311 (i2c4@0x18), EN GPIO2_A6, DET GPIO2_B7" max_capability="24-bit 8-96 kHz ADC/DAC" secondary_controller_refs="i2c4" default_pinctrl="&amp;sai1m0_lrck &amp;sai1m0_sclk &amp;sai1m0_sdi0 &amp;sai1m0_sdo2">
+        <control_signals>
+          <signal name="PA_EN" role="enable" active_state="high" soc_pad="GPIO2_A6" dt_ref="hp-con-gpio" notes="Headset speaker/amp enable"/>
+          <signal name="HP_DET" role="det" active_state="high" soc_pad="GPIO2_B7" dt_ref="hp-det-gpio" notes="Headset plug detection GPIO"/>
+        </control_signals>
+      </port_spec>
     </connector>
   </connectors>
 

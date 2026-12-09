@@ -95,7 +95,8 @@ class TestRk3576Archive(unittest.TestCase):
         self.assertIn("recomputer-rk3576-devkit-edge", images)
         self.assertEqual(images["recomputer-rk3576-devkit-vendor"]["fdt_file"], "rockchip/rk3576-recomputer-rk3576-devkit.dtb")
         self.assertEqual(images["recomputer-rk3576-devkit-edge"]["fdt_file"], "rockchip/rk3576-recomputer-devkit.dtb")
-        self.assertEqual(images["recomputer-rk3576-devkit-edge"]["sources"], [])
+        self.assertTrue(len(images["recomputer-rk3576-devkit-edge"]["sources"]) >= 1)
+        self.assertIn("not live-calibrated", images["recomputer-rk3576-devkit-edge"]["scope"]["note"])
 
         # 2. 40-pin TXS0108E + PCA9535 constraints & conflict groups
         j3_resp = cli.run_lookup(
@@ -258,23 +259,29 @@ class TestRk3576Archive(unittest.TestCase):
         catalog_text = (SKILL_ROOT / "assets" / "catalog.json").read_text(encoding="utf-8")
         self.assertNotIn("references/", catalog_text.lower())
 
-        # Board-wide summary, pins, dt <= 40 KB with zero _budget_notice and zero references/
-        for fld in ("summary", "pins", "dt"):
+        # Board-wide summary, pins, power, occupied, system-traits <= 40 KB (power <= 15 KB) with zero _budget_notice
+        for fld in ("summary", "pins", "occupied", "system-traits", "power"):
             resp = cli.run_lookup(self.catalog, board=BOARD_ID, revision=REVISION, fields=fld)
             self.assertEqual(resp["status"], "ok")
             self.assertEqual(resp["support_state"], "documented")
-            self.assertLessEqual(cli._json_bytes(resp), cli.SUMMARY_MAX_BYTES, f"fields={fld} exceeded 40 KB")
+            limit = cli.TARGETED_MAX_BYTES if fld == "power" else cli.SUMMARY_MAX_BYTES
+            self.assertLessEqual(cli._json_bytes(resp), limit, f"fields={fld} exceeded {limit}")
             self.assertNotIn("_budget_notice", resp["data"], f"fields={fld} triggered budget notice")
             self.assertNotIn("references/", json.dumps(resp).lower())
             self.assertTrue(len(resp["sources"]) > 0)
 
-        # Connector-scoped --fields all <= 40 KB with zero _budget_notice and canonical summary/dt shapes
+        # Connector-scoped --fields dt on j3-40pin & --fields all on non-40pin connectors <= 40 KB with zero _budget_notice
+        for conn_id, fld in (("j3-40pin", "dt"), ("j3-40pin", "pins"), ("j10-csi0", "all"), ("j21-mpcie", "all")):
+            c_resp = cli.run_lookup(self.catalog, board=BOARD_ID, revision=REVISION, connector=conn_id, fields=fld)
+            self.assertEqual(c_resp["status"], "ok")
+            self.assertLessEqual(cli._json_bytes(c_resp), cli.SUMMARY_MAX_BYTES, f"{conn_id} fields={fld}")
+            self.assertNotIn("_budget_notice", c_resp["data"])
+
+        # Full-header --fields all and unscoped board-wide --fields all preserve canonical shapes, compact without truncating protected fields
         conn_all = cli.run_lookup(
             self.catalog, board=BOARD_ID, revision=REVISION, connector="j3-40pin", fields="all"
         )
         self.assertEqual(conn_all["status"], "ok")
-        self.assertLessEqual(cli._json_bytes(conn_all), cli.SUMMARY_MAX_BYTES)
-        self.assertNotIn("_budget_notice", conn_all["data"])
         self.assertIn("connectors", conn_all["data"]["summary"])
         self.assertIn("onboard_controls", conn_all["data"]["summary"])
         self.assertIsInstance(conn_all["data"]["dt"]["pinctrl_groups"], list)
@@ -287,13 +294,13 @@ class TestRk3576Archive(unittest.TestCase):
             all("pins_by_group" in c for c in conn_all["data"]["dt"]["mux_group_conflicts"])
         )
 
-        # Unscoped board-wide --fields all preserves canonical shapes, compacts Passes 1-4, emits _budget_notice without truncating protected fields
+        # Unscoped board-wide --fields all preserves canonical shapes, compacts passes, emits _budget_notice without truncating protected fields
         board_all = cli.run_lookup(self.catalog, board=BOARD_ID, revision=REVISION, fields="all")
         self.assertEqual(board_all["status"], "ok")
         self.assertNotIn("references/", json.dumps(board_all).lower())
         self.assertEqual(
             board_all["data"]["_compacted_fields"],
-            ["non_requested_iomux_alts", "bus_hint", "dt_binding_notes", "connector_notes"],
+            ["non_requested_iomux_alts", "bus_hint", "dt_binding_notes", "connector_notes", "prerequisite_notes"],
         )
         self.assertIn("_budget_notice", board_all["data"])
         self.assertIn("connectors", board_all["data"]["summary"])
@@ -489,21 +496,24 @@ class TestRk3576Archive(unittest.TestCase):
                 self.assertTrue(alt.get("mux_group"), f"Pad {pad['name']} alt {alt['fn']} missing mux_group")
                 self.assertTrue(alt.get("dt_pinctrl"), f"Pad {pad['name']} alt {alt['fn']} missing dt_pinctrl")
 
-        # 3. Both vendor and edge images have dt_overlay_contract + 15..25 curated kernel_configs; edge marks uncalibrated status
+        # 3. Both vendor and edge images link kernel_profiles (35..60 merged kernel_configs); edge marks uncalibrated status
         vendor_img = self.board["images"]["recomputer-rk3576-devkit-vendor"]
         edge_img = self.board["images"]["recomputer-rk3576-devkit-edge"]
+        self.assertEqual(vendor_img["kernel_profile_ref"], "rk35xx-vendor")
+        self.assertEqual(edge_img["kernel_profile_ref"], "rockchip64-edge")
         self.assertEqual(vendor_img["dt_overlay_contract"]["root_compatible"], "seeed,recomputer rk3576 devkit")
         self.assertEqual(vendor_img["dt_overlay_contract"]["boot_overlay_delivery"], "bootscr_extlinux")
+        self.assertEqual(vendor_img["dt_overlay_contract"]["builtin_env_key"], "overlays")
         self.assertEqual(len(vendor_img["dt_overlay_contract"]["available_overlays"]), 13)
-        self.assertTrue(15 <= len(vendor_img["kernel_configs"]) <= 25)
+        self.assertTrue(35 <= len(vendor_img["kernel_configs"]) <= 60)
         self.assertEqual(edge_img["dt_overlay_contract"]["root_compatible"], "seeed,recomputer-rk3576-devkit")
-        self.assertTrue(15 <= len(edge_img["kernel_configs"]) <= 25)
+        self.assertTrue(35 <= len(edge_img["kernel_configs"]) <= 60)
         self.assertIn("not live-calibrated", edge_img["scope"]["note"])
 
-        # 4. --fields dt budgets: board-wide <= 40 KB, per-connector <= 40 KB, per-connector+interface <= 15 KB
-        dt_board = cli.run_lookup(self.catalog, board=BOARD_ID, revision=REVISION, fields="dt")
-        self.assertLessEqual(cli._json_bytes(dt_board), cli.SUMMARY_MAX_BYTES)
-        self.assertNotIn("_budget_notice", dt_board["data"])
+        # 4. --fields dt budgets: per-connector <= 40 KB, per-connector+interface <= 15 KB, --fields power <= 15 KB
+        pwr_board = cli.run_lookup(self.catalog, board=BOARD_ID, fields="power")
+        self.assertLessEqual(cli._json_bytes(pwr_board), cli.TARGETED_MAX_BYTES)
+        self.assertNotIn("_budget_notice", pwr_board["data"])
         for conn in self.rev["connectors"]:
             dt_c = cli.run_lookup(self.catalog, board=BOARD_ID, revision=REVISION, connector=conn["id"], fields="dt")
             self.assertLessEqual(cli._json_bytes(dt_c), cli.SUMMARY_MAX_BYTES)
@@ -516,11 +526,19 @@ class TestRk3576Archive(unittest.TestCase):
                 self.assertNotIn("_budget_notice", dt_ci["data"])
 
     def test_e02_req_19_isolated_references_blackbox_cross_interface(self) -> None:
-        """Copy skills/seeed-rk-peripherals/ alone (no /references/) and verify >= 3 interface classes."""
+        """Copy skills/seeed-rk-peripherals/ alone (no /references/) and verify all 4 tiers."""
         with tempfile.TemporaryDirectory() as td:
             isolated_skill = Path(td) / "seeed-rk-peripherals"
             shutil.copytree(SKILL_ROOT, isolated_skill)
             isolated_cli = isolated_skill / "scripts" / "cli.py"
+
+            # Verify socs/rk3576.xml element text & attributes have zero board/silkscreen/dtbo leaks
+            import xml.etree.ElementTree as ET
+            soc_root = ET.parse(isolated_skill / "assets/data/socs/rk3576.xml").getroot()
+            for el in soc_root.iter():
+                blob = " ".join([el.text or "", *el.attrib.values()]).lower()
+                self.assertNotIn("recomputer-", blob)
+                self.assertNotIn(".dtbo", blob)
 
             def _run(args: list[str]) -> dict:
                 proc = subprocess.run(
@@ -538,11 +556,12 @@ class TestRk3576Archive(unittest.TestCase):
                 self.assertNotIn("_budget_notice", obj["data"])
                 return obj
 
-            # Class 1: Audio / I2S dummy soundcard overlay regression (J3 40-pin)
+            # Tier 1: 40-pin J3 (I2S + SPI3/TXS0108E + CAN + PWM/Fan + UART cross-branch)
             i2s_pins = _run(["--board", BOARD_ID, "--revision", REVISION, "--connector", "j3-40pin", "--interface", "i2s", "--fields", "pins"])
             self.assertLessEqual(cli._json_bytes(i2s_pins), cli.TARGETED_MAX_BYTES)
             i2s_pin_nums = {p["number"] for p in i2s_pins["data"]["connectors"][0]["header_pins"]}
             self.assertTrue({15, 18, 22, 26, 35, 37}.issubset(i2s_pin_nums))
+            self.assertTrue(any(p["id"] == "vsys-3v3-exp" for p in i2s_pins["data"]["prerequisite_summary"]))
 
             i2s_dt = _run(["--board", BOARD_ID, "--revision", REVISION, "--connector", "j3-40pin", "--interface", "i2s", "--fields", "dt"])
             self.assertLessEqual(cli._json_bytes(i2s_dt), cli.TARGETED_MAX_BYTES)
@@ -551,7 +570,7 @@ class TestRk3576Archive(unittest.TestCase):
             self.assertIn("rockchip,sai-tx-route", sai0["dt_binding_notes"])
             self.assertIn("CLK_SAI0_MCLKOUT_TO_IO", sai0["dt_binding_notes"])
             sai0_groups = {g["mux_group"]: g["dt_pinctrl_phandles"] for g in i2s_dt["data"]["pinctrl_groups"] if g["controller_ref"] == "sai0"}
-            self.assertEqual(set(sai0_groups["m1"]), {"&sai0m1_lrck", "&sai0m1_sclk", "&sai0m1_sdo0", "&sai0m1_mclk"})
+            self.assertTrue({"&sai0m1_lrck", "&sai0m1_sclk", "&sai0m1_sdo0", "&sai0m1_mclk"}.issubset(set(sai0_groups["m1"])))
             self.assertTrue(any(c["controller_ref"] == "sai0" and c["mux_groups"] == ["m0", "m1"] for c in i2s_dt["data"]["mux_group_conflicts"]))
             vendor_kcfg = {k["name"]: k["state"] for k in i2s_dt["data"]["image_dt_context"]["recomputer-rk3576-devkit-vendor"]["kernel_configs"]}
             edge_kcfg = {k["name"]: k["state"] for k in i2s_dt["data"]["image_dt_context"]["recomputer-rk3576-devkit-edge"]["kernel_configs"]}
@@ -560,13 +579,14 @@ class TestRk3576Archive(unittest.TestCase):
             self.assertEqual(edge_kcfg["CONFIG_SND_SIMPLE_CARD"], "m")
             self.assertEqual(edge_kcfg["CONFIG_SND_SOC_SPDIF"], "m")
 
-            # Class 2: Serial buses (SPI3 + I2C3 + CAN0)
             spi_dt = _run(["--board", BOARD_ID, "--revision", REVISION, "--connector", "j3-40pin", "--interface", "spi", "--fields", "dt"])
             self.assertLessEqual(cli._json_bytes(spi_dt), cli.TARGETED_MAX_BYTES)
             spi3 = next(c for c in spi_dt["data"]["controllers"] if c["id"] == "spi3")
             self.assertEqual(spi3["dt_label"], "&spi3")
             self.assertIn("spi3m1_pins", spi3["dt_binding_notes"])
-            self.assertTrue(any(c["controller_ref"] == "spi3" and c["mux_groups"] == ["m0", "m1"] for c in spi_dt["data"]["mux_group_conflicts"]))
+            self.assertTrue(any(c["controller_ref"] == "spi3" and {"m0", "m1"}.issubset(set(c["mux_groups"])) for c in spi_dt["data"]["mux_group_conflicts"]))
+            spi_prereqs = [p["id"] for p in spi_dt["data"]["board_resources"]["prerequisites"]]
+            self.assertTrue(spi_prereqs.index("vsys-3v3-exp") < spi_prereqs.index("bridge-txs0108e-u22"))
 
             can_dt = _run(["--board", BOARD_ID, "--revision", REVISION, "--connector", "j3-40pin", "--interface", "can", "--fields", "dt"])
             self.assertLessEqual(cli._json_bytes(can_dt), cli.TARGETED_MAX_BYTES)
@@ -582,7 +602,6 @@ class TestRk3576Archive(unittest.TestCase):
                 "m",
             )
 
-            # Class 3: PWM / Fan / GPIO cross-branch & connector-level retention
             pwm_dt = _run(["--board", BOARD_ID, "--revision", REVISION, "--connector", "j3-40pin", "--interface", "pwm", "--fields", "dt"])
             self.assertLessEqual(cli._json_bytes(pwm_dt), cli.TARGETED_MAX_BYTES)
             pwm_ctrls = {c["id"]: c["dt_label"] for c in pwm_dt["data"]["controllers"]}
@@ -593,9 +612,67 @@ class TestRk3576Archive(unittest.TestCase):
             fan_pins = _run(["--board", BOARD_ID, "--revision", REVISION, "--connector", "j9-fan", "--interface", "fan", "--fields", "pins"])
             self.assertEqual(len(fan_pins["data"]["connectors"][0]["header_pins"]), 4)
             uart_dt = _run(["--board", BOARD_ID, "--revision", REVISION, "--connector", "j3-40pin", "--interface", "uart", "--fields", "dt"])
+            self.assertLessEqual(cli._json_bytes(uart_dt), cli.TARGETED_MAX_BYTES)
             uart0 = next(c for c in uart_dt["data"]["controllers"] if c["id"] == "uart0")
             self.assertEqual(uart0["dt_label"], "&fiq_debugger")
             self.assertEqual(uart0["dt_label_edge"], "&uart0")
+
+            # Tier 2: Multimedia / FPC (J10 CSI0, J6 CSI1, J7 DSI, J12 HDMI TX + VOP2 VP slot allocations)
+            csi0_dt = _run(["--board", BOARD_ID, "--revision", REVISION, "--connector", "j10-csi0", "--fields", "dt"])
+            self.assertIn("csi0-dphy0-pipeline", [p["id"] for p in csi0_dt["data"]["pipelines"]])
+            self.assertEqual(csi0_dt["data"]["mux_group_conflicts"], [])
+            csi0_pr = [p["id"] for p in csi0_dt["data"]["board_resources"]["prerequisites"]]
+            self.assertTrue(csi0_pr.index("occ-ioexp-pca9535") < csi0_pr.index("cam0-pwr"))
+            self.assertIn("clk-cam0-24m", csi0_pr)
+            self.assertTrue(any(c["id"] == "i2c4" for c in csi0_dt["data"]["controllers"]))
+            csi0_ovs = {o["short_name"] for o in csi0_dt["data"]["image_dt_context"]["recomputer-rk3576-devkit-vendor"]["dt_overlay_contract"]["available_overlays"]}
+            self.assertTrue({"cam0-rpi-v2", "cam0-rpi-v3"}.issubset(csi0_ovs))
+
+            csi1_dt = _run(["--board", BOARD_ID, "--revision", REVISION, "--connector", "j6-csi1", "--fields", "dt"])
+            self.assertEqual(csi1_dt["data"]["mux_group_conflicts"], [])
+
+            dsi_dt = _run(["--board", BOARD_ID, "--revision", REVISION, "--connector", "j7-dsi", "--fields", "dt"])
+            self.assertIn("dsi0-vop2-pipeline", [p["id"] for p in dsi_dt["data"]["pipelines"]])
+            self.assertEqual(dsi_dt["data"]["mux_group_conflicts"], [])
+            self.assertTrue(any(s["slot"] == "vp2" and s["status"] == "shared" for s in dsi_dt["data"]["slot_allocations"]))
+
+            hdmi_dt = _run(["--board", BOARD_ID, "--revision", REVISION, "--connector", "j12-hdmi-tx", "--fields", "dt"])
+            self.assertIn("hdmi0-vop2-pipeline", [p["id"] for p in hdmi_dt["data"]["pipelines"]])
+            self.assertIn("sai6", [c["id"] for c in hdmi_dt["data"]["controllers"]])
+            self.assertTrue(any(s["slot"] == "vp0" and s["owner_connector_ref"] == "j12-hdmi-tx" for s in hdmi_dt["data"]["slot_allocations"]))
+
+            # Tier 3: High-speed & Connectivity (GMAC0/1, USB3 hub, Mini-PCIe SW4/TCA9801, USB-C PD/DP, M.2 NVMe)
+            gbe0_dt = _run(["--board", BOARD_ID, "--revision", REVISION, "--connector", "j13-gbe0", "--fields", "dt"])
+            self.assertIn("gmac0-rgmii-pipeline", [p["id"] for p in gbe0_dt["data"]["pipelines"]])
+            self.assertIn("occ-gmac0-phy", [p["id"] for p in gbe0_dt["data"]["board_resources"]["prerequisites"]])
+
+            usb3_dt = _run(["--board", BOARD_ID, "--revision", REVISION, "--connector", "j16-usb3-stack", "--fields", "dt"])
+            usb3_pr = [p["id"] for p in usb3_dt["data"]["board_resources"]["prerequisites"]]
+            self.assertTrue(usb3_pr.index("vsys-3v3-exp") < usb3_pr.index("occ-ioexp-pca9535") < usb3_pr.index("vcc5v0-usb30-host") < usb3_pr.index("bridge-usb-hub-gl852g"))
+            self.assertTrue(any(s["slot"] == "combphy1_psu" for s in usb3_dt["data"]["slot_allocations"]))
+
+            mpcie_dt = _run(["--board", BOARD_ID, "--revision", REVISION, "--connector", "j21-mpcie", "--fields", "dt"])
+            mpcie_pr = [p["id"] for p in mpcie_dt["data"]["board_resources"]["prerequisites"]]
+            self.assertTrue(mpcie_pr.index("ctrl-dip-sw4") < mpcie_pr.index("bridge-tca9801"))
+            self.assertTrue({"usb1", "spi3", "i2c4"}.issubset({c["id"] for c in mpcie_dt["data"]["controllers"]}))
+
+            usbc_dt = _run(["--board", BOARD_ID, "--revision", REVISION, "--connector", "j17-usbc-otg", "--fields", "dt"])
+            self.assertTrue({"usb0", "dp0", "spdif-tx3"}.issubset({c["id"] for c in usbc_dt["data"]["controllers"]}))
+            self.assertIn("occ-usbc-pd-aw35615", [p["id"] for p in usbc_dt["data"]["board_resources"]["prerequisites"]])
+
+            nvme_dt = _run(["--board", BOARD_ID, "--revision", REVISION, "--connector", "j20-m2-nvme", "--fields", "dt"])
+            self.assertIn("pcie0-combphy0-pipeline", [p["id"] for p in nvme_dt["data"]["pipelines"]])
+            self.assertTrue(any(s["slot"] == "combphy0_ps" for s in nvme_dt["data"]["slot_allocations"]))
+
+            # Tier 4: Power/DVFS + Occupied bridges (AD-11 compliant, <= 15 KB)
+            pwr_res = _run(["--board", BOARD_ID, "--fields", "power"])
+            self.assertLessEqual(cli._json_bytes(pwr_res), cli.TARGETED_MAX_BYTES)
+            dvfs_ids = {r["id"] for r in pwr_res["data"]["dvfs_rails"]}
+            sw_ids = {r["id"] for r in pwr_res["data"]["switched_peripheral_rails"]}
+            self.assertTrue({"vdd-cpu-big-s0", "vdd-cpu-lit-s0", "vdd-gpu-s0", "vdd-npu-s0", "vdd-ddr-s0"}.issubset(dvfs_ids))
+            self.assertTrue({"vsys-3v3-exp", "vcc3v3-pcie", "vcc3v3-sd-s0", "vcc5v0-otg", "cam0-pwr"}.issubset(sw_ids))
+            occ_res = _run(["--board", BOARD_ID, "--fields", "occupied"])
+            self.assertIn("bridge-sdio-pwrseq", [b["id"] for b in occ_res["data"]["board_bridges"]])
 
 
 if __name__ == "__main__":

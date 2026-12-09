@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kernel_profile id="rk35xx-vendor" schema_version="1.2.2" family="rk35xx" branch="vendor">
+  <sources>
+    <source kind="board_observation" path_or_url="assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json" locator="/proc/config.gz (linux 6.1.115/6.1.172-vendor-rk35xx)" note="Live kernel config verification on vendor rk35xx branch"/>
+    <source kind="armbian_source" path_or_url="config/kernel/linux-rk35xx-vendor.config" locator="CONFIG_*" note="Armbian rk35xx vendor kernel baseline"/>
+  </sources>
+  <scope note="Shared Armbian rk35xx-vendor kernel configuration baseline verified against live /proc/config.gz on linux 6.1.115-vendor-rk35xx."/>
+  <kernel_configs>
+    <!-- core -->
+    <config name="CONFIG_OF_OVERLAY" state="n" category="core" note="No runtime sysfs/configfs overlay loading; overlays must be merged at boot via U-Boot fdt apply"/>
+    <config name="CONFIG_DW_WATCHDOG" state="y" category="core" note="DesignWare SoC hardware watchdog"/>
+    <config name="CONFIG_RTC_DRV_PCF8563" state="y" category="core" note="NXP PCF8563 RTC driver built in"/>
+    <!-- bus -->
+    <config name="CONFIG_I2C_RK3X" state="y" category="bus" note="Rockchip RK3x I2C master driver"/>
+    <config name="CONFIG_I2C_CHARDEV" state="y" category="bus" note="Userspace /dev/i2c-* character device"/>
+    <config name="CONFIG_SPI_ROCKCHIP" state="y" category="bus" note="Rockchip SPI controller driver"/>
+    <config name="CONFIG_SPI_SPIDEV" state="y" category="bus" note="Userspace /dev/spidev* driver"/>
+    <config name="CONFIG_SPI_ROCKCHIP_SFC" state="y" category="bus" note="Rockchip Serial Flash Controller (FSPI) for SPI NOR"/>
+    <config name="CONFIG_SERIAL_8250_DW" state="y" category="bus" note="DesignWare 8250 UART driver"/>
+    <config name="CONFIG_CAN_ROCKCHIP" state="m" category="bus" note="Rockchip vendor CAN-FD module"/>
+    <config name="CONFIG_CAN_ROCKCHIP_CANFD" state="n" category="bus" note="Mainline CAN-FD driver name; vendor uses CONFIG_CAN_ROCKCHIP"/>
+    <!-- gpio_pwm -->
+    <config name="CONFIG_GPIO_CDEV" state="y" category="gpio_pwm" note="libgpiod /dev/gpiochip* v1/v2 character device"/>
+    <config name="CONFIG_GPIO_PCA953X" state="y" category="gpio_pwm" note="PCA9535 I2C GPIO expander driver"/>
+    <config name="CONFIG_PWM_ROCKCHIP" state="y" category="gpio_pwm" note="Rockchip PWM controller driver"/>
+    <config name="CONFIG_SENSORS_PWM_FAN" state="m" category="gpio_pwm" note="PWM cooling fan hwmon driver"/>
+    <config name="CONFIG_ROCKCHIP_SARADC" state="y" category="gpio_pwm" note="Rockchip SARADC IIO driver"/>
+    <!-- audio -->
+    <config name="CONFIG_SND_SOC_ROCKCHIP_SAI" state="y" category="audio" note="Rockchip Serial Audio Interface (SAI) controller"/>
+    <config name="CONFIG_SND_SIMPLE_CARD" state="y" category="audio" note="ASoC simple-audio-card machine driver"/>
+    <config name="CONFIG_SND_SOC_SPDIF" state="y" category="audio" note="S/PDIF codec driver"/>
+    <config name="CONFIG_SND_SOC_DUMMY_CODEC" state="y" category="audio" note="Rockchip dummy codec for HDMI/DP audio bridges"/>
+    <config name="CONFIG_SND_SOC_ES8311" state="y" category="audio" note="Everest ES8311 low-power mono audio codec"/>
+    <!-- mipi_csi -->
+    <config name="CONFIG_VIDEO_ROCKCHIP_CIF" state="y" category="mipi_csi" note="Rockchip RKCIF capture engine"/>
+    <config name="CONFIG_VIDEO_ROCKCHIP_ISP" state="y" category="mipi_csi" note="Rockchip RKISP image signal processor"/>
+    <config name="CONFIG_PHY_ROCKCHIP_CSI2_DPHY" state="y" category="mipi_csi" note="Rockchip MIPI CSI-2 D-PHY / DCPHY driver"/>
+    <config name="CONFIG_VIDEO_IMX219" state="y" category="mipi_csi" note="Sony IMX219 (RPi v2) camera sensor driver"/>
+    <config name="CONFIG_VIDEO_IMX708" state="y" category="mipi_csi" note="Sony IMX708 (RPi v3) camera sensor driver"/>
+    <!-- display -->
+    <config name="CONFIG_DRM_ROCKCHIP" state="y" category="display" note="Rockchip DRM/KMS subsystem"/>
+    <config name="CONFIG_ROCKCHIP_VOP2" state="y" category="display" note="Rockchip VOP2 video output processor"/>
+    <config name="CONFIG_ROCKCHIP_DW_HDMI" state="y" category="display" note="Rockchip DesignWare HDMI TX bridge"/>
+    <config name="CONFIG_ROCKCHIP_DW_MIPI_DSI" state="y" category="display" note="Rockchip DesignWare MIPI DSI2 host"/>
+    <config name="CONFIG_ROCKCHIP_DW_DP" state="y" category="display" note="Rockchip DesignWare DisplayPort controller"/>
+    <config name="CONFIG_DRM_DISPLAY_CONNECTOR" state="y" category="display" note="Generic DRM display-connector bridge"/>
+    <config name="CONFIG_DRM_PANFROST" state="m" category="display" note="Panfrost GPU DRM driver"/>
+    <config name="CONFIG_DRM_PANEL_RASPBERRYPI_TOUCHSCREEN" state="m" category="display" note="RPi 7-inch DSI touchscreen panel driver"/>
+    <config name="CONFIG_PHY_ROCKCHIP_SAMSUNG_HDPTX" state="y" category="display" note="Samsung HDMI/eDP combo TX PHY"/>
+    <!-- ethernet -->
+    <config name="CONFIG_STMMAC_ETH" state="y" category="ethernet" note="Synopsys DesignWare MAC Ethernet core"/>
+    <config name="CONFIG_DWMAC_ROCKCHIP" state="y" category="ethernet" note="Rockchip DWMAC GMAC glue driver"/>
+    <config name="CONFIG_REALTEK_PHY" state="y" category="ethernet" note="Realtek RTL8211F Gigabit Ethernet PHY"/>
+    <!-- pcie -->
+    <config name="CONFIG_PCIE_DW_ROCKCHIP" state="y" category="pcie" note="Rockchip DesignWare PCIe host (vendor)"/>
+    <config name="CONFIG_PCIE_ROCKCHIP_HOST" state="y" category="pcie" note="Rockchip PCIe host support"/>
+    <config name="CONFIG_BLK_DEV_NVME" state="y" category="pcie" note="NVMe block device driver"/>
+    <!-- usb -->
+    <config name="CONFIG_USB_DWC3" state="y" category="usb" note="DesignWare USB3 DRD controller"/>
+    <config name="CONFIG_USB_XHCI_HCD" state="y" category="usb" note="USB xHCI host controller"/>
+    <config name="CONFIG_PHY_ROCKCHIP_INNO_USB2" state="y" category="usb" note="Innosilicon USB 2.0 PHY"/>
+    <config name="CONFIG_PHY_ROCKCHIP_USBDP" state="y" category="usb" note="Rockchip USB3/DP combo PHY"/>
+    <config name="CONFIG_PHY_ROCKCHIP_NANENG_COMBO_PHY" state="y" category="usb" note="Naneng PCIe/USB3/SATA combo PHY"/>
+    <config name="CONFIG_TYPEC" state="y" category="usb" note="USB Type-C subsystem"/>
+    <config name="CONFIG_TYPEC_FUSB302" state="y" category="usb" note="FUSB302 / AW35615 USB-C PD controller"/>
+    <config name="CONFIG_TYPEC_DP_ALTMODE" state="y" category="usb" note="DisplayPort over USB-C Alt Mode"/>
+    <!-- storage -->
+    <config name="CONFIG_MMC_DW_ROCKCHIP" state="y" category="storage" note="Rockchip DW MMC (SDMMC / SDIO)"/>
+    <config name="CONFIG_MMC_SDHCI_OF_DWCMSHC" state="y" category="storage" note="DWCMSHC SDHCI controller (eMMC)"/>
+    <!-- power_dvfs -->
+    <config name="CONFIG_MFD_RK806_I2C" state="y" category="power_dvfs" note="RK806 PMIC I2C MFD driver (vendor)"/>
+    <config name="CONFIG_REGULATOR_RK806" state="y" category="power_dvfs" note="RK806 PMIC voltage regulator driver (vendor)"/>
+    <config name="CONFIG_MFD_RK8XX_I2C" state="n" category="power_dvfs" note="Mainline MFD_RK8XX_I2C; vendor uses MFD_RK806_I2C"/>
+    <config name="CONFIG_REGULATOR_RK808" state="n" category="power_dvfs" note="Mainline REGULATOR_RK808; vendor uses REGULATOR_RK806"/>
+    <config name="CONFIG_CPUFREQ_DT" state="y" category="power_dvfs" note="Generic DT CPUFreq driver"/>
+    <config name="CONFIG_ARM_ROCKCHIP_CPUFREQ" state="y" category="power_dvfs" note="Rockchip CPUFreq scaling driver"/>
+  </kernel_configs>
+</kernel_profile>

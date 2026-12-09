@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 import copy
 import json
-import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -20,6 +19,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import _core  # noqa: E402
+import _dt_graph  # noqa: E402
 from _probe import (  # noqa: E402
     ALLOWED_PROBE_COMMANDS,
     PROBE_PACKAGE_NAMES,
@@ -59,13 +59,21 @@ def _iter_envelope_connectors(data: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 
 def _compact_response(
-    envelope: Dict[str, Any], max_bytes: int, requested_interface: Optional[str]
+    envelope: Dict[str, Any],
+    max_bytes: int,
+    requested_interface: Optional[str],
+    *,
+    requested_connector: Optional[str] = None,
+    matched_conn_ids: Optional[Set[str]] = None,
+    protected_kconfigs: Optional[Set[str]] = None,
 ) -> Dict[str, Any]:
-    """Compact response in contract.yaml drop order without ever truncating protected fields.
+    """Compact response in contract.yaml 7-pass drop order without truncating protected fields.
 
-    Drop order: non_requested_iomux_alts -> bus_hint -> dt_binding_notes -> connector_notes
+    Drop order: non_requested_iomux_alts -> non_matching_overlays -> non_matching_kernel_configs
+                -> bus_hint -> dt_binding_notes -> connector_notes -> prerequisite_notes
     Never truncate: sources, conflict_groups, active_path_constraints, ambiguous_candidates,
-                    dt_label, dt_pinctrl, mux_group, root_compatible
+                    dt_label, dt_pinctrl, mux_group, root_compatible, pipeline_stages,
+                    slot_allocations, power_rail_dt_label, builtin_env_key, prerequisite_chain
     """
     if _json_bytes(envelope) <= max_bytes:
         return envelope
@@ -74,6 +82,21 @@ def _compact_response(
     data = env.get("data", {})
     conns = _iter_envelope_connectors(data)
     dropped: List[str] = []
+
+    def _iter_img_ctxs() -> List[Dict[str, Any]]:
+        out: List[Dict[str, Any]] = []
+        for container in (data, data.get("dt")):
+            if not isinstance(container, dict):
+                continue
+            idc = container.get("image_dt_context")
+            if isinstance(idc, dict):
+                if "image_id" in idc:
+                    out.append(idc)
+                else:
+                    for v in idc.values():
+                        if isinstance(v, dict):
+                            out.append(v)
+        return out
 
     # Pass 1: non_requested_iomux_alts
     for conn in conns:
@@ -95,7 +118,55 @@ def _compact_response(
     if _json_bytes(env) <= max_bytes:
         return env
 
-    # Pass 2: bus_hint
+    # Pass 2: non_matching_overlays
+    ov_changed = False
+    m_cids = matched_conn_ids or set()
+    for ic in _iter_img_ctxs():
+        doc = ic.get("dt_overlay_contract")
+        if isinstance(doc, dict) and isinstance(doc.get("available_overlays"), list):
+            orig = doc["available_overlays"]
+            kept = [
+                ov
+                for ov in orig
+                if _dt_graph.overlay_matches_query(ov, requested_connector, requested_interface, m_cids)
+            ]
+            if len(kept) != len(orig):
+                doc["available_overlays"] = kept
+                ov_changed = True
+    if ov_changed:
+        dropped.append("non_matching_overlays")
+        data["_compacted_fields"] = list(dropped)
+        if _json_bytes(env) <= max_bytes:
+            return env
+
+    # Pass 3: non_matching_kernel_configs
+    kc_changed = False
+    matched_ifaces: Set[str] = set()
+    for c in conns:
+        matched_ifaces.update(_connector_interfaces(c))
+    allowed_cats = _dt_graph.allowed_kconfig_categories(
+        requested_interface, requested_connector, matched_ifaces
+    )
+    prot_kcfg = protected_kconfigs or set()
+    if allowed_cats is not None:
+        for ic in _iter_img_ctxs():
+            kcfgs = ic.get("kernel_configs")
+            if isinstance(kcfgs, list):
+                kept = [
+                    cfg
+                    for cfg in kcfgs
+                    if _dt_graph.kernel_config_matches_query(cfg, allowed_cats, prot_kcfg)
+                ]
+                if len(kept) != len(kcfgs):
+                    ic["kernel_configs"] = kept
+                    kc_changed = True
+    if kc_changed:
+        dropped.append("non_matching_kernel_configs")
+        data["_compacted_fields"] = list(dropped)
+        if _json_bytes(env) <= max_bytes:
+            return env
+
+    # Pass 4: bus_hint
     for conn in conns:
         for pin in conn.get("header_pins", []):
             pin.pop("bus_hint", None)
@@ -107,7 +178,7 @@ def _compact_response(
     if _json_bytes(env) <= max_bytes:
         return env
 
-    # Pass 3: dt_binding_notes
+    # Pass 5: dt_binding_notes
     for container in (data, data.get("dt")):
         if isinstance(container, dict) and isinstance(container.get("controllers"), list):
             for ctrl in container["controllers"]:
@@ -118,7 +189,7 @@ def _compact_response(
     if _json_bytes(env) <= max_bytes:
         return env
 
-    # Pass 4: connector_notes
+    # Pass 6: connector_notes
     for conn in conns:
         conn.pop("connector_notes", None)
         for pin in conn.get("header_pins", []):
@@ -126,10 +197,41 @@ def _compact_response(
         for fp in (conn.get("fpc_spec") or {}).get("fpc_pins", []):
             if isinstance(fp, dict):
                 fp.pop("notes", None)
+        for bus in (conn.get("slot_spec") or {}).get("buses", []):
+            if isinstance(bus, dict):
+                bus.pop("notes", None)
         if isinstance(conn.get("port_spec"), dict):
             conn["port_spec"].pop("notes", None)
     dropped.append("connector_notes")
     data["_compacted_fields"] = list(dropped)
+    if _json_bytes(env) <= max_bytes:
+        return env
+
+    # Pass 7: prerequisite_notes (never drop prerequisites entries themselves)
+    prereq_notes_dropped = False
+    for container in (data, data.get("dt")):
+        if isinstance(container, dict) and isinstance(container.get("board_resources"), dict):
+            br = container["board_resources"]
+            for sec in ("prerequisites", "occupied_nodes", "board_clocks", "power_rails", "control_signals"):
+                for item in br.get(sec, []):
+                    if isinstance(item, dict):
+                        if "notes" in item:
+                            item.pop("notes", None)
+                            prereq_notes_dropped = True
+                        if sec == "occupied_nodes" and "reason" in item:
+                            item.pop("reason", None)
+                            prereq_notes_dropped = True
+    for ic in _iter_img_ctxs():
+        for cfg in ic.get("kernel_configs", []):
+            if isinstance(cfg, dict) and "note" in cfg:
+                cfg.pop("note", None)
+                prereq_notes_dropped = True
+    if prereq_notes_dropped:
+        dropped.append("prerequisite_notes")
+        data["_compacted_fields"] = list(dropped)
+        if _json_bytes(env) <= max_bytes:
+            return env
+
     if _json_bytes(env) > max_bytes:
         data["_budget_notice"] = (
             f"Payload still exceeds {max_bytes} bytes after dropping {dropped}; "
@@ -270,172 +372,7 @@ def _filter_connector_pins(
     return conn_copy, True
 
 
-def _project_image_dt_context(img_id: str, img: Dict[str, Any]) -> Dict[str, Any]:
-    out: Dict[str, Any] = {
-        "image_id": img_id,
-        "branch": img.get("branch"),
-        "kernel_version": img.get("kernel_version"),
-        "fdt_file": img.get("fdt_file"),
-        "overlay_prefix": img.get("overlay_prefix"),
-        "dt_overlay_contract": img.get("dt_overlay_contract"),
-        "kernel_configs": img.get("kernel_configs", []),
-    }
-    scope_note = (img.get("scope") or {}).get("note")
-    if scope_note:
-        out["scope_note"] = scope_note
-    return out
-
-
-def _build_dt_shape(
-    ctx: _LookupCtx,
-    filtered_conns_info: List[Tuple[Dict[str, Any], bool]],
-    soc_obj: Dict[str, Any],
-    soc_pads: Dict[str, Dict[str, Any]],
-    soc_ctrls: Dict[str, Dict[str, Any]],
-) -> Dict[str, Any]:
-    matched_ctrl_ids: Set[str] = set()
-    pinctrl_acc: Dict[Tuple[str, str], Dict[str, Any]] = {}
-
-    def _match_text_ctrls(text: Optional[str]) -> None:
-        if not text:
-            return
-        for cid, cobj in soc_ctrls.items():
-            if cobj["mmio"] in text or re.search(rf"\b{re.escape(cid)}\b", text):
-                matched_ctrl_ids.add(cid)
-
-    for conn, pin_filtered in filtered_conns_info:
-        for pin in conn.get("header_pins", []):
-            cref = pin.get("controller_ref")
-            if cref and (
-                not ctx.interface or not pin_filtered or (soc_ctrls.get(cref) or {}).get("type") == ctx.interface
-            ):
-                matched_ctrl_ids.add(cref)
-            for alt in pin.get("iomux_alts", []):
-                acref = alt.get("controller_ref")
-                if acref and (not ctx.interface or not pin_filtered or alt.get("interface") == ctx.interface):
-                    matched_ctrl_ids.add(acref)
-            pad_name = pin.get("soc_pad")
-            if pad_name and pad_name in soc_pads:
-                for alt in soc_pads[pad_name].get("alts", []):
-                    acref = alt.get("controller_ref")
-                    if not acref:
-                        continue
-                    if ctx.interface and pin_filtered and alt.get("interface") != ctx.interface:
-                        continue
-                    matched_ctrl_ids.add(acref)
-                    mgrp = alt.get("mux_group")
-                    dt_pinctrl = alt.get("dt_pinctrl")
-                    if mgrp is not None or dt_pinctrl is not None:
-                        mgrp_key = mgrp or "default"
-                        grp = pinctrl_acc.setdefault(
-                            (acref, mgrp_key),
-                            {
-                                "controller_ref": acref,
-                                "mux_group": mgrp_key,
-                                "pins": [],
-                                "dt_pinctrl_phandles": [],
-                                "_seen_pins": set(),
-                                "_seen_phandles": set(),
-                            },
-                        )
-                        pin_uid = (conn["id"], pin["number"], alt["fn"])
-                        if pin_uid not in grp["_seen_pins"]:
-                            grp["_seen_pins"].add(pin_uid)
-                            sig = f"/{alt['signal']}" if alt.get("signal") else ""
-                            grp["pins"].append(
-                                f"{conn['id']}:{pin['number']}({pad_name}:{alt['fn']}{sig})"
-                            )
-                        if dt_pinctrl:
-                            for tok in dt_pinctrl.split():
-                                if tok not in grp["_seen_phandles"]:
-                                    grp["_seen_phandles"].add(tok)
-                                    grp["dt_pinctrl_phandles"].append(tok)
-
-        fpc = conn.get("fpc_spec")
-        if fpc:
-            if fpc.get("i2c_controller_ref"):
-                matched_ctrl_ids.add(fpc["i2c_controller_ref"])
-            for fp in fpc.get("fpc_pins", []):
-                if fp.get("controller_ref"):
-                    matched_ctrl_ids.add(fp["controller_ref"])
-            _match_text_ctrls(fpc.get("lanes"))
-
-        slot = conn.get("slot_spec")
-        if slot:
-            buses = slot.get("buses", [])
-            matching_buses = [b for b in buses if not ctx.interface or b.get("interface") == ctx.interface] or buses
-            for bus in matching_buses:
-                if bus.get("controller_ref"):
-                    matched_ctrl_ids.add(bus["controller_ref"])
-
-        port = conn.get("port_spec")
-        if port:
-            if port.get("controller_ref"):
-                matched_ctrl_ids.add(port["controller_ref"])
-            _match_text_ctrls(port.get("shared_with"))
-
-    ctrl_fields = (
-        "id",
-        "type",
-        "mmio",
-        "compatible",
-        "dt_label",
-        "dt_label_edge",
-        "dt_binding_notes",
-        "dma",
-        "max_freq_hz",
-    )
-    dt_controllers = [
-        {k: c[k] for k in ctrl_fields if k in c and c[k] is not None}
-        for c in soc_obj.get("controllers", [])
-        if c["id"] in matched_ctrl_ids
-    ]
-
-    dt_pinctrl_groups: List[Dict[str, Any]] = []
-    groups_by_ctrl: Dict[str, Dict[str, List[str]]] = {}
-    for (cref, mgrp_key) in sorted(pinctrl_acc.keys()):
-        raw_grp = pinctrl_acc[(cref, mgrp_key)]
-        dt_pinctrl_groups.append(
-            {
-                "controller_ref": raw_grp["controller_ref"],
-                "mux_group": raw_grp["mux_group"],
-                "pins": raw_grp["pins"],
-                "dt_pinctrl_phandles": raw_grp["dt_pinctrl_phandles"],
-            }
-        )
-        groups_by_ctrl.setdefault(cref, {})[mgrp_key] = raw_grp["pins"]
-
-    mux_group_conflicts: List[Dict[str, Any]] = []
-    for cref in sorted(groups_by_ctrl.keys()):
-        mgrps = sorted(groups_by_ctrl[cref].keys())
-        if len(mgrps) >= 2:
-            mux_group_conflicts.append(
-                {
-                    "controller_ref": cref,
-                    "mux_groups": mgrps,
-                    "pins_by_group": {mg: groups_by_ctrl[cref][mg] for mg in mgrps},
-                    "warning": (
-                        f"Controller '{cref}' exposes mutually exclusive mux_groups "
-                        f"({', '.join(mgrps)}) across matched pins; do not mix pins from different mux_groups."
-                    ),
-                }
-            )
-
-    board_images = ctx.bdata.get("images", {})
-    if ctx.image:
-        image_dt_context: Any = _project_image_dt_context(ctx.image, board_images[ctx.image])
-    else:
-        image_dt_context = {
-            iid: _project_image_dt_context(iid, img) for iid, img in sorted(board_images.items())
-        }
-
-    return {
-        "controllers": dt_controllers,
-        "pinctrl_groups": dt_pinctrl_groups,
-        "mux_group_conflicts": mux_group_conflicts,
-        "image_dt_context": image_dt_context,
-        "dt_discrepancies": ctx.dt_discrepancies,
-    }
+# DT projection delegated to _dt_graph.py (zero regex controller scraping)
 
 
 def _filter_connectors(
@@ -486,6 +423,7 @@ class _LookupCtx:
     verified_records: List[Dict[str, Any]] = field(default_factory=list)
     exclusion_hits: List[Dict[str, Any]] = field(default_factory=list)
     interface_incompatible: bool = False
+    prereq_required_configs: Set[str] = field(default_factory=set)
 
     @property
     def boards(self) -> Dict[str, Any]:
@@ -535,9 +473,16 @@ class _LookupCtx:
             self.interface
             or self.peripheral
             or self.stack
-            or self.fields in ("system-traits", "occupied", "verification")
+            or self.fields in ("power", "system-traits", "occupied", "verification")
         )
-        return _compact_response(env, TARGETED_MAX_BYTES if is_targeted else SUMMARY_MAX_BYTES, self.interface)
+        return _compact_response(
+            env,
+            TARGETED_MAX_BYTES if is_targeted else SUMMARY_MAX_BYTES,
+            self.interface,
+            requested_connector=self.connector,
+            matched_conn_ids=self.matched_conn_ids,
+            protected_kconfigs=self.prereq_required_configs,
+        )
 
 
 def _stage_check_unknown_board(ctx: _LookupCtx) -> Optional[Dict[str, Any]]:
@@ -545,8 +490,9 @@ def _stage_check_unknown_board(ctx: _LookupCtx) -> Optional[Dict[str, Any]]:
         return None
     sibling_notes: List[Dict[str, Any]] = []
     sources: List[Dict[str, Any]] = []
-    for bid, bdata in ctx.boards.items():
-        for nat in bdata.get("identity", {}).get("not_applicable_to", []):
+    for bid in sorted(ctx.boards.keys()):
+        bdata = ctx.boards[bid]
+        for nat in _dt_graph.effective_not_applicable_to(ctx.boards, bid):
             if nat.get("board") == ctx.board:
                 sibling_notes.append(
                     {
@@ -597,7 +543,7 @@ def _stage_resolve_board_or_soc(ctx: _LookupCtx) -> Optional[Dict[str, Any]]:
                 {
                     nat["board"]
                     for bid in candidate_ids
-                    for nat in ctx.boards[bid].get("identity", {}).get("not_applicable_to", [])
+                    for nat in _dt_graph.effective_not_applicable_to(ctx.boards, bid)
                     if nat.get("board")
                 }
             )
@@ -620,7 +566,7 @@ def _stage_resolve_board_or_soc(ctx: _LookupCtx) -> Optional[Dict[str, Any]]:
                 related_topics=[],
             )
 
-        has_siblings = any(ctx.boards[bid].get("identity", {}).get("not_applicable_to") for bid in candidate_ids)
+        has_siblings = any(_dt_graph.effective_not_applicable_to(ctx.boards, bid) for bid in candidate_ids)
         if len(candidate_ids) > 1 or has_siblings:
             candidates, sources = [], []
             for bid in candidate_ids:
@@ -632,7 +578,7 @@ def _stage_resolve_board_or_soc(ctx: _LookupCtx) -> Optional[Dict[str, Any]]:
                         "soc": bdata["identity"].get("soc_ref"),
                         "commercial_name": bdata["identity"].get("commercial_name"),
                         "revisions": sorted(bdata.get("revisions", {}).keys()),
-                        "not_applicable_to": bdata["identity"].get("not_applicable_to", []),
+                        "not_applicable_to": _dt_graph.effective_not_applicable_to(ctx.boards, bid),
                     }
                 )
             return ctx.envelope(
@@ -770,7 +716,7 @@ def _stage_resolve_image_and_stack(ctx: _LookupCtx) -> Optional[Dict[str, Any]]:
 def _stage_filter_connectors(ctx: _LookupCtx) -> Optional[Dict[str, Any]]:
     ctx.matched_conns = _filter_connectors(ctx.rev_data.get("connectors", []), ctx.connector, ctx.interface)
     ctx.matched_conn_ids = {c["id"] for c in ctx.matched_conns}
-    if (ctx.connector or ctx.interface) and not ctx.matched_conns and ctx.fields not in ("system-traits", "occupied"):
+    if (ctx.connector or ctx.interface) and not ctx.matched_conns and ctx.fields not in ("power", "system-traits", "occupied"):
         return ctx.envelope(
             status="not_found",
             support_state="unverified",
@@ -921,73 +867,121 @@ def _stage_build_response(ctx: _LookupCtx) -> Dict[str, Any]:
     else:
         support_state = "documented"
 
-    summary_shape = {
-        "connectors": [
-            {
-                "id": c["id"],
-                "class": c["class"],
-                "label": c["label"],
-                "interfaces": c.get("interfaces", []),
-                "voltage_nominal": c.get("voltage_nominal"),
-                "power_rails": c.get("power_rails", []),
-                "active_path_constraints": c.get("active_path_constraints", []),
-                **({"connector_notes": c["connector_notes"]} if "connector_notes" in c else {}),
-            }
-            for c in ctx.matched_conns
-        ],
-        "onboard_controls": ctx.bdata.get("onboard_controls", []),
-        "not_applicable_to": ctx.bdata.get("identity", {}).get("not_applicable_to", []),
-    }
-    soc_obj = ctx.socs.get(ctx.board_soc, {})
-    soc_pads = {p["name"]: p for p in soc_obj.get("pads", [])}
-    soc_ctrls = {c["id"]: c for c in soc_obj.get("controllers", [])}
-    filtered_conns_info = [
-        _filter_connector_pins(c, ctx.interface, soc_pads, soc_ctrls) for c in ctx.matched_conns
-    ]
-    filtered_conns = [c for c, _ in filtered_conns_info]
-
-    pins_shape = {
-        "connectors": filtered_conns,
-        "conflict_groups": ctx.conflict_groups,
-        "dt_discrepancies": ctx.dt_discrepancies,
-    }
-    dt_shape = _build_dt_shape(ctx, filtered_conns_info, soc_obj, soc_pads, soc_ctrls)
-    occupied_shape = {
-        "onboard_occupied": ctx.bdata.get("onboard_occupied", []),
-        "onboard_controls": ctx.bdata.get("onboard_controls", []),
-    }
-    vt_obj = (
-        ctx.verified_records[0].get("verification_transaction")
-        if ctx.verified_records
-        else (ctx.periph_obj.get("verification_transaction") if ctx.periph_obj else None)
-    )
-    verification_shape = {
-        "peripheral": ctx.periph_obj,
-        "stack": ctx.stack_obj,
-        "verification_transaction": vt_obj,
-        "verified_records": ctx.verified_records,
-    }
-    system_traits_shape = ctx.bdata.get("system_traits", {})
-
-    shapes: Dict[str, Dict[str, Any]] = {
-        "summary": summary_shape,
-        "pins": pins_shape,
-        "dt": dt_shape,
-        "system-traits": system_traits_shape,
-        "occupied": occupied_shape,
-        "verification": verification_shape,
-        "all": {
-            "summary": summary_shape,
-            "pins": pins_shape,
-            "dt": dt_shape,
-            "system_traits": system_traits_shape,
-            "occupied": occupied_shape,
-            "verification": verification_shape,
-        },
-    }
-    if ctx.fields not in shapes:
+    # Lazy shape computation: only build requested --fields shape(s)
+    supported_fields = ("summary", "pins", "dt", "power", "system-traits", "occupied", "verification", "all")
+    if ctx.fields not in supported_fields:
         raise ValueError(f"Unsupported --fields value: {ctx.fields}")
-    data_out = dict(shapes[ctx.fields])
+
+    need_all = ctx.fields == "all"
+    filtered_conns_info: Optional[List[Tuple[Dict[str, Any], bool]]] = None
+    soc_obj: Dict[str, Any] = {}
+
+    def _get_filtered_conns() -> List[Tuple[Dict[str, Any], bool]]:
+        nonlocal filtered_conns_info, soc_obj
+        if filtered_conns_info is None:
+            soc_obj = ctx.socs.get(ctx.board_soc, {})
+            soc_pads = {p["name"]: p for p in soc_obj.get("pads", [])}
+            soc_ctrls = {c["id"]: c for c in soc_obj.get("controllers", [])}
+            filtered_conns_info = [
+                _filter_connector_pins(c, ctx.interface, soc_pads, soc_ctrls) for c in ctx.matched_conns
+            ]
+        return filtered_conns_info
+
+    def _build_summary() -> Dict[str, Any]:
+        return {
+            "connectors": [
+                {
+                    "id": c["id"],
+                    "class": c["class"],
+                    "label": c["label"],
+                    "interfaces": c.get("interfaces", []),
+                    "voltage_nominal": c.get("voltage_nominal"),
+                    "power_rails": c.get("power_rails", []),
+                    "active_path_constraints": c.get("active_path_constraints", []),
+                    **({"connector_notes": c["connector_notes"]} if "connector_notes" in c else {}),
+                }
+                for c in ctx.matched_conns
+            ],
+            "onboard_controls": ctx.bdata.get("onboard_controls", []),
+            "not_applicable_to": _dt_graph.effective_not_applicable_to(ctx.boards, ctx.bid),
+        }
+
+    def _build_pins() -> Dict[str, Any]:
+        finfo = _get_filtered_conns()
+        return {
+            "connectors": [c for c, _ in finfo],
+            "conflict_groups": ctx.conflict_groups,
+            "dt_discrepancies": ctx.dt_discrepancies,
+            "prerequisite_summary": _dt_graph.build_prerequisite_summary(ctx.bdata, finfo),
+        }
+
+    def _build_dt() -> Dict[str, Any]:
+        finfo = _get_filtered_conns()
+        dt_out = _dt_graph.build_dt_shape(
+            bdata=ctx.bdata,
+            soc_obj=soc_obj,
+            filtered_conns_info=finfo,
+            matched_conn_ids=ctx.matched_conn_ids,
+            dt_discrepancies=ctx.dt_discrepancies,
+            connector=ctx.connector,
+            interface=ctx.interface,
+            image=ctx.image,
+        )
+        ctx.prereq_required_configs = {
+            cfg
+            for pr in dt_out.get("board_resources", {}).get("prerequisites", [])
+            for cfg in pr.get("required_configs", [])
+        }
+        return dt_out
+
+    def _build_power() -> Dict[str, Any]:
+        return _dt_graph.build_power_shape(ctx.bdata)
+
+    def _build_occupied() -> Dict[str, Any]:
+        return {
+            "onboard_occupied": ctx.bdata.get("onboard_occupied", []),
+            "onboard_controls": ctx.bdata.get("onboard_controls", []),
+            "board_bridges": ctx.bdata.get("board_bridges", []),
+        }
+
+    def _build_verification() -> Dict[str, Any]:
+        vt_obj = (
+            ctx.verified_records[0].get("verification_transaction")
+            if ctx.verified_records
+            else (ctx.periph_obj.get("verification_transaction") if ctx.periph_obj else None)
+        )
+        return {
+            "peripheral": ctx.periph_obj,
+            "stack": ctx.stack_obj,
+            "verification_transaction": vt_obj,
+            "verified_records": ctx.verified_records,
+        }
+
+    if need_all:
+        data_out: Dict[str, Any] = {
+            "summary": _build_summary(),
+            "pins": _build_pins(),
+            "dt": _build_dt(),
+            "power": _build_power(),
+            "system_traits": ctx.bdata.get("system_traits", {}),
+            "occupied": _build_occupied(),
+            "verification": _build_verification(),
+        }
+    elif ctx.fields == "summary":
+        data_out = _build_summary()
+    elif ctx.fields == "pins":
+        data_out = _build_pins()
+    elif ctx.fields == "dt":
+        data_out = _build_dt()
+    elif ctx.fields == "power":
+        data_out = _build_power()
+    elif ctx.fields == "system-traits":
+        data_out = dict(ctx.bdata.get("system_traits", {}))
+    elif ctx.fields == "occupied":
+        data_out = _build_occupied()
+    else:
+        data_out = _build_verification()
+
     if ctx.exclusion_hits:
         data_out["exclusions"] = ctx.exclusion_hits
 
@@ -1075,7 +1069,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_lookup.add_argument(
         "--fields",
         default="summary",
-        choices=("summary", "pins", "dt", "system-traits", "occupied", "verification", "all"),
+        choices=("summary", "pins", "dt", "power", "system-traits", "occupied", "verification", "all"),
     )
     p_lookup.add_argument(
         "--skill-dir",
