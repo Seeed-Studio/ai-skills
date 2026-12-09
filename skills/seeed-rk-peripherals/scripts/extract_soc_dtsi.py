@@ -416,7 +416,12 @@ def build_parser() -> argparse.ArgumentParser:
         prog="extract_soc_dtsi.py",
         description="Offline Rockchip pin2dts *-pinctrl.dtsi extractor for socs/<soc>.xml",
     )
-    parser.add_argument("--pinctrl-dtsi", required=True, help="Path to Rockchip *-pinctrl.dtsi")
+    parser.add_argument(
+        "--pinctrl-dtsi",
+        action="append",
+        required=True,
+        help="Path to Rockchip *-pinctrl.dtsi (repeatable for split pinctrl files)",
+    )
     parser.add_argument("--dtsi", default=None, help="Optional SoC base .dtsi path")
     parser.add_argument(
         "--power-domains",
@@ -431,10 +436,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    pinctrl_path = Path(args.pinctrl_dtsi)
-    if not pinctrl_path.is_file():
-        print(f"[ERROR] pinctrl dtsi not found: {pinctrl_path}", file=sys.stderr)
-        return 1
+    pinctrl_paths = [Path(p) for p in args.pinctrl_dtsi]
+    for pinctrl_path in pinctrl_paths:
+        if not pinctrl_path.is_file():
+            print(f"[ERROR] pinctrl dtsi not found: {pinctrl_path}", file=sys.stderr)
+            return 1
 
     soc_xml_path = Path(args.soc_xml)
     known_ctrls: Set[str] = set()
@@ -462,10 +468,21 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 1
         dtsi_compats = _extract_dtsi_compatibles(dtsi_path.read_text(encoding="utf-8"))
 
-    extracted = parse_pinctrl_dtsi(
-        pinctrl_path.read_text(encoding="utf-8"),
-        known_ctrls=known_ctrls,
-    )
+    extracted: Dict[str, List[Dict[str, str]]] = {}
+    seen_alts: Dict[str, Set[Tuple[str, Optional[str]]]] = {}
+    for pinctrl_path in pinctrl_paths:
+        part = parse_pinctrl_dtsi(
+            pinctrl_path.read_text(encoding="utf-8"),
+            known_ctrls=known_ctrls,
+        )
+        for pad_name, alts in part.items():
+            pad_seen = seen_alts.setdefault(pad_name, set())
+            dest = extracted.setdefault(pad_name, [])
+            for alt in alts:
+                dedup_key = (alt["fn"], alt.get("dt_pinctrl"))
+                if dedup_key not in pad_seen:
+                    pad_seen.add(dedup_key)
+                    dest.append(alt)
     _merge_soc_xml(
         soc_xml_path=soc_xml_path,
         extracted_pads=extracted,

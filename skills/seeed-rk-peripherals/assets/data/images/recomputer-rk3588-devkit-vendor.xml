@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<image id="recomputer-rk3588-devkit-vendor" schema_version="1.2.2" board_ref="recomputer-rk3588-devkit" branch="vendor" kernel_profile_ref="rk35xx-vendor">
+  <!-- Maintainer provenance (build-time only; facts distilled into this XML):
+       - armbian_source: references/armbian-build/config/boards/recomputer-rk3588-devkit.conf (vendor DT, panthor default overlay, SPI NOR fw_env, audio udev rules, SERIALCON)
+       - bootscript: references/armbian-build/config/bootscripts/boot-seeed-rk35xx.cmd (EEPROM 0x57 rk35xx00B0 detection, overlays= prefix matching)
+       - kernel_config: references/armbian-build/config/kernel/linux-rk35xx-vendor.config (RK3588 overrides over shared rk35xx-vendor profile; uncalibrated)
+       - overlays: references/linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3588-devkit-*.dts + rockchip-rk3588-panthor-gpu.dts
+  -->
+  <scope soc="rk3588" board="recomputer-rk3588-devkit" image="recomputer-rk3588-devkit-vendor" branch="vendor" note="Documented from Armbian config and vendor DTS/Kconfig; uncalibrated on physical hardware."/>
+  <kernel_version>6.1-vendor</kernel_version>
+  <armbian_version>26.x-vendor</armbian_version>
+  <fdt_file>rockchip/rk3588-recomputer-rk3588-devkit.dtb</fdt_file>
+  <overlay_prefix>recomputer-rk3588-devkit rk3588 rockchip-rk3588</overlay_prefix>
+  <default_overlays>
+    <item>rockchip-rk3588-panthor-gpu</item>
+  </default_overlays>
+  <preinstalled_packages>
+    <item>aic8800-sdio-dkms</item>
+    <item>fcs960k-aic-bluez</item>
+    <item>usbdevice-gadget-rk</item>
+    <item>camera-engine-rkaiq-rk3588</item>
+    <item>gpiod</item>
+    <item>i2c-tools</item>
+    <item>spi-tools</item>
+  </preinstalled_packages>
+  <system_policies>
+    <item>Board identified via I2C4 AT24C256C EEPROM @0x57 magic rk35xx00B0 (boot-seeed-rk35xx.cmd); SARADC_VIN5_HW_ID divider is unused</item>
+    <item>Default vendor overlay enables Panthor GPU stack (rockchip-rk3588-panthor-gpu) and disables legacy Mali GPU node</item>
+    <item>Vendor U-Boot (BOOTCONFIG=recomputer-rk3588-devkit_defconfig, BOOT_SCENARIO=spl-blobs) uses boot-seeed-rk35xx.cmd + armbianEnv.txt (edge uses mainline v2026.10 SPI NOR /dev/mtd0 0xc00000 0x20000)</item>
+    <item>SERIALCON=ttyFIQ0,ttyGS0 (fiq_debugger on UART2 1500000n8 + USB-C OTG gadget); BT_UART=/dev/ttyS6</item>
+    <item>udev 90-naming-audios.rules maps HDMI0 Audio, HDMI1 Audio, HDMI-In Audio, DP0 Audio, and ES8311 Audio; AllowSuspend=no</item>
+  </system_policies>
+  <dt_overlay_contract root_compatible="seeed studio,recomputer rk3588 devkit" boot_overlay_delivery="bootscr_extlinux" builtin_overlay_dir="/boot/dtb/rockchip/overlay" user_overlay_dir="/boot/overlay-user" env_file="/boot/armbianEnv.txt" env_key="user_overlays" builtin_env_key="overlays" builtin_prefix_rule="try_prefix_in_order_then_full_name" helper_cmd="armbian-add-overlay" requires_headers_for_includes="true">
+    <available_overlays>
+      <overlay name="recomputer-rk3588-devkit-40pin-i2c3" short_name="40pin-i2c3" target_connectors="j2-40pin" interfaces="i2c" purpose="Enables i2c3m1 on J2 pins 3 and 5"/>
+      <overlay name="recomputer-rk3588-devkit-40pin-uart4" short_name="40pin-uart4" target_connectors="j2-40pin" interfaces="uart" purpose="Enables uart4m0 on J2 pins 33 and 35"/>
+      <overlay name="recomputer-rk3588-devkit-40pin-pwm0_m1" short_name="40pin-pwm0_m1" target_connectors="j2-40pin" interfaces="pwm" purpose="Enables pwm0m1 on J2 pin 33"/>
+      <overlay name="recomputer-rk3588-devkit-40pin-pwm1_m1" short_name="40pin-pwm1_m1" target_connectors="j2-40pin" interfaces="pwm" purpose="Enables pwm1m1 on J2 pin 35"/>
+      <overlay name="recomputer-rk3588-devkit-40pin-pwm14" short_name="40pin-pwm14" target_connectors="j2-40pin" interfaces="pwm" purpose="Enables pwm14m2 on J2 pin 37"/>
+      <overlay name="recomputer-rk3588-devkit-40pin-pwm15IR_m3" short_name="40pin-pwm15IR_m3" target_connectors="j2-40pin" interfaces="pwm" purpose="Enables pwm15m3 on J2 pin 32"/>
+      <overlay name="recomputer-rk3588-devkit-cam0-rpi-v2" short_name="cam0-rpi-v2" target_connectors="j8-csi0" interfaces="mipi_csi i2c" purpose="Enables IMX219 on J8 CAM0 (csi2_dphy0 + i2c3m1)"/>
+      <overlay name="recomputer-rk3588-devkit-cam0-rpi-v3" short_name="cam0-rpi-v3" target_connectors="j8-csi0" interfaces="mipi_csi i2c" purpose="Enables IMX708 + DW9817 on J8 CAM0 (csi2_dphy0 + i2c3m1)"/>
+      <overlay name="recomputer-rk3588-devkit-cam1-rpi-v2" short_name="cam1-rpi-v2" target_connectors="j3-csi1" interfaces="mipi_csi i2c" purpose="Enables IMX219 on J3 CAM1 (csi2_dphy3 + i2c6)"/>
+      <overlay name="recomputer-rk3588-devkit-cam1-rpi-v3" short_name="cam1-rpi-v3" target_connectors="j3-csi1" interfaces="mipi_csi i2c" purpose="Enables IMX708 + DW9817 on J3 CAM1 (csi2_dphy3 + i2c6)"/>
+      <overlay name="recomputer-rk3588-devkit-halow-wifi" short_name="halow-wifi" target_connectors="j23-mpcie" interfaces="spi gpio" purpose="Binds Morse MM610x SPI Wi-Fi HaLow card onto spi1 on J23"/>
+      <overlay name="recomputer-rk3588-devkit-raspi-7inch-touchscreen" short_name="raspi-7inch-touchscreen" target_connectors="j10-dsi" interfaces="mipi_dsi i2c" purpose="Enables RPi 7-inch DSI display + Goodix touch on J10, switching dsi0 from VP2 to VP3"/>
+      <overlay name="rockchip-rk3588-panthor-gpu" short_name="panthor-gpu" purpose="Default overlay switching Mali CSF GPU to Panthor DRM"/>
+    </available_overlays>
+  </dt_overlay_contract>
+  <kernel_configs>
+    <config name="CONFIG_MFD_RK806_SPI" state="y" category="power_dvfs"/>
+    <config name="CONFIG_REGULATOR_FAN53555" state="y" category="power_dvfs"/>
+    <config name="CONFIG_REGULATOR_RK808" state="y" category="power_dvfs"/>
+    <config name="CONFIG_REGULATOR_RK860X" state="y" category="power_dvfs"/>
+    <config name="CONFIG_SND_SOC_ROCKCHIP_I2S_TDM" state="y" category="audio"/>
+    <config name="CONFIG_EEPROM_AT24" state="y" category="bus"/>
+    <config name="CONFIG_R8169" state="m" category="ethernet"/>
+    <config name="CONFIG_DRM_PANTHOR" state="m" category="display"/>
+    <config name="CONFIG_VIDEO_ROCKCHIP_HDMIRX" state="y" category="display"/>
+    <config name="CONFIG_PHY_ROCKCHIP_SNPS_PCIE3" state="y" category="pcie"/>
+    <config name="CONFIG_USB_EHCI_HCD" state="y" category="usb"/>
+    <config name="CONFIG_USB_OHCI_HCD" state="y" category="usb"/>
+    <config name="CONFIG_BT_HCIUART" state="m" category="bus"/>
+    <config name="CONFIG_TOUCHSCREEN_GOODIX" state="y" category="bus"/>
+    <config name="CONFIG_TOUCHSCREEN_EDT_FT5X06" state="m" category="bus"/>
+  </kernel_configs>
+</image>

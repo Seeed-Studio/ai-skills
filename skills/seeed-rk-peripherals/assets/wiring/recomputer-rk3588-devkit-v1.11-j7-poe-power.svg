@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="244" viewBox="0 0 760 244" font-family="monospace, sans-serif">
+  <rect x="0" y="0" width="760" height="244" fill="#ffffff"/>
+  <text x="16" y="28" font-size="15" font-weight="bold" fill="#212529">recomputer-rk3588-devkit (v1.11) — PoE Module 12V Output [j7-poe-power]</text>
+  <text x="16" y="48" font-size="11" fill="#495057">Generated from pins.xml (pin_header · 8 pins)</text>
+  <circle cx="362" cy="76" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
+  <text x="362" y="80" font-size="10" text-anchor="middle" fill="#ffffff">1</text>
+  <text x="344" y="80" font-size="11" text-anchor="end" fill="#212529">GND (0V)</text>
+  <circle cx="398" cy="76" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
+  <text x="398" y="80" font-size="10" text-anchor="middle" fill="#ffffff">2</text>
+  <text x="416" y="80" font-size="11" text-anchor="start" fill="#212529">GND (0V)</text>
+  <circle cx="362" cy="104" r="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="1.5"/>
+  <text x="362" y="108" font-size="10" text-anchor="middle" fill="#212529">3</text>
+  <text x="344" y="108" font-size="11" text-anchor="end" fill="#212529">POE_12V (12.0V)</text>
+  <circle cx="398" cy="104" r="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="1.5"/>
+  <text x="398" y="108" font-size="10" text-anchor="middle" fill="#212529">4</text>
+  <text x="416" y="108" font-size="11" text-anchor="start" fill="#212529">POE_12V (12.0V)</text>
+  <circle cx="362" cy="132" r="10" fill="#e9ecef" stroke="#868e96" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <text x="362" y="136" font-size="10" text-anchor="middle" fill="#212529">5</text>
+  <text x="344" y="136" font-size="11" text-anchor="end" fill="#212529">NC (0V)</text>
+  <circle cx="398" cy="132" r="10" fill="#e9ecef" stroke="#868e96" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <text x="398" y="136" font-size="10" text-anchor="middle" fill="#212529">6</text>
+  <text x="416" y="136" font-size="11" text-anchor="start" fill="#212529">NC (0V)</text>
+  <circle cx="362" cy="160" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
+  <text x="362" y="164" font-size="10" text-anchor="middle" fill="#ffffff">7</text>
+  <text x="344" y="164" font-size="11" text-anchor="end" fill="#212529">GND (0V)</text>
+  <circle cx="398" cy="160" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
+  <text x="398" y="164" font-size="10" text-anchor="middle" fill="#ffffff">8</text>
+  <text x="416" y="164" font-size="11" text-anchor="start" fill="#212529">GND (0V)</text>
+  <rect x="16" y="192" width="12" height="12" fill="#ffe3e3" stroke="#c92a2a" stroke-width="1"/>
+  <text x="32" y="202" font-size="10" fill="#495057">Power</text>
+  <rect x="108" y="192" width="12" height="12" fill="#343a40" stroke="#212529" stroke-width="1"/>
+  <text x="124" y="202" font-size="10" fill="#495057">GND</text>
+  <rect x="200" y="192" width="12" height="12" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1"/>
+  <text x="216" y="202" font-size="10" fill="#495057">SoC Pad</text>
+  <rect x="292" y="192" width="12" height="12" fill="#f3d9fa" stroke="#7048e8" stroke-width="1"/>
+  <text x="308" y="202" font-size="10" fill="#495057">IO Expander</text>
+  <rect x="384" y="192" width="12" height="12" fill="#e9ecef" stroke="#868e96" stroke-width="1"/>
+  <text x="400" y="202" font-size="10" fill="#495057">NC by default</text>
+</svg>

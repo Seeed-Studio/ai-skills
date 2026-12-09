@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<image id="recomputer-rk3588-devkit-edge" schema_version="1.2.2" board_ref="recomputer-rk3588-devkit" branch="edge" kernel_profile_ref="rockchip64-edge">
+  <!-- Maintainer provenance (build-time only; facts distilled into this XML):
+       - armbian_source: references/armbian-build/config/boards/recomputer-rk3588-devkit.conf (edge DTB, mainline U-Boot v2026.10, SPI NOR fw_env)
+       - device_tree: references/armbian-build/patch/kernel/archive/rockchip64-7.4/dt/rk3588-recomputer-devkit.dts (hyphenated compatible, i2c3/uart4 enabled, spi1 disabled, hogs)
+       - kernel_config: references/armbian-build/config/kernel/linux-rockchip64-edge.config (RK3588 overrides over shared rockchip64-edge profile; uncalibrated)
+  -->
+  <scope soc="rk3588" board="recomputer-rk3588-devkit" image="recomputer-rk3588-devkit-edge" branch="edge" note="Documented from Armbian config and mainline DTS/Kconfig; uncalibrated on physical hardware."/>
+  <kernel_version>rockchip64-edge (7.3/7.4)</kernel_version>
+  <armbian_version>26.x-edge</armbian_version>
+  <fdt_file>rockchip/rk3588-recomputer-devkit.dtb</fdt_file>
+  <overlay_prefix>recomputer-rk3588-devkit rockchip-rk3588</overlay_prefix>
+  <default_overlays/>
+  <preinstalled_packages>
+    <item>aic8800-sdio-dkms</item>
+    <item>libubootenv-tool</item>
+    <item>rfkill</item>
+    <item>bluez</item>
+    <item>bluez-tools</item>
+  </preinstalled_packages>
+  <system_policies>
+    <item>Mainline DT compatible uses hyphens: seeed,recomputer-rk3588-devkit and rockchip,rk3588; DTB filename rk3588-recomputer-devkit.dtb differs from vendor</item>
+    <item>Family overlays under /boot/dtb/rockchip/overlay/ use rockchip-rk3588-* prefix (e.g. rockchip-rk3588-pwm0-m1, rockchip-rk3588-pwm1-m1, rockchip-rk3588-pwm14-m2, rockchip-rk3588-pwm15-m3, rockchip-rk3588-hdmirx)</item>
+    <item>Mainline DT enables i2c3 and uart4 by default and holds USB hub power/reset plus J23 minipcie-perst-hog high; spi1 is disabled by default</item>
+    <item>Serial console uses standard &amp;uart2 (1500000n8) instead of vendor &amp;fiq_debugger; USB OTG/host uses &amp;usb_host0_xhci / &amp;usb_host1_xhci and HDMI-RX uses &amp;hdmi_receiver</item>
+    <item>Mainline U-Boot v2026.10 stores env in SPI NOR (/dev/mtd0 0xc00000 0x20000); AllowSuspend=no; BT uses bluez on /dev/ttyS6</item>
+  </system_policies>
+  <dt_overlay_contract root_compatible="seeed,recomputer-rk3588-devkit" boot_overlay_delivery="bootscr_extlinux" builtin_overlay_dir="/boot/dtb/rockchip/overlay" user_overlay_dir="/boot/overlay-user" env_file="/boot/armbianEnv.txt" env_key="user_overlays" builtin_env_key="overlays" builtin_prefix_rule="try_prefix_in_order_then_full_name" helper_cmd="armbian-add-overlay" requires_headers_for_includes="true">
+    <available_overlays>
+      <overlay name="rockchip-rk3588-hdmirx" short_name="hdmirx" target_connectors="j16-hdmi-rx" interfaces="hdmi" purpose="Enables &amp;hdmi_receiver + &amp;hdmi_receiver_cma"/>
+      <overlay name="rockchip-rk3588-i2c8-m2" short_name="i2c8-m2" target_connectors="j2-40pin" interfaces="i2c" purpose="Enables &amp;i2c8 on J2 pins 32 and 37"/>
+      <overlay name="rockchip-rk3588-pwm0-m1" short_name="pwm0-m1" target_connectors="j2-40pin" interfaces="pwm" purpose="Enables &amp;pwm0 (pwm0m1_pins) on J2 pin 33"/>
+      <overlay name="rockchip-rk3588-pwm1-m1" short_name="pwm1-m1" target_connectors="j2-40pin" interfaces="pwm" purpose="Enables &amp;pwm1 (pwm1m1_pins) on J2 pin 35"/>
+      <overlay name="rockchip-rk3588-pwm3-m3" short_name="pwm3-m3" target_connectors="j2-40pin" interfaces="pwm" purpose="Enables &amp;pwm3 (pwm3m3_pins) on J2 pin 12"/>
+      <overlay name="rockchip-rk3588-pwm14-m2" short_name="pwm14-m2" target_connectors="j2-40pin" interfaces="pwm" purpose="Enables &amp;pwm14 (pwm14m2_pins) on J2 pin 37"/>
+      <overlay name="rockchip-rk3588-pwm15-m2" short_name="pwm15-m2" target_connectors="j2-40pin" interfaces="pwm" purpose="Enables &amp;pwm15 (pwm15m2_pins) on J2 pin 15"/>
+      <overlay name="rockchip-rk3588-uart7-m2" short_name="uart7-m2" target_connectors="j2-40pin" interfaces="uart" purpose="Enables &amp;uart7 (uart7m2_xfer) on J2 pins 18 and 22"/>
+      <overlay name="rockchip-rk3588-fanctrl" short_name="fanctrl" target_connectors="j9-fan" interfaces="fan" purpose="Customizes &amp;fan trip points/levels on J9"/>
+    </available_overlays>
+  </dt_overlay_contract>
+  <kernel_configs>
+    <config name="CONFIG_MFD_RK8XX_SPI" state="y" category="power_dvfs"/>
+    <config name="CONFIG_REGULATOR_FAN53555" state="y" category="power_dvfs"/>
+    <config name="CONFIG_SND_SOC_ROCKCHIP_I2S_TDM" state="y" category="audio"/>
+    <config name="CONFIG_EEPROM_AT24" state="m" category="bus"/>
+    <config name="CONFIG_R8169" state="m" category="ethernet"/>
+    <config name="CONFIG_DRM_PANTHOR" state="m" category="display"/>
+    <config name="CONFIG_VIDEO_SYNOPSYS_HDMIRX" state="m" category="display"/>
+    <config name="CONFIG_PHY_ROCKCHIP_DPHY_RX0" state="m" category="mipi_csi"/>
+    <config name="CONFIG_PHY_ROCKCHIP_SNPS_PCIE3" state="m" category="pcie"/>
+    <config name="CONFIG_USB_EHCI_HCD" state="y" category="usb"/>
+    <config name="CONFIG_USB_OHCI_HCD" state="y" category="usb"/>
+    <config name="CONFIG_BT_HCIUART" state="m" category="bus"/>
+    <config name="CONFIG_TOUCHSCREEN_GOODIX" state="m" category="bus"/>
+  </kernel_configs>
+</image>

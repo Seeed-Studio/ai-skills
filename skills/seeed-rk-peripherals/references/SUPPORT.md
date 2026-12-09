@@ -6,7 +6,7 @@
 ## State Summary
 
 - `validated`: 0
-- `documented`: 18
+- `documented`: 41
 - `stale_needs_retest`: 0
 - `excluded`: 0
 - `unverified`: 0
@@ -33,3 +33,26 @@
 | `rk3576` | `recomputer-rk3576-devkit` | `v1.0` | `j13-gbe0` | `standard_port` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
 | `rk3576` | `recomputer-rk3576-devkit` | `v1.0` | `j13-gbe1` | `standard_port` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
 | `rk3576` | `recomputer-rk3576-devkit` | `v1.0` | `j4-audio-jack` | `standard_port` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j2-40pin` | `pin_header` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j9-fan` | `pin_header` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j4-rtc-bat` | `pin_header` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j25-dc12v-aux` | `pin_header` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j7-poe-power` | `pin_header` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j12-poe-in` | `pin_header` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j8-csi0` | `fpc_ribbon` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j3-csi1` | `fpc_ribbon` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j10-dsi` | `fpc_ribbon` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j11-m2-nvme-x4` | `expansion_slot` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j13-m2-nvme-x1` | `expansion_slot` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j23-mpcie` | `expansion_slot` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j21-microsd` | `expansion_slot` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j24-sim` | `expansion_slot` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j5-usbc-otg` | `standard_port` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j19-usb3-stack-a` | `standard_port` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j20-usb3-stack-b` | `standard_port` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j15-hdmi0-tx` | `standard_port` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j14-hdmi1-tx` | `standard_port` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j16-hdmi-rx` | `standard_port` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j17-eth0-2p5g` | `standard_port` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j17-eth1-2p5g` | `standard_port` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |
+| `rk3588` | `recomputer-rk3588-devkit` | `v1.11` | `j6-audio-jack` | `standard_port` | `-` | `-` | `documented` | `-` | Schematic and datasheet documented; no physical external I/O record |

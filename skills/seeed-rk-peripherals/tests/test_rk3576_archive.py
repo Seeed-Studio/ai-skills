@@ -82,10 +82,18 @@ class TestRk3576Archive(unittest.TestCase):
         self.assertIn('stroke-dasharray="3,2"', j5_svg)
         self.assertIn("NC (0V)", j5_svg)
 
-        # Check SUPPORT.md reflects catalog and zero validated rows
+        # Check SUPPORT.md reflects multi-board catalog and zero validated rows
         support_text = SUPPORT_MD.read_text(encoding="utf-8")
+        total_documented = sum(
+            len(rdata["connectors"])
+            for bdata in self.catalog["boards"].values()
+            for rdata in bdata.get("revisions", {}).values()
+        )
+        rk3576_rows = [r for r in self.catalog["support_matrix"] if r["board"] == BOARD_ID]
+        self.assertEqual(len(rk3576_rows), len(self.rev["connectors"]))
+        self.assertTrue(all(r["support_state"] == "documented" for r in rk3576_rows))
         self.assertIn("`validated`: 0", support_text)
-        self.assertIn(f"`documented`: {len(self.rev['connectors'])}", support_text)
+        self.assertIn(f"`documented`: {total_documented}", support_text)
         self.assertIn(f"`{BOARD_ID}`", support_text)
 
     def test_e02_req_08a_active_ics_dual_images_and_system_traits(self) -> None:

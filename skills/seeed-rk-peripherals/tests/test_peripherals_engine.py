@@ -1575,6 +1575,53 @@ class TestPeripheralsEngine(unittest.TestCase):
             self.assertNotIn("rgmiim0", out_text)
             self.assertNotIn("jtagm0", out_text)
             self.assertNotIn("references/", out_text)
+            # Repeatable --pinctrl-dtsi merges split pinctrl files and deduplicates alts
+            dtsi_extra = _write(
+                Path(td) / "rk-test-vccio-pinctrl.dtsi",
+                """&pinctrl {
+    i2c1 {
+        i2c1m0_xfer: i2c1m0-xfer {
+            rockchip,pins =
+                /* i2c1_scl_m0 */
+                <0 RK_PA1 9 &pcfg_pull_none_drv_level_0>;
+        };
+    };
+    i2c4 {
+        i2c4m0_xfer: i2c4m0-xfer {
+            rockchip,pins =
+                /* i2c4_sda_m0 */
+                <0 RK_PA3 9 &pcfg_pull_none>;
+        };
+    };
+};
+""",
+            )
+            target_soc_split = _write(Path(td) / "out-soc-split.xml", saved_soc)
+            proc_split = subprocess.run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-S",
+                    str(SCRIPTS_DIR / "extract_soc_dtsi.py"),
+                    "--pinctrl-dtsi",
+                    str(dtsi_path),
+                    "--pinctrl-dtsi",
+                    str(dtsi_extra),
+                    "--power-domains",
+                    str(pdom_path),
+                    "--soc-xml",
+                    str(target_soc_split),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_split.returncode, 0, proc_split.stderr)
+            split_text = target_soc_split.read_text(encoding="utf-8")
+            self.assertIn("GPIO0_A1", split_text)
+            self.assertIn("GPIO0_A3", split_text)
+            self.assertEqual(split_text.count('fn="i2c1_scl_m0"'), 1)
+
             proc_bad = subprocess.run(
                 [sys.executable, "-I", "-S", str(SCRIPTS_DIR / "extract_soc_dtsi.py")],
                 capture_output=True, text=True, check=False,
