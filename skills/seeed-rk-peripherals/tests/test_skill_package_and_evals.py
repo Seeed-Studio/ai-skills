@@ -79,7 +79,9 @@ class TestSkillPackageAndEvals(unittest.TestCase):
         self.assertEqual(len(topics), 6)
 
     def test_e02_req_14_six_topics_isolation_budget_and_anchors(self) -> None:
-        actual_mds = sorted(p.name for p in REFS_DIR.glob("*.md") if p.name != "SUPPORT.md")
+        actual_mds = sorted(
+            p.name for p in REFS_DIR.glob("*.md") if not _core.is_non_runtime_reference_md(p.name)
+        )
         self.assertEqual(actual_mds, sorted(EXPECTED_TOPICS))
         nested_dirs = [p for p in REFS_DIR.iterdir() if p.is_dir()]
         self.assertEqual(nested_dirs, [], "references/ must remain 1-level flat")
@@ -205,6 +207,7 @@ class TestSkillPackageAndEvals(unittest.TestCase):
             self.assertTrue((en_dir / "SKILL.md").is_file())
             self.assertFalse((en_dir / "scripts" / "maintain.py").exists())
             self.assertFalse((en_dir / "scripts" / "extract_soc_dtsi.py").exists())
+            self.assertEqual(list(en_dir.rglob("*.zh-CN.md")), [])
             self.assertEqual(list(dis_dir.iterdir()), [])
 
         # 4. Deterministic grading passes on results.json under python3 -I -S
@@ -237,6 +240,58 @@ class TestSkillPackageAndEvals(unittest.TestCase):
         report_text = (EVALS_DIR / "baseline-report.md").read_text(encoding="utf-8")
         self.assertIn("OQ-4", report_text)
         self.assertIn("`PASS`", report_text)
+
+    def test_zh_cn_companion_docs_ignored_by_runtime_and_eval_staging(self) -> None:
+        self.assertTrue(_core.is_non_runtime_reference_md("SUPPORT.md"))
+        self.assertTrue(_core.is_non_runtime_reference_md("SKILL.zh-CN.md"))
+        self.assertTrue(_core.is_non_runtime_reference_md("selection-and-wiring.zh-CN.md"))
+        self.assertFalse(_core.is_non_runtime_reference_md("selection-and-wiring.md"))
+
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("grade_evals", EVALS_DIR / "grade_evals.py")
+        self.assertIsNotNone(spec)
+        assert spec is not None and spec.loader is not None
+        grade_evals = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(grade_evals)
+
+        sample_topic = (REFS_DIR / "selection-and-wiring.md").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            synth_skill = root / "synth-skill"
+            synth_refs = synth_skill / "references"
+            synth_scripts = synth_skill / "scripts"
+            synth_refs.mkdir(parents=True)
+            synth_scripts.mkdir(parents=True)
+
+            (synth_skill / "SKILL.md").write_text("---\nname: synth\ndescription: test\n---\n", encoding="utf-8")
+            (synth_skill / "SKILL.zh-CN.md").write_text("# 中文入口\n", encoding="utf-8")
+            (synth_refs / "selection-and-wiring.md").write_text(sample_topic, encoding="utf-8")
+            (synth_refs / "selection-and-wiring.zh-CN.md").write_text("# 中文参考\n", encoding="utf-8")
+            (synth_refs / "SUPPORT.md").write_text("# Support\n", encoding="utf-8")
+            (synth_scripts / "cli.py").write_text("# cli\n", encoding="utf-8")
+            (synth_scripts / "maintain.py").write_text("# maintain\n", encoding="utf-8")
+
+            topics, errs = _core.load_topics(synth_skill)
+            self.assertEqual(errs, [])
+            self.assertEqual([t["path"] for t in topics], ["references/selection-and-wiring.md"])
+
+            matched = _core._match_topics_for_interfaces(["i2c"], topics)
+            self.assertEqual(matched, ["references/selection-and-wiring.md"])
+
+            stage_dir = root / "stage"
+            orig_skill_root = grade_evals.SKILL_ROOT
+            try:
+                grade_evals.SKILL_ROOT = synth_skill
+                info = grade_evals.stage_isolated_workspaces(stage_dir)
+            finally:
+                grade_evals.SKILL_ROOT = orig_skill_root
+
+            staged_enabled = Path(info["enabled_skill_dir"])
+            self.assertTrue((staged_enabled / "SKILL.md").is_file())
+            self.assertTrue((staged_enabled / "references" / "selection-and-wiring.md").is_file())
+            self.assertEqual(list(staged_enabled.rglob("*.zh-CN.md")), [])
+            self.assertFalse((staged_enabled / "scripts" / "maintain.py").exists())
 
 
 if __name__ == "__main__":

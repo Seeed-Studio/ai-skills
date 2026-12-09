@@ -34,7 +34,11 @@ def stage_isolated_workspaces(stage_root: Path) -> Dict[str, str]:
     disabled_root.mkdir(parents=True, exist_ok=True)
 
     def _ignore(src: str, names: List[str]) -> List[str]:
-        ignored = [n for n in names if n in ("__pycache__", ".pytest_cache", "evals", "tests")]
+        ignored = [
+            n
+            for n in names
+            if n in ("__pycache__", ".pytest_cache", "evals", "tests") or n.endswith(".zh-CN.md")
+        ]
         if Path(src).name == "scripts":
             ignored.extend(n for n in names if n in MAINTAINER_SCRIPTS)
         return ignored

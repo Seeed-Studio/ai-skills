@@ -33,3 +33,6 @@ Thumbs.db
 # Local skill symlinks
 .agents/skills/ee-datasheet-master
 .agents/skills/schematic-analyzer
+
+# Local localized companion docs
+*.zh-CN.md

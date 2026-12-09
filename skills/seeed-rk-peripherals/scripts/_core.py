@@ -454,15 +454,23 @@ def validate_topic_frontmatter(meta: Any, path_label: str) -> List[str]:
     return errors
 
 
+LOCALIZED_DOC_SUFFIX = ".zh-CN.md"
+
+
+def is_non_runtime_reference_md(filename: str) -> bool:
+    """Return True for generated or localized reference docs excluded from runtime topics."""
+    return filename == "SUPPORT.md" or filename.endswith(LOCALIZED_DOC_SUFFIX)
+
+
 def load_topics(skill_dir: Path) -> Tuple[List[Dict[str, Any]], List[str]]:
-    """Load and validate all references/*.md topics (excluding generated SUPPORT.md)."""
+    """Load and validate all references/*.md topics (excluding SUPPORT.md and *.zh-CN.md)."""
     refs_dir = skill_dir / "references"
     topics: List[Dict[str, Any]] = []
     errors: List[str] = []
     if not refs_dir.is_dir():
         return topics, errors
     for md_path in sorted(refs_dir.glob("*.md")):
-        if md_path.name == "SUPPORT.md":
+        if is_non_runtime_reference_md(md_path.name):
             continue
         text = md_path.read_text(encoding="utf-8")
         meta, _body, fm_errors = parse_markdown_frontmatter(text)
