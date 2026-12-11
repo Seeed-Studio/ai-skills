@@ -5,6 +5,7 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "schema_version",
     "status",
     "collected_at",
     "identity",
@@ -12,9 +13,14 @@
     "boot_and_storage",
     "devicetree_and_drivers",
     "controller_nodes",
+    "internal_modules",
     "packages"
   ],
   "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "2.0.0"
+    },
     "status": {
       "type": "string",
       "enum": ["ok", "host_mismatch"]
@@ -26,21 +32,22 @@
     "identity": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["compatible", "model", "eeprom_board_code"],
+      "required": ["compatible", "model", "nvmem_devices"],
       "properties": {
         "compatible": { "$ref": "#/$defs/field_wrapper" },
         "model": { "$ref": "#/$defs/field_wrapper" },
-        "eeprom_board_code": { "$ref": "#/$defs/field_wrapper" }
+        "nvmem_devices": { "$ref": "#/$defs/field_wrapper" }
       }
     },
     "os_and_image": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kernel_release", "armbian_release", "armbian_image_release"],
+      "required": ["kernel_release", "armbian_release", "armbian_image_release", "kernel_config"],
       "properties": {
         "kernel_release": { "$ref": "#/$defs/field_wrapper" },
         "armbian_release": { "$ref": "#/$defs/field_wrapper" },
-        "armbian_image_release": { "$ref": "#/$defs/field_wrapper" }
+        "armbian_image_release": { "$ref": "#/$defs/field_wrapper" },
+        "kernel_config": { "$ref": "#/$defs/field_wrapper" }
       }
     },
     "boot_and_storage": {
@@ -76,6 +83,16 @@
         "tty": { "$ref": "#/$defs/field_wrapper" },
         "video_media": { "$ref": "#/$defs/field_wrapper" },
         "net": { "$ref": "#/$defs/field_wrapper" }
+      }
+    },
+    "internal_modules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["devfreq", "drm_accel", "regulators"],
+      "properties": {
+        "devfreq": { "$ref": "#/$defs/field_wrapper" },
+        "drm_accel": { "$ref": "#/$defs/field_wrapper" },
+        "regulators": { "$ref": "#/$defs/field_wrapper" }
       }
     },
     "packages": {

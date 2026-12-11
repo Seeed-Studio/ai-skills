@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<recipe schema_version="2.0.0">
+  <soc_recipe id="rk3576" name="Rockchip RK3576" boot_soc="rk3576" opp_hw_mask="0x01" internal_watchdog="wdt">
+    <sources>
+      <vendor_base_dtsi>linux-rockchip/arch/arm64/boot/dts/rockchip/rk3576.dtsi</vendor_base_dtsi>
+      <pinctrl_dtsi>linux-rockchip/arch/arm64/boot/dts/rockchip/rk3576-pinctrl.dtsi</pinctrl_dtsi>
+      <datasheet>hardware/datasheets/RK3576 datasheet V1.5.pdf</datasheet>
+    </sources>
+    <power_domains>
+      <domain name="PMUIO0_VCC1V8" range_expr="GPIO0_A0-GPIO0_B3"/>
+      <domain name="PMUIO1_VCC" range_expr="GPIO0_B4-GPIO0_D7"/>
+      <domain name="VCCIO0_VCC1V8" range_expr="GPIO1_A0-GPIO1_B3"/>
+      <domain name="VCCIO3_VCC" range_expr="GPIO1_B4-GPIO1_D7"/>
+      <domain name="VCCIO1_VCC" range_expr="GPIO2_A0-GPIO2_A5"/>
+      <domain name="VCCIO4_VCC" range_expr="GPIO2_A6-GPIO3_A3"/>
+      <domain name="VCCIO5_VCC" range_expr="GPIO3_A4-GPIO4_A1"/>
+      <domain name="VCCIO2_VCC" range_expr="GPIO4_A2-GPIO4_B5"/>
+      <domain name="VCCIO6_VCC" range_expr="GPIO4_C0-GPIO4_C7"/>
+      <domain name="VCCIO7_VCC" range_expr="GPIO4_D0-GPIO4_D7"/>
+    </power_domains>
+    <pinctrl_rules>
+      <skip_group>aupll_clk</skip_group>
+      <skip_group>cam_clk0</skip_group>
+      <skip_group>cam_clk1</skip_group>
+      <skip_group>cam_clk2</skip_group>
+      <skip_group>clk0_32k</skip_group>
+      <skip_group>clk1_32k</skip_group>
+      <skip_group>clk_32k</skip_group>
+      <skip_group>cpubig</skip_group>
+      <skip_group>cpulit</skip_group>
+      <skip_group>debug0_test</skip_group>
+      <skip_group>debug1_test</skip_group>
+      <skip_group>debug2_test</skip_group>
+      <skip_group>debug3_test</skip_group>
+      <skip_group>debug4_test</skip_group>
+      <skip_group>debug5_test</skip_group>
+      <skip_group>debug6_test</skip_group>
+      <skip_group>debug7_test</skip_group>
+      <skip_group>dp</skip_group>
+      <skip_group>dsm_aud</skip_group>
+      <skip_group>dsmc</skip_group>
+      <skip_group>dsmc_testclk</skip_group>
+      <skip_group>dsmc_testdata</skip_group>
+      <skip_group>edp_tx</skip_group>
+      <skip_group>emmc</skip_group>
+      <skip_group>emmc_testclk</skip_group>
+      <skip_group>emmc_testdata</skip_group>
+      <skip_group>eth0</skip_group>
+      <skip_group>eth1</skip_group>
+      <skip_group>eth0_ptp</skip_group>
+      <skip_group>eth0_testrxclk</skip_group>
+      <skip_group>eth0_testrxd</skip_group>
+      <skip_group>eth1_ptp</skip_group>
+      <skip_group>eth1_testrxclk</skip_group>
+      <skip_group>eth1_testrxd</skip_group>
+      <skip_group>eth_clk0_25m</skip_group>
+      <skip_group>eth_clk1_25m</skip_group>
+      <skip_group>flexbus0</skip_group>
+      <skip_group>flexbus1</skip_group>
+      <skip_group>flexbus0_testclk</skip_group>
+      <skip_group>flexbus0_testdata</skip_group>
+      <skip_group>flexbus1_testclk</skip_group>
+      <skip_group>flexbus1_testdata</skip_group>
+      <skip_group>fspi0</skip_group>
+      <skip_group>fspi1</skip_group>
+      <skip_group>fspi0_testclk</skip_group>
+      <skip_group>fspi0_testdata</skip_group>
+      <skip_group>fspi1_testclk</skip_group>
+      <skip_group>fspi1_testdata</skip_group>
+      <skip_group>gpu</skip_group>
+      <skip_group>hdmi_tx</skip_group>
+      <skip_group>i3c0</skip_group>
+      <skip_group>i3c1</skip_group>
+      <skip_group>i3c0_sda</skip_group>
+      <skip_group>i3c1_sda</skip_group>
+      <skip_group>isp_flash</skip_group>
+      <skip_group>isp_prelight</skip_group>
+      <skip_group>jtag</skip_group>
+      <skip_group>mipi</skip_group>
+      <skip_group>npu</skip_group>
+      <skip_group>pcie0</skip_group>
+      <skip_group>pcie1</skip_group>
+      <skip_group>pmic</skip_group>
+      <skip_group>pmu_debug_test</skip_group>
+      <skip_group>ref_clk0</skip_group>
+      <skip_group>ref_clk1</skip_group>
+      <skip_group>ref_clk2</skip_group>
+      <skip_group>sata30</skip_group>
+      <skip_group>sata30_port0</skip_group>
+      <skip_group>sata30_port1</skip_group>
+      <skip_group>sdmmc0</skip_group>
+      <skip_group>sdmmc1</skip_group>
+      <skip_group>sdmmc0_testclk</skip_group>
+      <skip_group>sdmmc0_testdata</skip_group>
+      <skip_group>sdmmc1_testclk</skip_group>
+      <skip_group>sdmmc1_testdata</skip_group>
+      <skip_group>spdif</skip_group>
+      <skip_group>test_clk</skip_group>
+      <skip_group>tsadc</skip_group>
+      <skip_group>tsadc_ctrl</skip_group>
+      <skip_group>ufs</skip_group>
+      <skip_group>ufs_testdata0</skip_group>
+      <skip_group>ufs_testdata1</skip_group>
+      <skip_group>ufs_testdata2</skip_group>
+      <skip_group>ufs_testdata3</skip_group>
+      <skip_group>vi_cif</skip_group>
+      <skip_group>vo</skip_group>
+      <skip_group>vo_ebc</skip_group>
+      <skip_group>vo_lcdc</skip_group>
+      <skip_group>vo_post</skip_group>
+      <skip_group>vp0_sync</skip_group>
+      <skip_group>vp1_sync</skip_group>
+      <skip_group>vp2_sync</skip_group>
+      <mux_group pattern="^i2c(\d+)$" interface="i2c"/>
+      <mux_group pattern="^spi(\d+)$" interface="spi"/>
+      <mux_group pattern="^uart(\d+)$" interface="uart"/>
+      <mux_group pattern="^can(\d+)$" interface="can"/>
+      <mux_group pattern="^pwm(\d+)$" interface="pwm"/>
+      <mux_group pattern="^sai(\d+)$" interface="i2s"/>
+      <mux_group pattern="^pdm(\d+)$" interface="audio"/>
+      <ignored_dtsi_node>mclkout_sai0</ignored_dtsi_node>
+      <ignored_dtsi_node>mclkout_sai1</ignored_dtsi_node>
+      <ignored_dtsi_node>mclkout_sai2</ignored_dtsi_node>
+      <ignored_dtsi_node>mclkout_sai3</ignored_dtsi_node>
+      <ignored_dtsi_node>mclkout_sai4</ignored_dtsi_node>
+      <ignored_dtsi_node>mclkout_sai4m2</ignored_dtsi_node>
+      <ignored_dtsi_node>edp</ignored_dtsi_node>
+      <ignored_dtsi_node>pcie1</ignored_dtsi_node>
+      <ignored_dtsi_node>sfc1</ignored_dtsi_node>
+      <ignored_dtsi_node>sdhci</ignored_dtsi_node>
+      <ignored_dtsi_node>sai5</ignored_dtsi_node>
+      <ignored_dtsi_node>sai7</ignored_dtsi_node>
+      <ignored_dtsi_node>sai8</ignored_dtsi_node>
+      <ignored_dtsi_node>sai9</ignored_dtsi_node>
+      <ignored_dtsi_node>spdif_rx0</ignored_dtsi_node>
+      <ignored_dtsi_node>spdif_rx1</ignored_dtsi_node>
+      <ignored_dtsi_node>spdif_rx2</ignored_dtsi_node>
+      <ignored_dtsi_node>spdif_tx0</ignored_dtsi_node>
+      <ignored_dtsi_node>spdif_tx1</ignored_dtsi_node>
+      <ignored_dtsi_node>spdif_tx2</ignored_dtsi_node>
+      <ignored_dtsi_node>spdif_tx4</ignored_dtsi_node>
+      <ignored_dtsi_node>spdif_tx5</ignored_dtsi_node>
+    </pinctrl_rules>
+    <controllers>
+      <controller_spec id="gpio0" type="gpio" dts_label="gpio0" dts_label_edge="gpio0" bus_hint="gpiochip0"/>
+      <controller_spec id="gpio1" type="gpio" dts_label="gpio1" bus_hint="gpiochip1"/>
+      <controller_spec id="gpio2" type="gpio" dts_label="gpio2" bus_hint="gpiochip2"/>
+      <controller_spec id="gpio3" type="gpio" dts_label="gpio3" bus_hint="gpiochip3"/>
+      <controller_spec id="gpio4" type="gpio" dts_label="gpio4" bus_hint="gpiochip4"/>
+      <controller_spec id="i2c0" type="i2c" dts_label="i2c0" bus_hint="i2c-0"/>
+      <controller_spec id="i2c1" type="i2c" dts_label="i2c1" dts_label_edge="i2c1" bus_hint="i2c-1"/>
+      <controller_spec id="i2c2" type="i2c" dts_label="i2c2" bus_hint="i2c-2"/>
+      <controller_spec id="i2c3" type="i2c" dts_label="i2c3" dts_label_edge="i2c3" bus_hint="i2c-3"/>
+      <controller_spec id="i2c4" type="i2c" dts_label="i2c4" dts_label_edge="i2c4" bus_hint="i2c-4"/>
+      <controller_spec id="i2c5" type="i2c" dts_label="i2c5" bus_hint="i2c-5"/>
+      <controller_spec id="i2c6" type="i2c" dts_label="i2c6" bus_hint="i2c-6"/>
+      <controller_spec id="i2c7" type="i2c" dts_label="i2c7" bus_hint="i2c-7"/>
+      <controller_spec id="i2c8" type="i2c" dts_label="i2c8" bus_hint="i2c-8"/>
+      <controller_spec id="i2c9" type="i2c" dts_label="i2c9" bus_hint="i2c-9"/>
+      <controller_spec id="spi0" type="spi" dts_label="spi0" bus_hint="spi0"/>
+      <controller_spec id="spi1" type="spi" dts_label="spi1" bus_hint="spi1"/>
+      <controller_spec id="spi2" type="spi" dts_label="spi2" bus_hint="spi2"/>
+      <controller_spec id="spi3" type="spi" dts_label="spi3" dts_label_edge="spi3" bus_hint="spi3"/>
+      <controller_spec id="spi4" type="spi" dts_label="spi4" bus_hint="spi4"/>
+      <controller_spec id="fspi0" type="storage" dts_label="sfc0" dts_label_edge="sfc0" bus_hint="spi-nor /dev/mtd0"/>
+      <controller_spec id="uart0" type="uart" dts_label="uart0" dts_label_edge="uart0" bus_hint="ttyFIQ0 (vendor) / ttyS0 (edge)"/>
+      <controller_spec id="uart1" type="uart" dts_label="uart1" bus_hint="ttyS1"/>
+      <controller_spec id="uart2" type="uart" dts_label="uart2" bus_hint="ttyS2"/>
+      <controller_spec id="uart3" type="uart" dts_label="uart3" bus_hint="ttyS3"/>
+      <controller_spec id="uart4" type="uart" dts_label="uart4" dts_label_edge="uart4" bus_hint="ttyS4"/>
+      <controller_spec id="uart5" type="uart" dts_label="uart5" dts_label_edge="uart5" bus_hint="ttyS5"/>
+      <controller_spec id="uart6" type="uart" dts_label="uart6" bus_hint="ttyS6"/>
+      <controller_spec id="uart7" type="uart" dts_label="uart7" bus_hint="ttyS7"/>
+      <controller_spec id="uart8" type="uart" dts_label="uart8" bus_hint="ttyS8"/>
+      <controller_spec id="uart9" type="uart" dts_label="uart9" bus_hint="ttyS9"/>
+      <controller_spec id="uart10" type="uart" dts_label="uart10" bus_hint="ttyS10"/>
+      <controller_spec id="uart11" type="uart" dts_label="uart11" bus_hint="ttyS11"/>
+      <controller_spec id="can0" type="can" dts_label="can0" bus_hint="can0"/>
+      <controller_spec id="can1" type="can" dts_label="can1" bus_hint="can1"/>
+      <controller_spec id="pwm0-ch0" type="pwm" dts_label="pwm0_2ch_0" dts_label_edge="pwm0_2ch_0" bus_hint="pwmchip0"/>
+      <controller_spec id="pwm0-ch1" type="pwm" dts_label="pwm0_2ch_1"/>
+      <controller_spec id="pwm1-ch0" type="pwm" dts_label="pwm1_6ch_0"/>
+      <controller_spec id="pwm1-ch1" type="pwm" dts_label="pwm1_6ch_1"/>
+      <controller_spec id="pwm1-ch2" type="pwm" dts_label="pwm1_6ch_2"/>
+      <controller_spec id="pwm1-ch3" type="pwm" dts_label="pwm1_6ch_3"/>
+      <controller_spec id="pwm1-ch4" type="pwm" dts_label="pwm1_6ch_4"/>
+      <controller_spec id="pwm1-ch5" type="pwm" dts_label="pwm1_6ch_5"/>
+      <controller_spec id="pwm2-ch0" type="pwm" dts_label="pwm2_8ch_0"/>
+      <controller_spec id="pwm2-ch1" type="pwm" dts_label="pwm2_8ch_1"/>
+      <controller_spec id="pwm2-ch2" type="pwm" dts_label="pwm2_8ch_2"/>
+      <controller_spec id="pwm2-ch3" type="pwm" dts_label="pwm2_8ch_3"/>
+      <controller_spec id="pwm2-ch4" type="pwm" dts_label="pwm2_8ch_4"/>
+      <controller_spec id="pwm2-ch5" type="pwm" dts_label="pwm2_8ch_5"/>
+      <controller_spec id="pwm2-ch6" type="pwm" dts_label="pwm2_8ch_6"/>
+      <controller_spec id="pwm2-ch7" type="pwm" dts_label="pwm2_8ch_7"/>
+      <controller_spec id="saradc" type="adc" dts_label="saradc" dts_label_edge="saradc" bus_hint="iio:device0"/>
+      <controller_spec id="sai0" type="i2s" dts_label="sai0"/>
+      <controller_spec id="sai1" type="i2s" dts_label="sai1" dts_label_edge="sai1" bus_hint="sai1"/>
+      <controller_spec id="sai2" type="i2s" dts_label="sai2"/>
+      <controller_spec id="sai3" type="i2s" dts_label="sai3"/>
+      <controller_spec id="sai4" type="i2s" dts_label="sai4"/>
+      <controller_spec id="sai6" type="audio" dts_label="sai6" dts_label_edge="sai6" bus_hint="hdmi-audio"/>
+      <controller_spec id="pdm0" type="audio" dts_label="pdm0"/>
+      <controller_spec id="pdm1" type="audio" dts_label="pdm1"/>
+      <controller_spec id="spdif-tx3" type="audio" dts_label="spdif_tx3" dts_label_edge="spdif_tx3" bus_hint="dp-audio"/>
+      <controller_spec id="csi2-dphy0" type="mipi_csi" dts_label="csi2_dphy0_hw"/>
+      <controller_spec id="csi2-dphy1" type="mipi_csi" dts_label="csi2_dphy1_hw"/>
+      <controller_spec id="dsi0" type="mipi_dsi" dts_label="dsi"/>
+      <controller_spec id="hdmi0" type="hdmi" dts_label="hdmi" dts_label_edge="hdmi" bus_hint="drm-hdmi"/>
+      <controller_spec id="dp0" type="dp" dts_label="dp" dts_label_edge="dp" bus_hint="drm-dp"/>
+      <controller_spec id="pcie0" type="pcie" dts_label="pcie0" dts_label_edge="pcie0"/>
+      <controller_spec id="usb0" type="usb" dts_label="usb_drd0_dwc3" dts_label_edge="usb_drd0_dwc3" bus_hint="usb-drd0"/>
+      <controller_spec id="usb1" type="usb" dts_label="usb_drd1_dwc3" dts_label_edge="usb_drd1_dwc3" bus_hint="usb-drd1"/>
+      <controller_spec id="gmac0" type="ethernet" dts_label="gmac0" dts_label_edge="gmac0" bus_hint="ethernet0"/>
+      <controller_spec id="gmac1" type="ethernet" dts_label="gmac1" dts_label_edge="gmac1" bus_hint="ethernet1"/>
+      <controller_spec id="sdmmc0" type="storage" dts_label="sdmmc" dts_label_edge="sdmmc" bus_hint="mmc0 / mmc1"/>
+      <controller_spec id="sdio" type="sdio" dts_label="sdio" dts_label_edge="sdio" bus_hint="sdio"/>
+      <controller_spec id="wdt" type="watchdog" dts_label="wdt"/>
+    </controllers>
+    <internal_modules>
+      <module_spec id="gpu" interface="gpu" dts_label="gpu" dts_label_edge="gpu" opp_table_vendor="gpu_opp_table"/>
+      <module_spec id="rknpu" interface="npu" dts_label="rknpu" dts_label_edge="rknn_core_0" opp_table_vendor="npu_opp_table" companion_labels="rknpu_mmu"/>
+      <module_spec id="vop" interface="display" dts_label="vop" dts_label_edge="vop" opp_table_vendor="vop_opp_table" companion_labels="vop_mmu"/>
+      <module_spec id="rkvdec" interface="video_codec" dts_label="rkvdec" companion_labels="rkvdec_mmu"/>
+      <module_spec id="rkvenc0" interface="video_codec" dts_label="rkvenc0" companion_labels="rkvenc0_mmu"/>
+      <module_spec id="rkvenc1" interface="video_codec" dts_label="rkvenc1" companion_labels="rkvenc1_mmu"/>
+      <module_spec id="jpegd" interface="video_codec" dts_label="jpegd" companion_labels="jpeg_mmu"/>
+      <module_spec id="jpege" interface="video_codec" dts_label="jpege" companion_labels="jpeg_mmu"/>
+      <module_spec id="rga2-core0" interface="rga" dts_label="rga2_core0" companion_labels="rga2_core0_mmu"/>
+      <module_spec id="rga2-core1" interface="rga" dts_label="rga2_core1" companion_labels="rga2_core1_mmu"/>
+      <module_spec id="iep" interface="rga" dts_label="iep" companion_labels="iep_mmu"/>
+      <module_spec id="vdpp" interface="rga" dts_label="vdpp"/>
+    </internal_modules>
+    <pipelines>
+      <pipeline_spec id="csi0-dphy0-pipeline" interface="mipi_csi" head_controller_ref="csi2-dphy0" branch="vendor">
+        <stage role="csi2_dphy_hw" dt_label="&amp;csi2_dphy0_hw"/>
+        <stage role="csi2_dphy" dt_label="&amp;csi2_dcphy0"/>
+        <stage role="mipi_csi2" dt_label="&amp;mipi0_csi2"/>
+        <stage role="rkcif" dt_label="&amp;rkcif_mipi_lvds"/>
+        <stage role="rkisp" dt_label="&amp;rkisp_vir0"/>
+      </pipeline_spec>
+      <pipeline_spec id="csi1-dphy1-pipeline" interface="mipi_csi" head_controller_ref="csi2-dphy1" branch="vendor">
+        <stage role="csi2_dphy_hw" dt_label="&amp;csi2_dphy0_hw"/>
+        <stage role="csi2_dphy" dt_label="&amp;csi2_dphy0"/>
+        <stage role="mipi_csi2" dt_label="&amp;mipi1_csi2"/>
+        <stage role="rkcif" dt_label="&amp;rkcif_mipi_lvds1"/>
+        <stage role="rkisp" dt_label="&amp;rkisp_vir1"/>
+      </pipeline_spec>
+      <pipeline_spec id="dsi0-vop2-pipeline" interface="mipi_dsi" head_controller_ref="dsi0">
+        <stage role="vop" dt_label="&amp;vop"/>
+        <stage role="video_port" dt_label="&amp;vp2"/>
+        <stage role="dsi" dt_label="&amp;dsi"/>
+      </pipeline_spec>
+      <pipeline_spec id="hdmi0-vop2-pipeline" interface="hdmi" head_controller_ref="hdmi0">
+        <stage role="vop" dt_label="&amp;vop"/>
+        <stage role="video_port" dt_label="&amp;vp0"/>
+        <stage role="hdmi" dt_label="&amp;hdmi" default_pinctrl="&amp;hdmi_txm0_pins &amp;hdmi_tx_scl &amp;hdmi_tx_sda"/>
+        <stage role="phy" dt_label="&amp;hdptxphy"/>
+      </pipeline_spec>
+      <pipeline_spec id="dp0-usbdp-pipeline" interface="dp" head_controller_ref="dp0">
+        <stage role="vop" dt_label="&amp;vop"/>
+        <stage role="video_port" dt_label="&amp;vp1"/>
+        <stage role="dp" dt_label="&amp;dp" dt_label_edge="&amp;dp0_out"/>
+        <stage role="phy" dt_label="&amp;usbdp_phy"/>
+      </pipeline_spec>
+      <pipeline_spec id="gmac0-rgmii-pipeline" interface="ethernet" head_controller_ref="gmac0">
+        <stage role="mac" dt_label="&amp;gmac0" default_pinctrl="&amp;eth0m0_miim &amp;eth0m0_tx_bus2 &amp;eth0m0_rx_bus2 &amp;eth0m0_rgmii_clk &amp;eth0m0_rgmii_bus"/>
+        <stage role="mdio" dt_label="&amp;mdio0"/>
+        <stage role="phy" dt_label="&amp;rgmii_phy0"/>
+      </pipeline_spec>
+      <pipeline_spec id="gmac1-rgmii-pipeline" interface="ethernet" head_controller_ref="gmac1">
+        <stage role="mac" dt_label="&amp;gmac1" default_pinctrl="&amp;eth1m0_miim &amp;eth1m0_tx_bus2 &amp;eth1m0_rx_bus2 &amp;eth1m0_rgmii_clk &amp;eth1m0_rgmii_bus"/>
+        <stage role="mdio" dt_label="&amp;mdio1"/>
+        <stage role="phy" dt_label="&amp;rgmii_phy1"/>
+      </pipeline_spec>
+      <pipeline_spec id="pcie0-combphy0-pipeline" interface="pcie" head_controller_ref="pcie0">
+        <stage role="pcie" dt_label="&amp;pcie0"/>
+        <stage role="phy" dt_label="&amp;combphy0_ps"/>
+      </pipeline_spec>
+      <pipeline_spec id="usb0-usbdp-pipeline" interface="usb" head_controller_ref="usb0">
+        <stage role="dwc3" dt_label="&amp;usb_drd0_dwc3"/>
+        <stage role="u2phy" dt_label="&amp;u2phy0_otg"/>
+        <stage role="u3phy" dt_label="&amp;usbdp_phy_u3"/>
+      </pipeline_spec>
+      <pipeline_spec id="usb1-combphy1-pipeline" interface="usb" head_controller_ref="usb1">
+        <stage role="dwc3" dt_label="&amp;usb_drd1_dwc3"/>
+        <stage role="u2phy" dt_label="&amp;u2phy1_otg"/>
+        <stage role="u3phy" dt_label="&amp;combphy1_psu"/>
+      </pipeline_spec>
+    </pipelines>
+  </soc_recipe>
+</recipe>

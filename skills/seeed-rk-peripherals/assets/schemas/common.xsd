@@ -1,0 +1,444 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           elementFormDefault="qualified">
+
+  <xs:simpleType name="SchemaVersionType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="2.0.0"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="KebabIdType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[a-z0-9]+(-[a-z0-9]+)*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="BootSocType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[a-z][a-z0-9]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="SocPadNameType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="GPIO[0-4]_[A-D][0-7]"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="DtLabelType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="&amp;[A-Za-z0-9_]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="HexStringType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9a-f]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Sha256HexType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9a-f]{64}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="IsoDateTimeType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}Z?)?"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="NonEmptyStringType">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="PositiveIntType">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="NonNegativeIntType">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="VoltageMvType">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="0"/>
+      <xs:maxInclusive value="60000"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="FreqHzType">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="RateKbpsType">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="RateKhzType">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CurrentMaType">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="InterfaceType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="gpio"/>
+      <xs:enumeration value="pwm"/>
+      <xs:enumeration value="adc"/>
+      <xs:enumeration value="i2c"/>
+      <xs:enumeration value="spi"/>
+      <xs:enumeration value="uart"/>
+      <xs:enumeration value="can"/>
+      <xs:enumeration value="i2s"/>
+      <xs:enumeration value="audio"/>
+      <xs:enumeration value="mipi_csi"/>
+      <xs:enumeration value="mipi_dsi"/>
+      <xs:enumeration value="hdmi"/>
+      <xs:enumeration value="dp"/>
+      <xs:enumeration value="pcie"/>
+      <xs:enumeration value="usb"/>
+      <xs:enumeration value="sdio"/>
+      <xs:enumeration value="ethernet"/>
+      <xs:enumeration value="storage"/>
+      <xs:enumeration value="rtc"/>
+      <xs:enumeration value="led"/>
+      <xs:enumeration value="key"/>
+      <xs:enumeration value="fan"/>
+      <xs:enumeration value="watchdog"/>
+      <xs:enumeration value="gpu"/>
+      <xs:enumeration value="npu"/>
+      <xs:enumeration value="video_codec"/>
+      <xs:enumeration value="rga"/>
+      <xs:enumeration value="display"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="BranchNameType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="vendor"/>
+      <xs:enumeration value="edge"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="SourceKindType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="dts"/>
+      <xs:enumeration value="armbian_conf"/>
+      <xs:enumeration value="boot_script"/>
+      <xs:enumeration value="schematic"/>
+      <xs:enumeration value="datasheet"/>
+      <xs:enumeration value="board_observation"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ConnectorClassType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="pin_header"/>
+      <xs:enumeration value="fpc_ribbon"/>
+      <xs:enumeration value="expansion_slot"/>
+      <xs:enumeration value="standard_port"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="PinDefaultStateType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="connected"/>
+      <xs:enumeration value="nc_by_default"/>
+      <xs:enumeration value="power"/>
+      <xs:enumeration value="gnd"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="EndpointKindType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="soc_pad"/>
+      <xs:enumeration value="io_expander"/>
+      <xs:enumeration value="power"/>
+      <xs:enumeration value="gnd"/>
+      <xs:enumeration value="nc"/>
+      <xs:enumeration value="other"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="IsolatorKindType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="open_drain_nmos"/>
+      <xs:enumeration value="level_shifter"/>
+      <xs:enumeration value="bus_buffer"/>
+      <xs:enumeration value="other"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="PartKindType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="level_shifter"/>
+      <xs:enumeration value="i2c_buffer"/>
+      <xs:enumeration value="io_expander"/>
+      <xs:enumeration value="power_switch"/>
+      <xs:enumeration value="pmic"/>
+      <xs:enumeration value="usb_hub"/>
+      <xs:enumeration value="typec_pd"/>
+      <xs:enumeration value="rtc"/>
+      <xs:enumeration value="audio_codec"/>
+      <xs:enumeration value="ethernet_phy"/>
+      <xs:enumeration value="clock_buffer"/>
+      <xs:enumeration value="mosfet_isolator"/>
+      <xs:enumeration value="wireless_module"/>
+      <xs:enumeration value="eeprom"/>
+      <xs:enumeration value="other"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ShifterDirectionType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="auto_bidir"/>
+      <xs:enumeration value="bidir"/>
+      <xs:enumeration value="a_to_b"/>
+      <xs:enumeration value="b_to_a"/>
+      <xs:enumeration value="open_drain"/>
+      <xs:enumeration value="unidir"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ControlSignalRoleType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="reset"/>
+      <xs:enumeration value="pwdn"/>
+      <xs:enumeration value="enable"/>
+      <xs:enumeration value="det"/>
+      <xs:enumeration value="hpd"/>
+      <xs:enumeration value="irq"/>
+      <xs:enumeration value="other"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ControlActiveStateType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="high"/>
+      <xs:enumeration value="low"/>
+      <xs:enumeration value="module_defined"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ControlKindType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="led"/>
+      <xs:enumeration value="key"/>
+      <xs:enumeration value="dip_switch"/>
+      <xs:enumeration value="fan"/>
+      <xs:enumeration value="other"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="DtbInitStateType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="okay_by_default"/>
+      <xs:enumeration value="disabled_by_default"/>
+      <xs:enumeration value="absent"/>
+      <xs:enumeration value="hardware_transparent"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="InitRoleType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="power_rail"/>
+      <xs:enumeration value="io_expander"/>
+      <xs:enumeration value="bus_buffer_mux"/>
+      <xs:enumeration value="level_shifter"/>
+      <xs:enumeration value="reset_hog"/>
+      <xs:enumeration value="typec_pd_mux"/>
+      <xs:enumeration value="clock_buffer"/>
+      <xs:enumeration value="power_sequence"/>
+      <xs:enumeration value="phy_reset"/>
+      <xs:enumeration value="other"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="SlotStatusType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="occupied"/>
+      <xs:enumeration value="free"/>
+      <xs:enumeration value="shared"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="PowerRailCategoryType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="dvfs"/>
+      <xs:enumeration value="peripheral_switched"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="BoardClockKindType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="clock"/>
+      <xs:enumeration value="sound"/>
+      <xs:enumeration value="other"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="HwIdMethodType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="none"/>
+      <xs:enumeration value="saradc"/>
+      <xs:enumeration value="gpio_strap"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="WatchdogTopologyType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="soc_internal"/>
+      <xs:enumeration value="external_i2c_rtc_wdt"/>
+      <xs:enumeration value="external_gpio_wdt"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="BootOverlayDeliveryType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="bootscr_extlinux"/>
+      <xs:enumeration value="signed_fit"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="BuiltinPrefixRuleType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="try_prefix_in_order_then_full_name"/>
+      <xs:enumeration value="exact_only"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="DiscrepancyStatusType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="disabled_by_default"/>
+      <xs:enumeration value="occupied_by_kernel"/>
+      <xs:enumeration value="mismatch"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ProbeStateType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="observed"/>
+      <xs:enumeration value="not_present"/>
+      <xs:enumeration value="permission_denied"/>
+      <xs:enumeration value="tool_missing"/>
+      <xs:enumeration value="unknown"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="EntryMaterialType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="source_tree"/>
+      <xs:enumeration value="image_artifact"/>
+      <xs:enumeration value="live_device"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="SkillNameType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="seeed-rk-peripherals"/>
+      <xs:enumeration value="seeed-rk-system"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CadFormatType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="cadence"/>
+      <xs:enumeration value="kicad"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="TraceHopKindType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="level_shifter"/>
+      <xs:enumeration value="bus_buffer"/>
+      <xs:enumeration value="isolator"/>
+      <xs:enumeration value="series_passive"/>
+      <xs:enumeration value="diode"/>
+      <xs:enumeration value="io_expander"/>
+      <xs:enumeration value="other"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="SourceType">
+    <xs:attribute name="kind" type="SourceKindType" use="required"/>
+    <xs:attribute name="path_or_url" type="NonEmptyStringType" use="required"/>
+    <xs:attribute name="locator" type="NonEmptyStringType" use="required"/>
+    <xs:attribute name="quote" type="NonEmptyStringType" use="optional"/>
+  </xs:complexType>
+
+  <xs:complexType name="SourcesType">
+    <xs:sequence>
+      <xs:element name="source" type="SourceType" minOccurs="1" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="StringListType">
+    <xs:sequence>
+      <xs:element name="item" type="NonEmptyStringType" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="InterfaceListType">
+    <xs:sequence>
+      <xs:element name="interface" type="InterfaceType" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="RefItemType">
+    <xs:attribute name="ref" type="KebabIdType" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="RefListType">
+    <xs:sequence>
+      <xs:element name="ref_item" type="RefItemType" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PipelineRefListType">
+    <xs:sequence>
+      <xs:element name="pipeline_ref_item" type="RefItemType" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ControllerRefListType">
+    <xs:sequence>
+      <xs:element name="controller_item" type="RefItemType" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ControlSignalsType">
+    <xs:sequence>
+      <xs:element name="signal" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="name" type="NonEmptyStringType" use="required"/>
+          <xs:attribute name="role" type="ControlSignalRoleType" use="required"/>
+          <xs:attribute name="active_state" type="ControlActiveStateType" use="required"/>
+          <xs:attribute name="soc_pad" type="SocPadNameType" use="optional"/>
+          <xs:attribute name="expander_ref" type="KebabIdType" use="optional"/>
+          <xs:attribute name="expander_line" type="NonEmptyStringType" use="optional"/>
+          <xs:attribute name="dt_ref" type="NonEmptyStringType" use="optional"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+</xs:schema>

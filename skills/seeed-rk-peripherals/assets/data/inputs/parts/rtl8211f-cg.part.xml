@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<part id="rtl8211f-cg" schema_version="2.0.0" part_number="RTL8211F-CG" part_kind="ethernet_phy">
+  <datasheet pdf_file="RTL8211F-CG.pdf" title="RTL8211F-CG Integrated 10/100/1000M Ethernet Precision Transceiver"/>
+  <electrical_limits vcc_min_mv="1500" vcc_max_mv="3300" max_push_pull_kbps="1000000">
+    <citations>
+      <citation attribute="vcc_min_mv" pdf_file="RTL8211F-CG.pdf" page="8">
+        <quote>signaling voltages, including 3.3, 2.5, 1.8, and 1.5V.</quote>
+      </citation>
+      <citation attribute="vcc_max_mv" pdf_file="RTL8211F-CG.pdf" page="8">
+        <quote>signaling voltages, including 3.3, 2.5, 1.8, and 1.5V.</quote>
+      </citation>
+      <citation attribute="max_push_pull_kbps" pdf_file="RTL8211F-CG.pdf" page="8">
+        <quote>robust transmission and reception capabilities at 10Mbps, 100Mbps, or 1000Mbps.</quote>
+      </citation>
+    </citations>
+  </electrical_limits>
+</part>

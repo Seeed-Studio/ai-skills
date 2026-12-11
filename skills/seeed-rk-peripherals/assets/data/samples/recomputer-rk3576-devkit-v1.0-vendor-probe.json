@@ -1,4 +1,5 @@
 {
+  "schema_version": "2.0.0",
   "status": "ok",
   "collected_at": "2026-12-06T06:46:51Z",
   "identity": {
@@ -15,11 +16,15 @@
       "state": "observed",
       "source": "/proc/device-tree/model"
     },
-    "eeprom_board_code": {
-      "value": {
-        "ascii": "",
-        "hex_prefix": "ffffffffffffffffffffffffffffffff"
-      },
+    "nvmem_devices": {
+      "value": [
+        {
+          "device": "4-00572",
+          "sysfs_path": "/sys/bus/nvmem/devices/4-00572/nvmem",
+          "ascii": "",
+          "hex_prefix": "ffffffffffffffffffffffffffffffff"
+        }
+      ],
       "state": "observed",
       "source": "/sys/bus/nvmem/devices/4-00572/nvmem"
     }
@@ -103,6 +108,11 @@
       },
       "state": "observed",
       "source": "/etc/armbian-image-release"
+    },
+    "kernel_config": {
+      "value": null,
+      "state": "unknown",
+      "source": "/proc/config.gz (not collected in v1 probe snapshot)"
     }
   },
   "boot_and_storage": {
@@ -498,6 +508,23 @@
       ],
       "state": "observed",
       "source": "/sys/class/net"
+    }
+  },
+  "internal_modules": {
+    "devfreq": {
+      "value": null,
+      "state": "unknown",
+      "source": "/sys/class/devfreq (not collected in v1 probe snapshot)"
+    },
+    "drm_accel": {
+      "value": null,
+      "state": "unknown",
+      "source": "/sys/class/drm (not collected in v1 probe snapshot)"
+    },
+    "regulators": {
+      "value": null,
+      "state": "unknown",
+      "source": "/sys/class/regulator (not collected in v1 probe snapshot)"
     }
   },
   "packages": {

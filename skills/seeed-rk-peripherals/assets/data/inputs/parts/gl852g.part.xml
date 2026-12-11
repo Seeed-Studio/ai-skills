@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<part id="gl852g" schema_version="2.0.0" part_number="GL852G-OHY50" part_kind="usb_hub">
+  <datasheet pdf_file="GL852G.pdf" title="GL852G USB 2.0 4-Port Hub Controller"/>
+  <electrical_limits vcc_min_mv="3000" vcc_max_mv="3600" max_push_pull_kbps="480000">
+    <citations>
+      <citation attribute="vcc_min_mv" pdf_file="GL852G.pdf" page="28">
+        <quote>VDD 
+3.3V Power Supply 
+3.0 
+3.3 
+3.6 
+V</quote>
+      </citation>
+      <citation attribute="vcc_max_mv" pdf_file="GL852G.pdf" page="28">
+        <quote>VDD 
+3.3V Power Supply 
+3.0 
+3.3 
+3.6 
+V</quote>
+      </citation>
+      <citation attribute="max_push_pull_kbps" pdf_file="GL852G.pdf" page="22">
+        <quote>signaling is in high speed with bandwidth of 480 Mbps under this environment.</quote>
+      </citation>
+    </citations>
+  </electrical_limits>
+</part>

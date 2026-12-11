@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           elementFormDefault="qualified">
+
+  <xs:include schemaLocation="common.xsd"/>
+
+  <xs:simpleType name="SchematicExtractorType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="schematic-analyzer"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="TraceChainType">
+    <xs:sequence>
+      <xs:element name="hop" minOccurs="1" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="order" type="PositiveIntType" use="required"/>
+          <xs:attribute name="refdes" type="NonEmptyStringType" use="required"/>
+          <xs:attribute name="kind" type="TraceHopKindType" use="required"/>
+          <xs:attribute name="part_ref" type="KebabIdType" use="optional"/>
+          <xs:attribute name="in_pin" type="NonEmptyStringType" use="required"/>
+          <xs:attribute name="out_pin" type="NonEmptyStringType" use="required"/>
+          <xs:attribute name="in_net" type="NonEmptyStringType" use="required"/>
+          <xs:attribute name="out_net" type="NonEmptyStringType" use="required"/>
+          <xs:attribute name="page_index" type="PositiveIntType" use="required"/>
+          <xs:attribute name="page_name" type="NonEmptyStringType" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="schematic">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="source_project">
+          <xs:complexType>
+            <xs:attribute name="cad_format" type="CadFormatType" use="required"/>
+            <xs:attribute name="project_path" type="NonEmptyStringType" use="required"/>
+            <xs:attribute name="netlist_dir" type="NonEmptyStringType" use="optional"/>
+            <xs:attribute name="extracted_by" type="SchematicExtractorType" use="required"/>
+            <xs:attribute name="source_sha256" type="Sha256HexType" use="optional"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="io_domains">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="domain" minOccurs="1" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="trace_chain" type="TraceChainType" minOccurs="0"/>
+                  </xs:sequence>
+                  <xs:attribute name="name" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="soc_pin" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="net" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="voltage_mv" type="VoltageMvType" use="required"/>
+                  <xs:attribute name="page_index" type="PositiveIntType" use="required"/>
+                  <xs:attribute name="page_name" type="NonEmptyStringType" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="connectors">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="connector" minOccurs="1" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="pins">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="pin" minOccurs="1" maxOccurs="unbounded">
+                            <xs:complexType>
+                              <xs:sequence>
+                                <xs:element name="trace_chain" type="TraceChainType" minOccurs="0"/>
+                              </xs:sequence>
+                              <xs:attribute name="number" type="PositiveIntType" use="required"/>
+                              <xs:attribute name="name" type="NonEmptyStringType" use="required"/>
+                              <xs:attribute name="net" type="NonEmptyStringType" use="optional"/>
+                              <xs:attribute name="default_state" type="PinDefaultStateType" use="required"/>
+                              <xs:attribute name="endpoint_kind" type="EndpointKindType" use="required"/>
+                              <xs:attribute name="soc_pad" type="SocPadNameType" use="optional"/>
+                              <xs:attribute name="expander_ref" type="KebabIdType" use="optional"/>
+                              <xs:attribute name="expander_line" type="NonEmptyStringType" use="optional"/>
+                              <xs:attribute name="endpoint_refdes" type="NonEmptyStringType" use="optional"/>
+                              <xs:attribute name="endpoint_pin" type="NonEmptyStringType" use="optional"/>
+                              <xs:attribute name="endpoint_net" type="NonEmptyStringType" use="optional"/>
+                              <xs:attribute name="voltage_mv" type="VoltageMvType" use="optional"/>
+                              <xs:attribute name="isolator_ref" type="NonEmptyStringType" use="optional"/>
+                              <xs:attribute name="isolator_kind" type="IsolatorKindType" use="optional"/>
+                              <xs:attribute name="page_index" type="PositiveIntType" use="optional"/>
+                              <xs:attribute name="page_name" type="NonEmptyStringType" use="optional"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="id" type="KebabIdType" use="required"/>
+                  <xs:attribute name="refdes" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="pin_count" type="PositiveIntType" use="required"/>
+                  <xs:attribute name="page_index" type="PositiveIntType" use="required"/>
+                  <xs:attribute name="page_name" type="NonEmptyStringType" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="schema_version" type="SchemaVersionType" use="required"/>
+      <xs:attribute name="board_id" type="KebabIdType" use="required"/>
+      <xs:attribute name="revision" type="NonEmptyStringType" use="required"/>
+      <xs:attribute name="soc_ref" type="KebabIdType" use="required"/>
+      <xs:attribute name="soc_refdes" type="NonEmptyStringType" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

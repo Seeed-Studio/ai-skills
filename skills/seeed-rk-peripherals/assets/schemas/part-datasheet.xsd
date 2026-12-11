@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           elementFormDefault="qualified">
+
+  <xs:include schemaLocation="common.xsd"/>
+
+  <xs:element name="part">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="datasheet">
+          <xs:complexType>
+            <xs:attribute name="pdf_file" type="NonEmptyStringType" use="required"/>
+            <xs:attribute name="title" type="NonEmptyStringType" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="electrical_limits">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="operating_points" minOccurs="0">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="operating_point" minOccurs="1" maxOccurs="unbounded">
+                      <xs:complexType>
+                        <xs:attribute name="vcca_mv" type="VoltageMvType" use="optional"/>
+                        <xs:attribute name="vccb_mv" type="VoltageMvType" use="optional"/>
+                        <xs:attribute name="vcc_mv" type="VoltageMvType" use="optional"/>
+                        <xs:attribute name="max_push_pull_kbps" type="RateKbpsType" use="optional"/>
+                        <xs:attribute name="max_open_drain_kbps" type="RateKbpsType" use="optional"/>
+                        <xs:attribute name="max_i2c_khz" type="RateKhzType" use="optional"/>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="citations">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="citation" minOccurs="1" maxOccurs="unbounded">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="quote" type="NonEmptyStringType"/>
+                        </xs:sequence>
+                        <xs:attribute name="attribute" type="NonEmptyStringType" use="required"/>
+                        <xs:attribute name="pdf_file" type="NonEmptyStringType" use="required"/>
+                        <xs:attribute name="page" type="PositiveIntType" use="required"/>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="vcca_min_mv" type="VoltageMvType" use="optional"/>
+            <xs:attribute name="vcca_max_mv" type="VoltageMvType" use="optional"/>
+            <xs:attribute name="vccb_min_mv" type="VoltageMvType" use="optional"/>
+            <xs:attribute name="vccb_max_mv" type="VoltageMvType" use="optional"/>
+            <xs:attribute name="vcc_min_mv" type="VoltageMvType" use="optional"/>
+            <xs:attribute name="vcc_max_mv" type="VoltageMvType" use="optional"/>
+            <xs:attribute name="operating_vcca_mv" type="VoltageMvType" use="optional"/>
+            <xs:attribute name="operating_vccb_mv" type="VoltageMvType" use="optional"/>
+            <xs:attribute name="max_push_pull_kbps" type="RateKbpsType" use="optional"/>
+            <xs:attribute name="max_open_drain_kbps" type="RateKbpsType" use="optional"/>
+            <xs:attribute name="max_i2c_khz" type="RateKhzType" use="optional"/>
+            <xs:attribute name="max_spi_khz" type="RateKhzType" use="optional"/>
+            <xs:attribute name="max_output_current_ma" type="CurrentMaType" use="optional"/>
+            <xs:attribute name="max_sink_current_ma" type="CurrentMaType" use="optional"/>
+            <xs:attribute name="direction" type="ShifterDirectionType" use="optional"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="pin_pairs" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="pin_pair" minOccurs="1" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="side_a" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="side_b" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="direction" type="ShifterDirectionType" use="required"/>
+                  <xs:attribute name="vcc_a_pin" type="NonEmptyStringType" use="optional"/>
+                  <xs:attribute name="vcc_b_pin" type="NonEmptyStringType" use="optional"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="id" type="KebabIdType" use="required"/>
+      <xs:attribute name="schema_version" type="SchemaVersionType" use="required"/>
+      <xs:attribute name="part_number" type="NonEmptyStringType" use="required"/>
+      <xs:attribute name="part_kind" type="PartKindType" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<part id="es8311" schema_version="2.0.0" part_number="ES8311" part_kind="audio_codec">
+  <datasheet pdf_file="ES8311.DS.pdf" title="ES8311 Low Power Mono Audio CODEC"/>
+  <electrical_limits vcc_min_mv="1800" vcc_max_mv="3300" max_i2c_khz="400">
+    <citations>
+      <citation attribute="vcc_min_mv" pdf_file="ES8311.DS.pdf" page="1">
+        <quote>1.8V to 3.3V operation</quote>
+      </citation>
+      <citation attribute="vcc_max_mv" pdf_file="ES8311.DS.pdf" page="1">
+        <quote>1.8V to 3.3V operation</quote>
+      </citation>
+      <citation attribute="max_i2c_khz" pdf_file="ES8311.DS.pdf" page="8">
+        <quote>The transfer rate of this interface can be up to 400 kbps.</quote>
+      </citation>
+    </citations>
+  </electrical_limits>
+</part>

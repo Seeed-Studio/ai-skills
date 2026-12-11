@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<part id="pca9535" schema_version="2.0.0" part_number="PCA9535RGER" part_kind="io_expander">
+  <datasheet pdf_file="pca9535.pdf" title="PCA9535 Remote 16-BIT I2C and SMBus Low-Power I/O Expander With Interrupt Output and Configuration Registers"/>
+  <electrical_limits vcc_min_mv="2300" vcc_max_mv="5500" max_i2c_khz="400" max_sink_current_ma="25">
+    <citations>
+      <citation attribute="vcc_min_mv" pdf_file="pca9535.pdf" page="1">
+        <quote>designed for 2.3-V to 5.5-V VCC operation.</quote>
+      </citation>
+      <citation attribute="vcc_max_mv" pdf_file="pca9535.pdf" page="1">
+        <quote>designed for 2.3-V to 5.5-V VCC operation.</quote>
+      </citation>
+      <citation attribute="max_i2c_khz" pdf_file="pca9535.pdf" page="1">
+        <quote>400-kHz Fast I2C Bus</quote>
+      </citation>
+      <citation attribute="max_sink_current_ma" pdf_file="pca9535.pdf" page="5">
+        <quote>IOL
+Low-level output current
+P07–P00, P17–P10
+25
+mA</quote>
+      </citation>
+    </citations>
+  </electrical_limits>
+</part>

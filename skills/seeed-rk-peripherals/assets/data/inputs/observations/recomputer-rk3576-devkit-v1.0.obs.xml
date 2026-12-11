@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<board_observation id="recomputer-rk3576-devkit-v1-0-vendor"
+                   schema_version="2.0.0"
+                   board_ref="recomputer-rk3576-devkit"
+                   revision="v1.0"
+                   branch="vendor"
+                   observed_at="2026-12-06T06:46:51Z">
+  <sources>
+    <source kind="board_observation"
+            path_or_url="assets/data/samples/recomputer-rk3576-devkit-v1.0-vendor-probe.json"
+            locator="6.1.172-vendor-rk35xx live vendor probe"/>
+  </sources>
+  <controller_bindings>
+    <binding controller_ref="gpio0" os_name="gpiochip0" chardev_hint="/dev/gpiochip0" bus_hint="gpio0 (32 lines)" sysfs_path="/sys/devices/platform/pinctrl/27320000.gpio/gpiochip0"/>
+    <binding controller_ref="gpio1" os_name="gpiochip1" chardev_hint="/dev/gpiochip1" bus_hint="gpio1 (32 lines)" sysfs_path="/sys/devices/platform/pinctrl/2ae10000.gpio/gpiochip1"/>
+    <binding controller_ref="gpio2" os_name="gpiochip2" chardev_hint="/dev/gpiochip2" bus_hint="gpio2 (32 lines)" sysfs_path="/sys/devices/platform/pinctrl/2ae20000.gpio/gpiochip2"/>
+    <binding controller_ref="gpio3" os_name="gpiochip3" chardev_hint="/dev/gpiochip3" bus_hint="gpio3 (32 lines)" sysfs_path="/sys/devices/platform/pinctrl/2ae30000.gpio/gpiochip3"/>
+    <binding controller_ref="gpio4" os_name="gpiochip4" chardev_hint="/dev/gpiochip4" bus_hint="gpio4 (32 lines)" sysfs_path="/sys/devices/platform/pinctrl/2ae40000.gpio/gpiochip4"/>
+    <binding controller_ref="i2c1" os_name="i2c-1" chardev_hint="/dev/i2c-1" bus_hint="rk3x-i2c" sysfs_path="/sys/devices/platform/2ac40000.i2c/i2c-1"/>
+    <binding controller_ref="i2c4" os_name="i2c-4" chardev_hint="/dev/i2c-4" bus_hint="rk3x-i2c" sysfs_path="/sys/devices/platform/2ac70000.i2c/i2c-4"/>
+    <binding controller_ref="spi3" os_name="spi3" bus_hint="spi3" sysfs_path="/sys/devices/platform/2ad20000.spi/spi_master/spi3"/>
+    <binding controller_ref="fspi0" os_name="spi5" bus_hint="spi5" sysfs_path="/sys/devices/platform/2a340000.spi/spi_master/spi5"/>
+    <binding controller_ref="uart0" os_name="ttyFIQ0" chardev_hint="/dev/ttyFIQ0" sysfs_path="/sys/devices/platform/fiq_debugger.0"/>
+    <binding controller_ref="uart4" os_name="ttyS4" chardev_hint="/dev/ttyS4" sysfs_path="/sys/devices/platform/2ad70000.serial"/>
+    <binding controller_ref="gmac0" os_name="end0" sysfs_path="/sys/devices/platform/2a220000.ethernet"/>
+    <binding controller_ref="gmac1" os_name="end1" sysfs_path="/sys/devices/platform/2a230000.ethernet"/>
+    <binding controller_ref="usb0" os_name="usb0" sysfs_path="/sys/devices/platform/23000000.usb/gadget.0"/>
+    <binding controller_ref="sdio" os_name="wlan0" sysfs_path="/sys/devices/platform/2a320000.mmc/mmc_host/mmc2/mmc2:390b/mmc2:390b:1"/>
+  </controller_bindings>
+  <expander_bindings>
+    <expander ref="occ-ioexp-pca9535" os_chip="gpiochip6" ngpio="16" sysfs_path="/sys/devices/platform/2ac70000.i2c/i2c-4/4-0021/gpiochip6"/>
+  </expander_bindings>
+  <eeprom_sample nvmem_path="/sys/bus/nvmem/devices/4-00572/nvmem" hex_prefix="ffffffffffffffffffffffffffffffff"/>
+</board_observation>

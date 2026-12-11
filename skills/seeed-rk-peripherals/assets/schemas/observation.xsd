@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           elementFormDefault="qualified">
+
+  <xs:include schemaLocation="common.xsd"/>
+
+  <xs:element name="board_observation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="sources" type="SourcesType"/>
+        <xs:element name="controller_bindings" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="binding" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="controller_ref" type="KebabIdType" use="required"/>
+                  <xs:attribute name="os_name" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="chardev_hint" type="NonEmptyStringType" use="optional"/>
+                  <xs:attribute name="bus_hint" type="NonEmptyStringType" use="optional"/>
+                  <xs:attribute name="sysfs_path" type="NonEmptyStringType" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="expander_bindings" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="expander" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="ref" type="KebabIdType" use="required"/>
+                  <xs:attribute name="os_chip" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="ngpio" type="PositiveIntType" use="required"/>
+                  <xs:attribute name="sysfs_path" type="NonEmptyStringType" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="eeprom_sample" minOccurs="0">
+          <xs:complexType>
+            <xs:attribute name="nvmem_path" type="NonEmptyStringType" use="required"/>
+            <xs:attribute name="hex_prefix" type="HexStringType" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="id" type="KebabIdType" use="required"/>
+      <xs:attribute name="schema_version" type="SchemaVersionType" use="required"/>
+      <xs:attribute name="board_ref" type="KebabIdType" use="required"/>
+      <xs:attribute name="revision" type="NonEmptyStringType" use="required"/>
+      <xs:attribute name="branch" type="BranchNameType" use="required"/>
+      <xs:attribute name="observed_at" type="IsoDateTimeType" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<part id="sn74lvc1t45" schema_version="2.0.0" part_number="SN74LVC1T45DRLR" part_kind="level_shifter">
+  <datasheet pdf_file="sn74lvc1t45.pdf" title="SN74LVC1T45 Single-Bit Dual-Supply Bus Transceiver With Configurable Voltage Translation"/>
+  <electrical_limits vcca_min_mv="1650" vcca_max_mv="5500" vccb_min_mv="1650" vccb_max_mv="5500" operating_vcca_mv="5000" operating_vccb_mv="1800" max_push_pull_kbps="75000" max_output_current_ma="24" direction="b_to_a">
+    <operating_points>
+      <operating_point vcca_mv="1800" vccb_mv="5000" max_push_pull_kbps="75000"/>
+      <operating_point vcca_mv="3300" vccb_mv="5000" max_push_pull_kbps="420000"/>
+    </operating_points>
+    <citations>
+      <citation attribute="vcca_min_mv" pdf_file="sn74lvc1t45.pdf" page="1">
+        <quote>to operate over the full 1.65V to 5.5V power-supply</quote>
+      </citation>
+      <citation attribute="vcca_max_mv" pdf_file="sn74lvc1t45.pdf" page="1">
+        <quote>to operate over the full 1.65V to 5.5V power-supply</quote>
+      </citation>
+      <citation attribute="vccb_min_mv" pdf_file="sn74lvc1t45.pdf" page="1">
+        <quote>to operate over the full 1.65V to 5.5V power-supply</quote>
+      </citation>
+      <citation attribute="vccb_max_mv" pdf_file="sn74lvc1t45.pdf" page="1">
+        <quote>to operate over the full 1.65V to 5.5V power-supply</quote>
+      </citation>
+      <citation attribute="max_output_current_ma" pdf_file="sn74lvc1t45.pdf" page="1">
+        <quote>±24mA output drive at 3.3V</quote>
+      </citation>
+      <citation attribute="max_push_pull_kbps" pdf_file="sn74lvc1t45.pdf" page="1">
+        <quote>–
+75Mbps (translate to 1.8V)</quote>
+      </citation>
+    </citations>
+  </electrical_limits>
+  <pin_pairs>
+    <pin_pair side_a="A" side_b="B" direction="b_to_a" vcc_a_pin="VCCA" vcc_b_pin="VCCB"/>
+  </pin_pairs>
+</part>

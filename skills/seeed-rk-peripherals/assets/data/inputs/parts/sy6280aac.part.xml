@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<part id="sy6280aac" schema_version="2.0.0" part_number="SY6280AAC" part_kind="power_switch">
+  <datasheet pdf_file="SY6280AAC.pdf" title="SY6280 Low Loss Power Distribution Switch"/>
+  <electrical_limits vcc_min_mv="2400" vcc_max_mv="5500" max_output_current_ma="2000">
+    <citations>
+      <citation attribute="vcc_min_mv" pdf_file="SY6280AAC.pdf" page="1">
+        <quote>Distribution voltages: 2.4V to 5.5V</quote>
+      </citation>
+      <citation attribute="vcc_max_mv" pdf_file="SY6280AAC.pdf" page="1">
+        <quote>Distribution voltages: 2.4V to 5.5V</quote>
+      </citation>
+      <citation attribute="max_output_current_ma" pdf_file="SY6280AAC.pdf" page="3">
+        <quote>Over Current Limit 
+ILIM(max) 
+ 
+ 
+2 
+ 
+A</quote>
+      </citation>
+    </citations>
+  </electrical_limits>
+</part>

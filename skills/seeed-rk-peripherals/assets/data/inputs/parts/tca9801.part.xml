@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<part id="tca9801" schema_version="2.0.0" part_number="TCA9801DGKR" part_kind="i2c_buffer">
+  <datasheet pdf_file="tca9801.pdf" title="TCA9801 Level-Translating I2C Bus Buffer/Repeater"/>
+  <electrical_limits vcca_min_mv="800" vcca_max_mv="3600" vccb_min_mv="1650" vccb_max_mv="3600" operating_vcca_mv="3300" operating_vccb_mv="3300" max_i2c_khz="400" direction="bidir">
+    <citations>
+      <citation attribute="vcca_min_mv" pdf_file="tca9801.pdf" page="1">
+        <quote>Operating supply voltage range of 0.8 V to 3.6 V
+on A-side</quote>
+      </citation>
+      <citation attribute="vcca_max_mv" pdf_file="tca9801.pdf" page="1">
+        <quote>Operating supply voltage range of 0.8 V to 3.6 V
+on A-side</quote>
+      </citation>
+      <citation attribute="vccb_min_mv" pdf_file="tca9801.pdf" page="1">
+        <quote>Operating supply voltage range of 1.65 V to 3.6 V
+on B-side</quote>
+      </citation>
+      <citation attribute="vccb_max_mv" pdf_file="tca9801.pdf" page="1">
+        <quote>Operating supply voltage range of 1.65 V to 3.6 V
+on B-side</quote>
+      </citation>
+      <citation attribute="max_i2c_khz" pdf_file="tca9801.pdf" page="6">
+        <quote>fSCL(MAX)
+Max SCL clock frequency
+400
+kHz</quote>
+      </citation>
+    </citations>
+  </electrical_limits>
+  <pin_pairs>
+    <pin_pair side_a="SDAA" side_b="SDAB" direction="bidir" vcc_a_pin="VCCA" vcc_b_pin="VCCB"/>
+    <pin_pair side_a="SCLA" side_b="SCLB" direction="bidir" vcc_a_pin="VCCA" vcc_b_pin="VCCB"/>
+  </pin_pairs>
+</part>

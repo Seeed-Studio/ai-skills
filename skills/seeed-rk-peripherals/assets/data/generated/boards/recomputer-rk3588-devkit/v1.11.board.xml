@@ -1,0 +1,3017 @@
+<?xml version='1.0' encoding='utf-8'?>
+<board id="recomputer-rk3588-devkit" revision="v1.11" schema_version="2.0.0" commercial_name="reComputer RK3588 DevKit" vendor="seeed" soc_ref="rk3588">
+  <sources>
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3588-devkit-v1.11.sch.xml" locator="schematic-analyzer (U16); IO domains on p.3 (08.RK3588 DDR Controler)" />
+    <source kind="schematic" path_or_url="hardware/reComputer-rk3588-devkit/recomputer_rk3588_v1.11_sch_1106.xml" locator="cadence schematic project" />
+    <source kind="schematic" path_or_url="hardware/reComputer-rk3588-devkit/netlist" locator="Allegro netlist" />
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3588-devkit-v1.11.sch.xml" locator="page 23 (28.KEY/RPI-40P/DEBUG) connector J2 (j2-40pin); traversed U46, U44, U43" />
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3588-devkit-v1.11.sch.xml" locator="page 16 (21.RTC/FAN/LED) connector J9 (j9-fan); traversed U10, Q4" />
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3588-devkit-v1.11.sch.xml" locator="page 16 (21.RTC/FAN/LED) connector J4 (j4-rtc-bat)" />
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3588-devkit-v1.11.sch.xml" locator="page 23 (28.KEY/RPI-40P/DEBUG) connector J25 (j25-dc12v-aux)" />
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3588-devkit-v1.11.sch.xml" locator="page 32 (37.RJ45*2&amp;HOLE) connector J7 (j7-poe-power)" />
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3588-devkit-v1.11.sch.xml" locator="page 32 (37.RJ45*2&amp;HOLE) connector J12 (j12-poe-in)" />
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3588-devkit-v1.11.sch.xml" locator="page 24 (29.MIPI_CSI*2/MIPI_DSI*1) connector J8 (j8-csi0)" />
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3588-devkit-v1.11.sch.xml" locator="page 24 (29.MIPI_CSI*2/MIPI_DSI*1) connector J3 (j3-csi1); traversed U46" />
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3588-devkit-v1.11.sch.xml" locator="page 24 (29.MIPI_CSI*2/MIPI_DSI*1) connector J10 (j10-dsi); traversed U43" />
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3588-devkit-v1.11.sch.xml" locator="page 28 (33.Mini-PCIE (4G/LORA)) connector J23 (j23-mpcie); traversed U4, U46, U43" />
+    <source kind="dts" path_or_url="linux-rockchip/arch/arm64/boot/dts/rockchip/rk3588-recomputer-rk3588-devkit.dts" locator="vendor board DTS" />
+    <source kind="dts" path_or_url="linux-rockchip/arch/arm64/boot/dts/rockchip/rk3588-rk806-single.dtsi" locator="vendor board DTS" />
+    <source kind="dts" path_or_url="linux-rockchip/arch/arm64/boot/dts/rockchip/rk3588-linux.dtsi" locator="vendor board DTS" />
+    <source kind="dts" path_or_url="linux-rockchip/arch/arm64/boot/dts/rockchip/recomputer-rk3588-devkit-cam.dtsi" locator="vendor board DTS" />
+    <source kind="dts" path_or_url="armbian-build/patch/kernel/archive/rockchip64-7.4/dt/rk3588-recomputer-devkit.dts" locator="edge board DTS" />
+    <source kind="armbian_conf" path_or_url="armbian-build/config/boards/recomputer-rk3588-devkit.conf" locator="Armbian board configuration" />
+    <source kind="armbian_conf" path_or_url="armbian-build/config/sources/families/rockchip-rk3588.conf" locator="Armbian family configuration" />
+    <source kind="boot_script" path_or_url="armbian-build/config/bootscripts/boot-seeed-rk35xx.cmd" locator="U-Boot bootscript" />
+  </sources>
+  <aliases>
+    <alias>rk3588-recomputer-devkit</alias>
+    <alias>reComputer RK3588 DevKit</alias>
+    <alias>Seeed Studio Recomputer rk3588 Devkit</alias>
+  </aliases>
+  <branches>
+    <branch name="vendor" kernel_series="6.1-vendor-rk35xx" fdt_file="rockchip/rk3588-recomputer-rk3588-devkit.dtb" root_compatible="seeed studio,recomputer rk3588 devkit" boot_overlay_delivery="bootscr_extlinux" builtin_overlay_dir="/boot/dtb/rockchip/overlay" user_overlay_dir="/boot/overlay-user" env_file="/boot/armbianEnv.txt" builtin_env_key="overlays" user_env_key="user_overlays" builtin_prefix_rule="try_prefix_in_order_then_full_name" helper_cmd="armbian-add-overlay" requires_headers_for_includes="false" uboot_env_location="not_configured">
+      <overlay_prefixes>
+        <prefix>recomputer-rk3588-devkit</prefix>
+        <prefix>rk3588</prefix>
+        <prefix>rockchip-rk3588</prefix>
+      </overlay_prefixes>
+      <default_overlays>
+        <overlay_name>rockchip-rk3588-panthor-gpu</overlay_name>
+      </default_overlays>
+      <boot_order>
+        <item>emmc</item>
+        <item>sd</item>
+        <item>nvme</item>
+        <item>usb</item>
+        <item>pxe</item>
+        <item>dhcp</item>
+      </boot_order>
+      <available_overlays>
+        <overlay name="recomputer-rk3588-devkit-40pin-i2c3" short_name="40pin-i2c3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3588-devkit-40pin-i2c3.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+            <connector_ref ref="j8-csi0" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3588-devkit-40pin-pwm0_m1" short_name="40pin-pwm0_m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3588-devkit-40pin-pwm0_m1.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3588-devkit-40pin-pwm14" short_name="40pin-pwm14" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3588-devkit-40pin-pwm14.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm14</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3588-devkit-40pin-pwm15IR_m3" short_name="40pin-pwm15IR_m3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3588-devkit-40pin-pwm15IR_m3.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm15</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3588-devkit-40pin-pwm1_m1" short_name="40pin-pwm1_m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3588-devkit-40pin-pwm1_m1.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3588-devkit-40pin-uart4" short_name="40pin-uart4" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3588-devkit-40pin-uart4.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart4</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3588-devkit-cam0-rpi-v2" short_name="cam0-rpi-v2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3588-devkit-cam0-rpi-v2.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+            <connector_ref ref="j8-csi0" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>mipi_csi</interface>
+          </interfaces>
+          <target_labels>
+            <label>cam0_rst</label>
+            <label>cam0_pwr</label>
+            <label>clk_cam_24m</label>
+            <label>i2c3</label>
+            <label>imx219_0</label>
+            <label>dw9817_0</label>
+            <label>imx708_0</label>
+            <label>csi2_dphy0</label>
+            <label>mipi2_csi2</label>
+            <label>rkcif_mipi_lvds2</label>
+            <label>rkcif_mipi_lvds2_sditf</label>
+            <label>rkisp0_vir0</label>
+            <label>rkcif</label>
+            <label>rkcif_mmu</label>
+            <label>rkisp0</label>
+            <label>isp0_mmu</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3588-devkit-cam0-rpi-v3" short_name="cam0-rpi-v3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3588-devkit-cam0-rpi-v3.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+            <connector_ref ref="j8-csi0" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>mipi_csi</interface>
+          </interfaces>
+          <target_labels>
+            <label>cam0_rst</label>
+            <label>cam0_pwr</label>
+            <label>clk_cam_24m</label>
+            <label>i2c3</label>
+            <label>imx219_0</label>
+            <label>dw9817_0</label>
+            <label>imx708_0</label>
+            <label>csi2_dphy0</label>
+            <label>mipi2_csi2</label>
+            <label>rkcif_mipi_lvds2</label>
+            <label>rkcif_mipi_lvds2_sditf</label>
+            <label>rkisp0_vir0</label>
+            <label>rkcif</label>
+            <label>rkcif_mmu</label>
+            <label>rkisp0</label>
+            <label>isp0_mmu</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3588-devkit-cam1-rpi-v2" short_name="cam1-rpi-v2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3588-devkit-cam1-rpi-v2.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+            <connector_ref ref="j3-csi1" />
+            <connector_ref ref="j23-mpcie" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>mipi_csi</interface>
+          </interfaces>
+          <target_labels>
+            <label>cam1_rst</label>
+            <label>cam1_pwr</label>
+            <label>clk_cam_24m_1</label>
+            <label>i2c6</label>
+            <label>imx219_1</label>
+            <label>dw9817_1</label>
+            <label>imx708_1</label>
+            <label>csi2_dphy3</label>
+            <label>mipi4_csi2</label>
+            <label>rkcif_mipi_lvds4</label>
+            <label>rkcif_mipi_lvds4_sditf</label>
+            <label>rkisp1_vir1</label>
+            <label>rkcif</label>
+            <label>rkcif_mmu</label>
+            <label>rkisp1</label>
+            <label>isp1_mmu</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3588-devkit-cam1-rpi-v3" short_name="cam1-rpi-v3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3588-devkit-cam1-rpi-v3.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+            <connector_ref ref="j3-csi1" />
+            <connector_ref ref="j23-mpcie" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>mipi_csi</interface>
+          </interfaces>
+          <target_labels>
+            <label>cam1_rst</label>
+            <label>cam1_pwr</label>
+            <label>clk_cam_24m_1</label>
+            <label>i2c6</label>
+            <label>imx219_1</label>
+            <label>dw9817_1</label>
+            <label>imx708_1</label>
+            <label>csi2_dphy3</label>
+            <label>mipi4_csi2</label>
+            <label>rkcif_mipi_lvds4</label>
+            <label>rkcif_mipi_lvds4_sditf</label>
+            <label>rkisp1_vir1</label>
+            <label>rkcif</label>
+            <label>rkcif_mmu</label>
+            <label>rkisp1</label>
+            <label>isp1_mmu</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3588-devkit-halow-wifi" short_name="halow-wifi" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3588-devkit-halow-wifi.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+            <connector_ref ref="j23-mpcie" />
+          </target_connectors>
+          <interfaces>
+            <interface>gpio</interface>
+            <interface>spi</interface>
+          </interfaces>
+          <target_labels>
+            <label>spi1</label>
+            <label>gpio4</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3588-devkit-raspi-7inch-touchscreen" short_name="raspi-7inch-touchscreen" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3588-devkit-raspi-7inch-touchscreen.dts">
+          <target_connectors>
+            <connector_ref ref="j10-dsi" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>mipi_dsi</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c4</label>
+            <label>dsi0</label>
+            <label>vp3</label>
+            <label>dsi0_in_vp3</label>
+            <label>dsi0_in_vp2</label>
+            <label>route_dsi0</label>
+            <label>mipi_dcphy0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-can0-m0" short_name="can0-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-can0-m0.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>can</interface>
+          </interfaces>
+          <target_labels>
+            <label>can0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-can1-m0" short_name="can1-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-can1-m0.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>can</interface>
+          </interfaces>
+          <target_labels>
+            <label>can1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-can1-m1" short_name="can1-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-can1-m1.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>can</interface>
+          </interfaces>
+          <target_labels>
+            <label>can1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-can2-m1" short_name="can2-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-can2-m1.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>can</interface>
+          </interfaces>
+          <target_labels>
+            <label>can2</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-dwc3-host" short_name="dwc3-host" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-dwc3-host.dts">
+          <target_connectors>
+            <connector_ref ref="j5-usbc-otg" />
+          </target_connectors>
+          <interfaces>
+            <interface>usb</interface>
+          </interfaces>
+          <target_labels>
+            <label>usbdrd_dwc3_0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-dwc3-peripheral" short_name="dwc3-peripheral" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-dwc3-peripheral.dts">
+          <target_connectors>
+            <connector_ref ref="j5-usbc-otg" />
+          </target_connectors>
+          <interfaces>
+            <interface>usb</interface>
+          </interfaces>
+          <target_labels>
+            <label>usbdrd_dwc3_0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-hdmirx" short_name="hdmirx" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-hdmirx.dts">
+          <target_connectors>
+            <connector_ref ref="j16-hdmi-rx" />
+          </target_connectors>
+          <interfaces>
+            <interface>hdmi</interface>
+          </interfaces>
+          <target_labels>
+            <label>hdmirx_ctrler</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-i2c0-m1" short_name="i2c0-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-i2c0-m1.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-i2c1-m0" short_name="i2c1-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-i2c1-m0.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>fiq_debugger</label>
+            <label>i2c1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-i2c1-m2" short_name="i2c1-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-i2c1-m2.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-i2c1-m4" short_name="i2c1-m4" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-i2c1-m4.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-i2c2-m0" short_name="i2c2-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-i2c2-m0.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c2</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-i2c2-m4" short_name="i2c2-m4" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-i2c2-m4.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c2</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-i2c3-m0" short_name="i2c3-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-i2c3-m0.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+            <connector_ref ref="j8-csi0" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-i2c3-m1" short_name="i2c3-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-i2c3-m1.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+            <connector_ref ref="j8-csi0" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-i2c4-m3" short_name="i2c4-m3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-i2c4-m3.dts">
+          <target_connectors>
+            <connector_ref ref="j10-dsi" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c4</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-i2c5-m3" short_name="i2c5-m3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-i2c5-m3.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c5</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-i2c6-m0" short_name="i2c6-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-i2c6-m0.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+            <connector_ref ref="j3-csi1" />
+            <connector_ref ref="j23-mpcie" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c6</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-i2c6-m3" short_name="i2c6-m3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-i2c6-m3.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+            <connector_ref ref="j3-csi1" />
+            <connector_ref ref="j23-mpcie" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c6</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-i2c6-m4" short_name="i2c6-m4" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-i2c6-m4.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+            <connector_ref ref="j3-csi1" />
+            <connector_ref ref="j23-mpcie" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c6</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-i2c7-m3" short_name="i2c7-m3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-i2c7-m3.dts">
+          <target_connectors>
+            <connector_ref ref="j6-audio-jack" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c7</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-i2c8-m2" short_name="i2c8-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-i2c8-m2.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c8</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-i2c8-m4" short_name="i2c8-m4" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-i2c8-m4.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c8</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-ov13850-c1" short_name="ov13850-c1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-ov13850-c1.dts">
+          <target_connectors>
+            <connector_ref ref="j8-csi0" />
+            <connector_ref ref="j6-audio-jack" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>mipi_csi</interface>
+          </interfaces>
+          <target_labels>
+            <label>csi2_dphy0_hw</label>
+            <label>csi2_dphy0</label>
+            <label>mipi2_csi2</label>
+            <label>rkcif_mipi_lvds2</label>
+            <label>rkcif_mipi_lvds2_sditf</label>
+            <label>rkisp0_vir1</label>
+            <label>i2c7</label>
+            <label>rkcif</label>
+            <label>rkcif_mmu</label>
+            <label>rkisp0</label>
+            <label>isp0_mmu</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-ov13850-c2" short_name="ov13850-c2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-ov13850-c2.dts">
+          <target_connectors>
+            <connector_ref ref="j6-audio-jack" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>mipi_csi</interface>
+          </interfaces>
+          <target_labels>
+            <label>csi2_dcphy0</label>
+            <label>mipi0_csi2</label>
+            <label>rkcif_mipi_lvds</label>
+            <label>rkcif_mipi_lvds_sditf</label>
+            <label>rkisp0_vir0</label>
+            <label>i2c7</label>
+            <label>rkcif</label>
+            <label>rkcif_mmu</label>
+            <label>rkisp0</label>
+            <label>isp0_mmu</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-ov13850-c3" short_name="ov13850-c3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-ov13850-c3.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>mipi_csi</interface>
+          </interfaces>
+          <target_labels>
+            <label>csi2_dcphy1</label>
+            <label>mipi1_csi2</label>
+            <label>rkcif_mipi_lvds1</label>
+            <label>rkcif_mipi_lvds1_sditf</label>
+            <label>rkisp1_vir0</label>
+            <label>i2c2</label>
+            <label>rkcif</label>
+            <label>rkcif_mmu</label>
+            <label>rkisp1</label>
+            <label>isp1_mmu</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-ov13855-c1" short_name="ov13855-c1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-ov13855-c1.dts">
+          <target_connectors>
+            <connector_ref ref="j8-csi0" />
+            <connector_ref ref="j6-audio-jack" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>mipi_csi</interface>
+          </interfaces>
+          <target_labels>
+            <label>csi2_dphy0_hw</label>
+            <label>csi2_dphy0</label>
+            <label>mipi2_csi2</label>
+            <label>rkcif_mipi_lvds2</label>
+            <label>rkcif_mipi_lvds2_sditf</label>
+            <label>rkisp0_vir1</label>
+            <label>i2c7</label>
+            <label>rkcif</label>
+            <label>rkcif_mmu</label>
+            <label>rkisp0</label>
+            <label>isp0_mmu</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-ov13855-c2" short_name="ov13855-c2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-ov13855-c2.dts">
+          <target_connectors>
+            <connector_ref ref="j6-audio-jack" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>mipi_csi</interface>
+          </interfaces>
+          <target_labels>
+            <label>csi2_dcphy0</label>
+            <label>mipi0_csi2</label>
+            <label>rkcif_mipi_lvds</label>
+            <label>rkcif_mipi_lvds_sditf</label>
+            <label>rkisp0_vir0</label>
+            <label>i2c7</label>
+            <label>rkcif</label>
+            <label>rkcif_mmu</label>
+            <label>rkisp0</label>
+            <label>isp0_mmu</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-ov13855-c3" short_name="ov13855-c3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-ov13855-c3.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>mipi_csi</interface>
+          </interfaces>
+          <target_labels>
+            <label>csi2_dcphy1</label>
+            <label>mipi1_csi2</label>
+            <label>rkcif_mipi_lvds1</label>
+            <label>rkcif_mipi_lvds1_sditf</label>
+            <label>rkisp1_vir0</label>
+            <label>i2c2</label>
+            <label>rkcif</label>
+            <label>rkcif_mmu</label>
+            <label>rkisp1</label>
+            <label>isp1_mmu</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm0-m0" short_name="pwm0-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm0-m0.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm0-m1" short_name="pwm0-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm0-m1.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm0-m2" short_name="pwm0-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm0-m2.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm1-m0" short_name="pwm1-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm1-m0.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm1-m1" short_name="pwm1-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm1-m1.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm1-m2" short_name="pwm1-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm1-m2.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm10-m0" short_name="pwm10-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm10-m0.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm10</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm11-m0" short_name="pwm11-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm11-m0.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm11</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm11-m1" short_name="pwm11-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm11-m1.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm11</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm12-m0" short_name="pwm12-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm12-m0.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm12</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm13-m0" short_name="pwm13-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm13-m0.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm13</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm13-m2" short_name="pwm13-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm13-m2.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm13</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm14-m0" short_name="pwm14-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm14-m0.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm14</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm14-m1" short_name="pwm14-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm14-m1.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm14</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm14-m2" short_name="pwm14-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm14-m2.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm14</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm15-m0" short_name="pwm15-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm15-m0.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm15</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm15-m1" short_name="pwm15-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm15-m1.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm15</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm15-m2" short_name="pwm15-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm15-m2.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm15</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm15-m3" short_name="pwm15-m3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm15-m3.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm15</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm2-m1" short_name="pwm2-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm2-m1.dts">
+          <target_connectors>
+            <connector_ref ref="j9-fan" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm2</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm3-m0" short_name="pwm3-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm3-m0.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm3-m1" short_name="pwm3-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm3-m1.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm3-m2" short_name="pwm3-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm3-m2.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm3-m3" short_name="pwm3-m3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm3-m3.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm5-m2" short_name="pwm5-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm5-m2.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm5</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm6-m0" short_name="pwm6-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm6-m0.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm6</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm6-m2" short_name="pwm6-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm6-m2.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm6</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm7-m0" short_name="pwm7-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm7-m0.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm7</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm7-m3" short_name="pwm7-m3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm7-m3.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm7</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-pwm8-m0" short_name="pwm8-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-pwm8-m0.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm8</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-spi0-m1-cs0-spidev" short_name="spi0-m1-cs0-spidev" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-spi0-m1-cs0-spidev.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>spi</interface>
+          </interfaces>
+          <target_labels>
+            <label>spi0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-spi0-m1-cs1-spidev" short_name="spi0-m1-cs1-spidev" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-spi0-m1-cs1-spidev.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>spi</interface>
+          </interfaces>
+          <target_labels>
+            <label>spi0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-spi0-m2-cs0-cs1-spidev" short_name="spi0-m2-cs0-cs1-spidev" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-spi0-m2-cs0-cs1-spidev.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>spi</interface>
+          </interfaces>
+          <target_labels>
+            <label>spi0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-spi0-m2-cs0-spidev" short_name="spi0-m2-cs0-spidev" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-spi0-m2-cs0-spidev.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>spi</interface>
+          </interfaces>
+          <target_labels>
+            <label>spi0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-spi0-m2-cs1-spidev" short_name="spi0-m2-cs1-spidev" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-spi0-m2-cs1-spidev.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>spi</interface>
+          </interfaces>
+          <target_labels>
+            <label>spi0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-spi1-m1-cs0-spidev" short_name="spi1-m1-cs0-spidev" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-spi1-m1-cs0-spidev.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+            <connector_ref ref="j23-mpcie" />
+          </target_connectors>
+          <interfaces>
+            <interface>spi</interface>
+          </interfaces>
+          <target_labels>
+            <label>spi1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-spi1-m1-cs1-mcp2515-8mhz" short_name="spi1-m1-cs1-mcp2515-8mhz" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-spi1-m1-cs1-mcp2515-8mhz.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+            <connector_ref ref="j23-mpcie" />
+          </target_connectors>
+          <interfaces>
+            <interface>spi</interface>
+          </interfaces>
+          <target_labels>
+            <label>spi1</label>
+            <label>pinctrl</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-spi1-m1-cs1-spidev" short_name="spi1-m1-cs1-spidev" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-spi1-m1-cs1-spidev.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+            <connector_ref ref="j23-mpcie" />
+          </target_connectors>
+          <interfaces>
+            <interface>spi</interface>
+          </interfaces>
+          <target_labels>
+            <label>spi1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-spi4-m0-cs1-spidev" short_name="spi4-m0-cs1-spidev" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-spi4-m0-cs1-spidev.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>spi</interface>
+          </interfaces>
+          <target_labels>
+            <label>spi4</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-spi4-m1-cs0-cs1-spidev" short_name="spi4-m1-cs0-cs1-spidev" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-spi4-m1-cs0-cs1-spidev.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>spi</interface>
+          </interfaces>
+          <target_labels>
+            <label>spi4</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-spi4-m1-cs0-spidev" short_name="spi4-m1-cs0-spidev" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-spi4-m1-cs0-spidev.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>spi</interface>
+          </interfaces>
+          <target_labels>
+            <label>spi4</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-spi4-m1-cs1-spidev" short_name="spi4-m1-cs1-spidev" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-spi4-m1-cs1-spidev.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>spi</interface>
+          </interfaces>
+          <target_labels>
+            <label>spi4</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-spi4-m2-cs0-spidev" short_name="spi4-m2-cs0-spidev" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-spi4-m2-cs0-spidev.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>spi</interface>
+          </interfaces>
+          <target_labels>
+            <label>spi4</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-uart0-m2" short_name="uart0-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-uart0-m2.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-uart1-m1" short_name="uart1-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-uart1-m1.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-uart2-m0" short_name="uart2-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-uart2-m0.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart2</label>
+            <label>fiq_debugger</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-uart2-m2" short_name="uart2-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-uart2-m2.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>fiq_debugger</label>
+            <label>uart2</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-uart3-m0" short_name="uart3-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-uart3-m0.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-uart3-m1" short_name="uart3-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-uart3-m1.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-uart4-m0" short_name="uart4-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-uart4-m0.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart4</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-uart4-m2" short_name="uart4-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-uart4-m2.dts">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart4</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-uart6-m1-full" short_name="uart6-m1-full" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-uart6-m1-full.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart6</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-uart6-m1" short_name="uart6-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-uart6-m1.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart6</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-uart7-m1-full" short_name="uart7-m1-full" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-uart7-m1-full.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart7</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-uart7-m1" short_name="uart7-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-uart7-m1.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart7</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-uart7-m2" short_name="uart7-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-uart7-m2.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart7</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-uart8-m0-full" short_name="uart8-m0-full" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-uart8-m0-full.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart8</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-uart8-m0" short_name="uart8-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-uart8-m0.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart8</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-uart8-m1" short_name="uart8-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-uart8-m1.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart8</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-w1-gpio3-b3" short_name="w1-gpio3-b3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-w1-gpio3-b3.dts">
+          <target_connectors />
+          <interfaces />
+          <target_labels>
+            <label>root</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3588-w1-gpio4-b1" short_name="w1-gpio4-b1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3588-w1-gpio4-b1.dts">
+          <target_connectors />
+          <interfaces />
+          <target_labels>
+            <label>root</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-dmc-oc-3500mhz" short_name="dmc-oc-3500mhz" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rockchip-rk3588-dmc-oc-3500mhz.dts">
+          <target_connectors />
+          <interfaces />
+          <target_labels>
+            <label>dmc_opp_table</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-opp-oc-24ghz" short_name="opp-oc-24ghz" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rockchip-rk3588-opp-oc-24ghz.dts">
+          <target_connectors />
+          <interfaces />
+          <target_labels>
+            <label>cluster1_opp_table</label>
+            <label>cluster2_opp_table</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-panthor-gpu" short_name="panthor-gpu" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rockchip-rk3588-panthor-gpu.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>gpu</interface>
+          </interfaces>
+          <target_labels>
+            <label>gpu</label>
+            <label>gpu_panthor</label>
+          </target_labels>
+        </overlay>
+      </available_overlays>
+    </branch>
+    <branch name="edge" kernel_series="7.x-edge-rockchip64" fdt_file="rockchip/rk3588-recomputer-devkit.dtb" root_compatible="seeed,recomputer-rk3588-devkit" boot_overlay_delivery="bootscr_extlinux" builtin_overlay_dir="/boot/dtb/rockchip/overlay" user_overlay_dir="/boot/overlay-user" env_file="/boot/armbianEnv.txt" builtin_env_key="overlays" user_env_key="user_overlays" builtin_prefix_rule="try_prefix_in_order_then_full_name" helper_cmd="armbian-add-overlay" requires_headers_for_includes="false" uboot_env_location="SPI-NOR (/dev/mtd0 offset 0xc00000, size 0x20000)">
+      <overlay_prefixes>
+        <prefix>recomputer-rk3588-devkit</prefix>
+        <prefix>rockchip-rk3588</prefix>
+      </overlay_prefixes>
+      <default_overlays />
+      <boot_order>
+        <item>mmc1</item>
+        <item>nvme</item>
+        <item>usb</item>
+        <item>pxe</item>
+        <item>dhcp</item>
+      </boot_order>
+      <available_overlays>
+        <overlay name="rockchip-rk3588-can0-m0" short_name="can0-m0" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-can0-m0.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>can</interface>
+          </interfaces>
+          <target_labels>
+            <label>can0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-can0-m1" short_name="can0-m1" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-can0-m1.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>can</interface>
+          </interfaces>
+          <target_labels>
+            <label>can0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-can1-m0" short_name="can1-m0" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-can1-m0.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>can</interface>
+          </interfaces>
+          <target_labels>
+            <label>can1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-can1-m1" short_name="can1-m1" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-can1-m1.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>can</interface>
+          </interfaces>
+          <target_labels>
+            <label>can1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-can2-m0" short_name="can2-m0" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-can2-m0.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>can</interface>
+          </interfaces>
+          <target_labels>
+            <label>can2</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-can2-m1" short_name="can2-m1" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-can2-m1.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>can</interface>
+          </interfaces>
+          <target_labels>
+            <label>can2</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-fanctrl" short_name="fanctrl" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-fanctrl.dtso">
+          <target_connectors>
+            <connector_ref ref="j9-fan" />
+          </target_connectors>
+          <interfaces>
+            <interface>fan</interface>
+          </interfaces>
+          <target_labels>
+            <label>fan</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-hdmirx" short_name="hdmirx" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-hdmirx.dtso">
+          <target_connectors>
+            <connector_ref ref="j16-hdmi-rx" />
+          </target_connectors>
+          <interfaces>
+            <interface>hdmi</interface>
+          </interfaces>
+          <target_labels>
+            <label>hdmi_receiver_cma</label>
+            <label>hdmi_receiver</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-i2c8-m2" short_name="i2c8-m2" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-i2c8-m2.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c8</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-mekotronics-r58x-pro-lcd" short_name="mekotronics-r58x-pro-lcd" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-mekotronics-r58x-pro-lcd.dtso">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces />
+          <target_labels>
+            <label>root</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-nanopc-t6-mmc-frequency" short_name="nanopc-t6-mmc-frequency" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-nanopc-t6-mmc-frequency.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>storage</interface>
+          </interfaces>
+          <target_labels>
+            <label>sdhci</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-nanopi-m6-display-dsi1-yx35" short_name="nanopi-m6-display-dsi1-yx35" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-nanopi-m6-display-dsi1-yx35.dtso">
+          <target_connectors>
+            <connector_ref ref="j5-usbc-otg" />
+          </target_connectors>
+          <interfaces>
+            <interface>dp</interface>
+            <interface>i2c</interface>
+            <interface>mipi_dsi</interface>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm11</label>
+            <label>mipidcphy1</label>
+            <label>dsi1</label>
+            <label>dsi1_in</label>
+            <label>dsi1_out</label>
+            <label>vp2</label>
+            <label>pinctrl</label>
+            <label>i2c5</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-nanopi-m6-spi-nor-flash" short_name="nanopi-m6-spi-nor-flash" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-nanopi-m6-spi-nor-flash.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>spi</interface>
+            <interface>storage</interface>
+          </interfaces>
+          <target_labels>
+            <label>sdhci</label>
+            <label>sfc</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-odroidm2-display-vu8s" short_name="odroidm2-display-vu8s" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-odroidm2-display-vu8s.dtso">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+            <connector_ref ref="j10-dsi" />
+          </target_connectors>
+          <interfaces>
+            <interface>mipi_dsi</interface>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>backlight</label>
+            <label>pwm14</label>
+            <label>touchscreen</label>
+            <label>dsi0</label>
+            <label>dsi0_panel</label>
+            <label>dsi0_in_vp3</label>
+            <label>vcc3v3_lcd</label>
+            <label>mipidcphy0</label>
+            <label>hdmi0_sound</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-odroidm2-weather-board-zero" short_name="odroidm2-weather-board-zero" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-odroidm2-weather-board-zero.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c5</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-orangepi-5-ap6275p" short_name="orangepi-5-ap6275p" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-orangepi-5-ap6275p.dtso">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+            <connector_ref ref="j17-eth0-2p5g" />
+          </target_connectors>
+          <interfaces>
+            <interface>gpio</interface>
+            <interface>pcie</interface>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>pinctrl</label>
+            <label>pcie2x1l2</label>
+            <label>gpio0</label>
+            <label>uart9</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-orangepi-5-max-ap6611s" short_name="orangepi-5-max-ap6611s" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-orangepi-5-max-ap6611s.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>sdio</interface>
+          </interfaces>
+          <target_labels>
+            <label>pinctrl</label>
+            <label>sdio</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-orangepi-5-ultra-ap6611s" short_name="orangepi-5-ultra-ap6611s" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-orangepi-5-ultra-ap6611s.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>sdio</interface>
+          </interfaces>
+          <target_labels>
+            <label>pinctrl</label>
+            <label>sdio</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-orangepi-cm5-cam1" short_name="orangepi-cm5-cam1" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-orangepi-cm5-cam1.dtso">
+          <target_connectors>
+            <connector_ref ref="j10-dsi" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>mipi_csi</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c4</label>
+            <label>csi_dphy0</label>
+            <label>vicap</label>
+            <label>vicap_mmu</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-orangepi5-pro-restore-fan-param" short_name="orangepi5-pro-restore-fan-param" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-orangepi5-pro-restore-fan-param.dtso">
+          <target_connectors>
+            <connector_ref ref="j9-fan" />
+          </target_connectors>
+          <interfaces>
+            <interface>fan</interface>
+          </interfaces>
+          <target_labels>
+            <label>fan</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm0-m0" short_name="pwm0-m0" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm0-m0.dtso">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm0-m1" short_name="pwm0-m1" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm0-m1.dtso">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm0-m2" short_name="pwm0-m2" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm0-m2.dtso">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm1-m0" short_name="pwm1-m0" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm1-m0.dtso">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm1-m1" short_name="pwm1-m1" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm1-m1.dtso">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm1-m2" short_name="pwm1-m2" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm1-m2.dtso">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm10-m0" short_name="pwm10-m0" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm10-m0.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm10</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm11-m0" short_name="pwm11-m0" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm11-m0.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm11</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm11-m1" short_name="pwm11-m1" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm11-m1.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm11</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm12-m0" short_name="pwm12-m0" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm12-m0.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm12</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm13-m0" short_name="pwm13-m0" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm13-m0.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm13</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm13-m2" short_name="pwm13-m2" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm13-m2.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm13</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm14-m0" short_name="pwm14-m0" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm14-m0.dtso">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm14</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm14-m1" short_name="pwm14-m1" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm14-m1.dtso">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm14</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm14-m2" short_name="pwm14-m2" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm14-m2.dtso">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm14</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm15-m0" short_name="pwm15-m0" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm15-m0.dtso">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm15</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm15-m1" short_name="pwm15-m1" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm15-m1.dtso">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm15</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm15-m2" short_name="pwm15-m2" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm15-m2.dtso">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm15</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm15-m3" short_name="pwm15-m3" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm15-m3.dtso">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm15</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm2-m1" short_name="pwm2-m1" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm2-m1.dtso">
+          <target_connectors>
+            <connector_ref ref="j9-fan" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm2</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm3-m0" short_name="pwm3-m0" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm3-m0.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm3-m1" short_name="pwm3-m1" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm3-m1.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm3-m2" short_name="pwm3-m2" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm3-m2.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm3-m3" short_name="pwm3-m3" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm3-m3.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm5-m2" short_name="pwm5-m2" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm5-m2.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm5</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm6-m0" short_name="pwm6-m0" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm6-m0.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm6</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm6-m2" short_name="pwm6-m2" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm6-m2.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm6</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm7-m0" short_name="pwm7-m0" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm7-m0.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm7</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm7-m3" short_name="pwm7-m3" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm7-m3.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm7</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-pwm8-m0" short_name="pwm8-m0" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-pwm8-m0.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm8</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-rkvenc-overlay" short_name="rkvenc-overlay" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-rkvenc-overlay.dtso">
+          <target_connectors />
+          <interfaces />
+          <target_labels>
+            <label>root</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-rock-5-itx-pwm-fan" short_name="rock-5-itx-pwm-fan" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-rock-5-itx-pwm-fan.dtso">
+          <target_connectors />
+          <interfaces />
+          <target_labels>
+            <label>root</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-sata0" short_name="sata0" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-sata0.dtso">
+          <target_connectors>
+            <connector_ref ref="j17-eth0-2p5g" />
+          </target_connectors>
+          <interfaces>
+            <interface>pcie</interface>
+          </interfaces>
+          <target_labels>
+            <label>pcie2x1l2</label>
+            <label>sata0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-sata1" short_name="sata1" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-sata1.dtso">
+          <target_connectors>
+            <connector_ref ref="j17-eth1-2p5g" />
+          </target_connectors>
+          <interfaces>
+            <interface>pcie</interface>
+          </interfaces>
+          <target_labels>
+            <label>pcie2x1l0</label>
+            <label>sata1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-sata2" short_name="sata2" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-sata2.dtso">
+          <target_connectors>
+            <connector_ref ref="j13-m2-nvme-x1" />
+          </target_connectors>
+          <interfaces>
+            <interface>pcie</interface>
+          </interfaces>
+          <target_labels>
+            <label>pcie2x1l1</label>
+            <label>sata2</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-uart1-m1" short_name="uart1-m1" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-uart1-m1.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-uart3-m1" short_name="uart3-m1" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-uart3-m1.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-uart4-m2" short_name="uart4-m2" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-uart4-m2.dtso">
+          <target_connectors>
+            <connector_ref ref="j2-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart4</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-uart6-m1" short_name="uart6-m1" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-uart6-m1.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart6</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-uart7-m2" short_name="uart7-m2" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-uart7-m2.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart7</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rockchip-rk3588-uart8-m1" short_name="uart8-m1" dt_source="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/rockchip-rk3588-uart8-m1.dtso">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart8</label>
+          </target_labels>
+        </overlay>
+      </available_overlays>
+    </branch>
+  </branches>
+  <connectors>
+    <connector id="j2-40pin" class="pin_header" label="40-Pin GPIO Header" silkscreen="J2" pin_count="40" pitch_mm="2.54" nominal_mv="3300">
+      <interfaces>
+        <interface>gpio</interface>
+        <interface>i2c</interface>
+        <interface>spi</interface>
+        <interface>uart</interface>
+        <interface>pwm</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="vcc3v3-ext" />
+        <ref_item ref="vcc5v0-sys" />
+      </power_rail_refs>
+      <controller_refs>
+        <controller_item ref="i2c3" />
+        <controller_item ref="i2c6" />
+        <controller_item ref="spi1" />
+        <controller_item ref="uart2" />
+        <controller_item ref="uart4" />
+        <controller_item ref="pwm0" />
+        <controller_item ref="pwm1" />
+        <controller_item ref="pwm14" />
+        <controller_item ref="pwm15" />
+      </controller_refs>
+      <pins>
+        <pin number="1" name="EXT_3V3" net="EXT_3V3" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+        <pin number="2" name="VCC_5V0" net="VCC_5V0" default_state="power" endpoint_kind="power" voltage_mv="5000" />
+        <pin number="3" name="I2C3_SDA_M1" net="I2C3_SDA_M1" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_C0" voltage_mv="3300">
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio3-c0" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="4" name="VCC_5V0" net="VCC_5V0" default_state="power" endpoint_kind="power" voltage_mv="5000" />
+        <pin number="5" name="I2C3_SCL_M1" net="I2C3_SCL_M1" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_B7" voltage_mv="3300">
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio3-b7" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="6" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="7" name="GPIO4_C6_3V3" net="GPIO4_C6_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_C6" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U46" />
+          </part_refs>
+        </pin>
+        <pin number="8" name="UART2_TX_DEBUG_PORT" net="N27126678" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_B5" voltage_mv="3300" />
+        <pin number="9" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="10" name="UART2_RX_DEBUG_PORT" net="N27126688" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_B6" voltage_mv="3300" />
+        <pin number="11" name="GPIO0_C0" net="GPIO0_C0" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C0" voltage_mv="3300" />
+        <pin number="12" name="GPIO1_A7_U_3V3" net="GPIO1_A7_U_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_A7" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U44" />
+          </part_refs>
+        </pin>
+        <pin number="13" name="GPIO2_B7_3V3" net="GPIO2_B7_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_B7" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U46" />
+          </part_refs>
+        </pin>
+        <pin number="14" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="15" name="GPIO1_C6_3V3" net="GPIO1_C6_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_C6" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U44" />
+          </part_refs>
+        </pin>
+        <pin number="16" name="GPIO1_B0_U_3V3" net="GPIO1_B0_U_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_B0" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U44" />
+          </part_refs>
+        </pin>
+        <pin number="17" name="EXT_3V3" net="EXT_3V3" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+        <pin number="18" name="GPIO1_B4_U_3V3" net="GPIO1_B4_U_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_B4" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U44" />
+          </part_refs>
+        </pin>
+        <pin number="19" name="GPIO2_C2_3V3" net="GPIO2_C2_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_C2" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U46" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio2-c2" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="20" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="21" name="GPIO2_C1_3V3" net="GPIO2_C1_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_C1" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U46" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio2-c1" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="22" name="GPIO1_B5_U_3V3" net="GPIO1_B5_U_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_B5" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U44" />
+          </part_refs>
+        </pin>
+        <pin number="23" name="GPIO2_C0_3V3" net="GPIO2_C0_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_C0" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U46" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio2-c0" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="24" name="GPIO2_C3_3V3" net="NPI_GPIO8" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_C3" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U43" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio2-c3" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="25" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="26" name="GPIO1_B3_3V3" net="GPIO1_B3_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_B3" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U43" />
+          </part_refs>
+        </pin>
+        <pin number="27" name="I2C6_SDA_3V3" net="I2C6_SDA_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C7" voltage_mv="3300">
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio0-c7" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="28" name="I2C6_SCL_3V3" net="I2C6_SCL_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_D0" voltage_mv="3300">
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio0-d0" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="29" name="GPIO0_C5_U" net="GPIO0_C5_U" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C5" voltage_mv="3300" />
+        <pin number="30" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="31" name="GPIO4_B0" net="GPIO4_B0" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_B0" voltage_mv="3300" />
+        <pin number="32" name="GPIO1_D7_U_3V3" net="GPIO1_D7_U_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_D7" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U44" />
+          </part_refs>
+        </pin>
+        <pin number="33" name="UART4_TX_M0_3V3" net="UART4_TX_M0_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_D2" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U43" />
+          </part_refs>
+        </pin>
+        <pin number="34" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="35" name="UART4_RX_M0_3V3" net="UART4_RX_M0_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_D3" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U43" />
+          </part_refs>
+        </pin>
+        <pin number="36" name="GPIO1_B7_U_3V3" net="GPIO1_B7_U_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_B7" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U43" />
+          </part_refs>
+        </pin>
+        <pin number="37" name="GPIO1_D6_U_3V3" net="GPIO1_D6_U_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_D6" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U44" />
+          </part_refs>
+        </pin>
+        <pin number="38" name="GPIO0_C4" net="GPIO0_C4" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C4" voltage_mv="3300" />
+        <pin number="39" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="40" name="GPIO0_C6_U" net="GPIO0_C6_U" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C6" voltage_mv="3300" />
+      </pins>
+    </connector>
+    <connector id="j9-fan" class="pin_header" label="Cooling Fan Header" silkscreen="J9" pin_count="4" pitch_mm="1.25" nominal_mv="5000">
+      <interfaces>
+        <interface>fan</interface>
+        <interface>pwm</interface>
+      </interfaces>
+      <controller_refs>
+        <controller_item ref="pwm2" />
+        <controller_item ref="gpio3" />
+      </controller_refs>
+      <pins>
+        <pin number="1" name="FAN_PWM_Q*" net="FAN_PWM_Q*" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_C2" voltage_mv="5000">
+          <part_refs>
+            <part_ref_item ref="sn74lvc1t45" ic_ref="U10" />
+          </part_refs>
+        </pin>
+        <pin number="2" name="FAN_TACH_CON" net="FAN_TACH_CON" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_B6" voltage_mv="5000" isolator_ref="Q4" isolator_kind="open_drain_nmos" />
+        <pin number="3" name="VCC_5V0" net="VCC_5V0" default_state="power" endpoint_kind="power" voltage_mv="5000" />
+        <pin number="4" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+      </pins>
+    </connector>
+    <connector id="j4-rtc-bat" class="pin_header" label="RTC Battery Header" silkscreen="J4" pin_count="2" pitch_mm="1.25" nominal_mv="3000">
+      <interfaces>
+        <interface>rtc</interface>
+      </interfaces>
+      <pins>
+        <pin number="1" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="2" name="VDD_RTC" net="N26658658" default_state="power" endpoint_kind="power" voltage_mv="3000" />
+      </pins>
+    </connector>
+    <connector id="j25-dc12v-aux" class="pin_header" label="12V Auxiliary Power Header" silkscreen="J25" pin_count="4" pitch_mm="1.25" nominal_mv="12000">
+      <interfaces />
+      <pins>
+        <pin number="1" name="VCC12V_DCIN" net="VCC12V_DCIN" default_state="power" endpoint_kind="power" voltage_mv="12000" />
+        <pin number="2" name="VCC12V_DCIN" net="VCC12V_DCIN" default_state="power" endpoint_kind="power" voltage_mv="12000" />
+        <pin number="3" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="4" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+      </pins>
+    </connector>
+    <connector id="j7-poe-power" class="pin_header" label="PoE Power Header (4-pair)" silkscreen="J7" pin_count="8" pitch_mm="2.54" nominal_mv="12000">
+      <interfaces>
+        <interface>ethernet</interface>
+      </interfaces>
+      <pins>
+        <pin number="1" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="2" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="3" name="POE_12V" net="POE_12V" default_state="power" endpoint_kind="power" voltage_mv="12000" />
+        <pin number="4" name="POE_12V" net="POE_12V" default_state="power" endpoint_kind="power" voltage_mv="12000" />
+        <pin number="5" name="5" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="6" name="6" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="7" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="8" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+      </pins>
+    </connector>
+    <connector id="j12-poe-in" class="pin_header" label="PoE PD Power Input Header" silkscreen="J12" pin_count="6" pitch_mm="2.54" nominal_mv="12000">
+      <interfaces>
+        <interface>ethernet</interface>
+      </interfaces>
+      <pins>
+        <pin number="1" name="POE_IN_P1" net="POE_IN_P1" default_state="power" endpoint_kind="power" voltage_mv="48000" />
+        <pin number="2" name="POE_IN_P1" net="POE_IN_P1" default_state="power" endpoint_kind="power" voltage_mv="48000" />
+        <pin number="3" name="POE_IN_N1" net="POE_IN_N1" default_state="power" endpoint_kind="power" voltage_mv="48000" />
+        <pin number="4" name="POE_IN_N1" net="POE_IN_N1" default_state="power" endpoint_kind="power" voltage_mv="48000" />
+        <pin number="5" name="5" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="6" name="6" default_state="nc_by_default" endpoint_kind="nc" />
+      </pins>
+    </connector>
+    <connector id="j8-csi0" class="fpc_ribbon" label="MIPI CSI0 Camera Connector" silkscreen="J8" pin_count="22" pitch_mm="0.5" nominal_mv="3300">
+      <interfaces>
+        <interface>mipi_csi</interface>
+        <interface>i2c</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="vcc3v3-ext" />
+      </power_rail_refs>
+      <pipeline_refs>
+        <pipeline_ref_item ref="pipe-csi0-dphy0" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="csi2-dphy0" />
+        <controller_item ref="i2c3" />
+      </controller_refs>
+      <fpc_meta lanes="4-lane" i2c_controller_ref="i2c3" clock_ref="clk-cam-24m" />
+      <control_signals>
+        <signal name="CSI0_IO1" role="pwdn" active_state="high" soc_pad="GPIO3_B0" />
+        <signal name="CSI0_IO2" role="reset" active_state="high" soc_pad="GPIO3_B4" />
+      </control_signals>
+      <pins>
+        <pin number="1" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="2" name="MIPI_CSI0_RX_D0N" net="MIPI_CSI0_RX_D0N" default_state="connected" endpoint_kind="other" />
+        <pin number="3" name="MIPI_CSI0_RX_D0P" net="MIPI_CSI0_RX_D0P" default_state="connected" endpoint_kind="other" />
+        <pin number="4" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="5" name="MIPI_CSI0_RX_D1N" net="MIPI_CSI0_RX_D1N" default_state="connected" endpoint_kind="other" />
+        <pin number="6" name="MIPI_CSI0_RX_D1P" net="MIPI_CSI0_RX_D1P" default_state="connected" endpoint_kind="other" />
+        <pin number="7" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="8" name="MIPI_CSI0_RX_CLK0N" net="MIPI_CSI0_RX_CLK0N" default_state="connected" endpoint_kind="other" />
+        <pin number="9" name="MIPI_CSI0_RX_CLK0P" net="MIPI_CSI0_RX_CLK0P" default_state="connected" endpoint_kind="other" />
+        <pin number="10" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="11" name="MIPI_CSI0_RX_D2N" net="MIPI_CSI0_RX_D2N" default_state="connected" endpoint_kind="other" />
+        <pin number="12" name="MIPI_CSI0_RX_D2P" net="MIPI_CSI0_RX_D2P" default_state="connected" endpoint_kind="other" />
+        <pin number="13" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="14" name="MIPI_CSI0_RX_D3N" net="MIPI_CSI0_RX_D3N" default_state="connected" endpoint_kind="other" />
+        <pin number="15" name="MIPI_CSI0_RX_D3P" net="MIPI_CSI0_RX_D3P" default_state="connected" endpoint_kind="other" />
+        <pin number="16" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="17" name="GPIO3_B0_U" net="N26323245" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_B0" voltage_mv="3300" />
+        <pin number="18" name="GPIO3_B4_U" net="N26323270" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_B4" voltage_mv="3300" />
+        <pin number="19" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="20" name="I2C3_SCL_M1" net="N26323337" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_B7" voltage_mv="3300">
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio3-b7" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="21" name="I2C3_SDA_M1" net="N26323368" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_C0" voltage_mv="3300">
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio3-c0" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="22" name="EXT_3V3" net="EXT_3V3" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+      </pins>
+    </connector>
+    <connector id="j3-csi1" class="fpc_ribbon" label="MIPI CSI1 Camera Connector" silkscreen="J3" pin_count="22" pitch_mm="0.5" nominal_mv="3300">
+      <interfaces>
+        <interface>mipi_csi</interface>
+        <interface>i2c</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="vcc3v3-ext" />
+      </power_rail_refs>
+      <pipeline_refs>
+        <pipeline_ref_item ref="pipe-csi1-dphy3" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="csi2-dphy1" />
+        <controller_item ref="i2c6" />
+      </controller_refs>
+      <fpc_meta lanes="4-lane" i2c_controller_ref="i2c6" clock_ref="clk-cam-24m-1" />
+      <control_signals>
+        <signal name="CSI1_IO1" role="pwdn" active_state="high" soc_pad="GPIO2_B6" />
+        <signal name="CSI1_IO2" role="reset" active_state="high" soc_pad="GPIO0_B7" />
+      </control_signals>
+      <pins>
+        <pin number="1" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="2" name="MIPI_CSI1_RX_D0N" net="MIPI_CSI1_RX_D0N" default_state="connected" endpoint_kind="other" />
+        <pin number="3" name="MIPI_CSI1_RX_D0P" net="MIPI_CSI1_RX_D0P" default_state="connected" endpoint_kind="other" />
+        <pin number="4" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="5" name="MIPI_CSI1_RX_D1N" net="MIPI_CSI1_RX_D1N" default_state="connected" endpoint_kind="other" />
+        <pin number="6" name="MIPI_CSI1_RX_D1P" net="MIPI_CSI1_RX_D1P" default_state="connected" endpoint_kind="other" />
+        <pin number="7" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="8" name="MIPI_CSI1_RX_CLK0N" net="MIPI_CSI1_RX_CLK0N" default_state="connected" endpoint_kind="other" />
+        <pin number="9" name="MIPI_CSI1_RX_CLK0P" net="MIPI_CSI1_RX_CLK0P" default_state="connected" endpoint_kind="other" />
+        <pin number="10" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="11" name="MIPI_CSI1_RX_D2N" net="MIPI_CSI1_RX_D2N" default_state="connected" endpoint_kind="other" />
+        <pin number="12" name="MIPI_CSI1_RX_D2P" net="MIPI_CSI1_RX_D2P" default_state="connected" endpoint_kind="other" />
+        <pin number="13" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="14" name="MIPI_CSI1_RX_D3N" net="MIPI_CSI1_RX_D3N" default_state="connected" endpoint_kind="other" />
+        <pin number="15" name="MIPI_CSI1_RX_D3P" net="MIPI_CSI1_RX_D3P" default_state="connected" endpoint_kind="other" />
+        <pin number="16" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="17" name="GPIO2_B6_3V3" net="N26323266" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_B6" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U46" />
+          </part_refs>
+        </pin>
+        <pin number="18" name="GPIO0_B7" net="N26323274" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_B7" voltage_mv="3300" />
+        <pin number="19" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="20" name="I2C6_SCL_3V3" net="N26323362" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_D0" voltage_mv="3300">
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio0-d0" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="21" name="I2C6_SDA_3V3" net="N26323374" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C7" voltage_mv="3300">
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio0-c7" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="22" name="EXT_3V3" net="EXT_3V3" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+      </pins>
+    </connector>
+    <connector id="j10-dsi" class="fpc_ribbon" label="MIPI DSI Display Connector" silkscreen="J10" pin_count="22" pitch_mm="0.5" nominal_mv="3300">
+      <interfaces>
+        <interface>mipi_dsi</interface>
+        <interface>i2c</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="vcc3v3-ext" />
+      </power_rail_refs>
+      <pipeline_refs>
+        <pipeline_ref_item ref="pipe-dsi0" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="dsi0" />
+        <controller_item ref="i2c4" />
+      </controller_refs>
+      <fpc_meta lanes="4-lane" i2c_controller_ref="i2c4" />
+      <pins>
+        <pin number="1" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="2" name="MIPI_DPHY0_TX_D0N" net="MIPI_DPHY0_TX_D0N" default_state="connected" endpoint_kind="other" />
+        <pin number="3" name="MIPI_DPHY0_TX_D0P" net="MIPI_DPHY0_TX_D0P" default_state="connected" endpoint_kind="other" />
+        <pin number="4" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="5" name="MIPI_DPHY0_TX_D1N" net="MIPI_DPHY0_TX_D1N" default_state="connected" endpoint_kind="other" />
+        <pin number="6" name="MIPI_DPHY0_TX_D1P" net="MIPI_DPHY0_TX_D1P" default_state="connected" endpoint_kind="other" />
+        <pin number="7" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="8" name="MIPI_DPHY0_TX_CLKN" net="MIPI_DPHY0_TX_CLKN" default_state="connected" endpoint_kind="other" />
+        <pin number="9" name="MIPI_DPHY0_TX_CLKP" net="MIPI_DPHY0_TX_CLKP" default_state="connected" endpoint_kind="other" />
+        <pin number="10" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="11" name="MIPI_DPHY0_TX_D2N" net="MIPI_DPHY0_TX_D2N" default_state="connected" endpoint_kind="other" />
+        <pin number="12" name="MIPI_DPHY0_TX_D2P" net="MIPI_DPHY0_TX_D2P" default_state="connected" endpoint_kind="other" />
+        <pin number="13" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="14" name="MIPI_DPHY0_TX_D3N" net="MIPI_DPHY0_TX_D3N" default_state="connected" endpoint_kind="other" />
+        <pin number="15" name="MIPI_DPHY0_TX_D3P" net="MIPI_DPHY0_TX_D3P" default_state="connected" endpoint_kind="other" />
+        <pin number="16" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="17" name="GPIO3_B5_U" net="N26323694" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_B5" voltage_mv="3300" />
+        <pin number="18" name="GPIO3_D5" net="N26323698" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_D5" voltage_mv="3300" />
+        <pin number="19" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="20" name="I2C4_SCL_M1_3V3" net="N26323742" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_B5" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U43" />
+          </part_refs>
+        </pin>
+        <pin number="21" name="I2C4_SDA_M1_3V3" net="N26323748" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_B4" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U43" />
+          </part_refs>
+        </pin>
+        <pin number="22" name="EXT_3V3" net="EXT_3V3" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+      </pins>
+    </connector>
+    <connector id="j11-m2-nvme-x4" class="expansion_slot" label="M.2 Key M PCIe Gen3 x4 NVMe Slot" silkscreen="J11" nominal_mv="3300" form_factor="M.2 Key M 2280" max_capability="PCIe Gen3 x4">
+      <interfaces>
+        <interface>pcie</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="vcc3v3-pcie30-ssd" />
+        <ref_item ref="vcc3v3-pcie-clk" />
+      </power_rail_refs>
+      <pipeline_refs>
+        <pipeline_ref_item ref="pipe-pcie3x4" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="pcie3x4" />
+      </controller_refs>
+      <slot_meta>
+        <bus interface="pcie" controller_ref="pcie3x4" lanes="x4" />
+      </slot_meta>
+    </connector>
+    <connector id="j13-m2-nvme-x1" class="expansion_slot" label="M.2 Key M PCIe Gen2 x1 NVMe Slot" silkscreen="J13" nominal_mv="3300" form_factor="M.2 Key M 2280" max_capability="PCIe Gen2 x1">
+      <interfaces>
+        <interface>pcie</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="vcc3v3-pcie30-ssd" />
+        <ref_item ref="vcc3v3-pcie-clk" />
+      </power_rail_refs>
+      <pipeline_refs>
+        <pipeline_ref_item ref="pipe-pcie2x1l1" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="pcie2x1l1" />
+      </controller_refs>
+      <slot_meta>
+        <bus interface="pcie" controller_ref="pcie2x1l1" lanes="x1" />
+      </slot_meta>
+    </connector>
+    <connector id="j23-mpcie" class="expansion_slot" label="Mini PCIe / HaLow / LoRaWAN / LTE Slot" silkscreen="J23" pin_count="52" nominal_mv="3300" sim_slot="true" form_factor="Full-size Mini PCIe" max_capability="USB 2.0 + SPI1 + I2C6">
+      <interfaces>
+        <interface>usb</interface>
+        <interface>spi</interface>
+        <interface>i2c</interface>
+        <interface>gpio</interface>
+      </interfaces>
+      <prerequisite_refs>
+        <ref_item ref="bridge-mpcie-i2c" />
+      </prerequisite_refs>
+      <controller_refs>
+        <controller_item ref="spi1" />
+        <controller_item ref="i2c6" />
+        <controller_item ref="usb-host1-ehci" />
+      </controller_refs>
+      <slot_meta>
+        <bus interface="usb" controller_ref="usb-host1-ehci" />
+        <bus interface="spi" controller_ref="spi1" />
+        <bus interface="i2c" controller_ref="i2c6" />
+      </slot_meta>
+      <pins>
+        <pin number="1" name="WAKE#" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="2" name="VDD_LTE_3V3" net="VDD_LTE_3V3" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+        <pin number="3" name="RESERVED_1" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="4" name="GND" net="USIM_GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="5" name="RESERVED_2" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="6" name="NC_1" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="7" name="RESERVED_3" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="8" name="USIM_VDD" net="USIM_VDD" default_state="power" endpoint_kind="power" voltage_mv="1800" />
+        <pin number="9" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="10" name="USIM_DATA" net="USIM_DATA" default_state="connected" endpoint_kind="other" />
+        <pin number="11" name="UART_RX" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="12" name="USIM_CLK" net="USIM_CLK" default_state="connected" endpoint_kind="other" />
+        <pin number="13" name="UART_TX" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="14" name="USIM_RST" net="USIM_RST" default_state="connected" endpoint_kind="other" />
+        <pin number="15" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="16" name="RESERVED_6" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="17" name="RI" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="18" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="19" name="RESERVED_4" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="20" name="W_DISABLE#" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="21" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="22" name="LTE_RESET" net="N27434546" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_B3" voltage_mv="3300" />
+        <pin number="23" name="UART_CTS" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="24" name="VDD_LTE_3V3" net="N27434573" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+        <pin number="25" name="LORAWAN_SX1262_CS" net="LORAWAN_SX1262_CS" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_A7" voltage_mv="3300" />
+        <pin number="26" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="27" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="28" name="NC_2" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="29" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="30" name="MINIPCIE_I2C_SCL" net="N27434617" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_D0" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="tca9801" ic_ref="U4" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio0-d0" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="31" name="DTR" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="32" name="MINIPCIE_I2C_SDA" net="N27434647" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C7" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="tca9801" ic_ref="U4" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio0-c7" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="33" name="RESERVED_5" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="34" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="35" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="36" name="USB20_HOST1_DM" net="N27434682" default_state="connected" endpoint_kind="other" />
+        <pin number="37" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="38" name="USB20_HOST1_DP" net="N27434723" default_state="connected" endpoint_kind="other" />
+        <pin number="39" name="VDD_LTE_3V3" net="N27434731" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+        <pin number="40" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="41" name="VDD_LTE_3V3" net="N27434731" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+        <pin number="42" name="LTE_LED_WWAN#" net="LTE_LED_WWAN#" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_C3" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U46" />
+          </part_refs>
+        </pin>
+        <pin number="43" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="44" name="PCIE_USIM_PRESE" net="PCIE_USIM_PRESE" default_state="connected" endpoint_kind="other" />
+        <pin number="45" name="GPIO2_C0_3V3" net="N27434779" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_C0" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U46" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio2-c0" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="46" name="RESERVED_8" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="47" name="GPIO2_C1_3V3" net="GPIO2_C1_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_C1" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U46" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio2-c1" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="48" name="NC_3" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="49" name="GPIO2_C2_3V3" net="GPIO2_C2_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_C2" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U46" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio2-c2" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="50" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="51" name="GPIO2_C3_3V3" net="GPIO2_C3_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_C3" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U43" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio2-c3" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="52" name="VDD_LTE_3V3" net="VDD_LTE_3V3" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+      </pins>
+    </connector>
+    <connector id="j21-microsd" class="expansion_slot" label="microSD Card Slot" silkscreen="J21" nominal_mv="3300" form_factor="microSD">
+      <interfaces>
+        <interface>storage</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="sdmmc-pwr" />
+        <ref_item ref="vccio-sd-s0" />
+      </power_rail_refs>
+      <controller_refs>
+        <controller_item ref="sdmmc" />
+      </controller_refs>
+    </connector>
+    <connector id="j24-sim" class="expansion_slot" label="Nano SIM Card Slot (paired with J23 Mini PCIe)" silkscreen="J24" nominal_mv="1800" sim_slot="true" form_factor="Nano SIM">
+      <interfaces />
+    </connector>
+    <connector id="j5-usbc-otg" class="standard_port" label="USB-C OTG + DisplayPort Port" silkscreen="J5" nominal_mv="5000">
+      <interfaces>
+        <interface>usb</interface>
+        <interface>dp</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="vcc5v0-typec" />
+      </power_rail_refs>
+      <pipeline_refs>
+        <pipeline_ref_item ref="pipe-usb0-otg" />
+        <pipeline_ref_item ref="pipe-dp0-typec" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="usb0" />
+        <controller_item ref="dp0" />
+      </controller_refs>
+    </connector>
+    <connector id="j19-usb3-stack-a" class="standard_port" label="USB 3.0 Dual Type-A Stack A" silkscreen="J19" nominal_mv="5000">
+      <interfaces>
+        <interface>usb</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="vcc5v0-usb-eth" />
+      </power_rail_refs>
+      <pipeline_refs>
+        <pipeline_ref_item ref="pipe-usb1-host" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="usb1" />
+      </controller_refs>
+    </connector>
+    <connector id="j20-usb3-stack-b" class="standard_port" label="USB 3.0 Dual Type-A Stack B" silkscreen="J20" nominal_mv="5000">
+      <interfaces>
+        <interface>usb</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="vcc5v0-usb-eth" />
+      </power_rail_refs>
+      <controller_refs>
+        <controller_item ref="usb-host1-ehci" />
+      </controller_refs>
+    </connector>
+    <connector id="j15-hdmi0-tx" class="standard_port" label="HDMI0 TX Port" silkscreen="J15" nominal_mv="5000">
+      <interfaces>
+        <interface>hdmi</interface>
+        <interface>audio</interface>
+      </interfaces>
+      <pipeline_refs>
+        <pipeline_ref_item ref="pipe-hdmi0-tx" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="hdmi0" />
+        <controller_item ref="i2s5" />
+      </controller_refs>
+    </connector>
+    <connector id="j14-hdmi1-tx" class="standard_port" label="HDMI1 TX Port" silkscreen="J14" nominal_mv="5000">
+      <interfaces>
+        <interface>hdmi</interface>
+        <interface>audio</interface>
+      </interfaces>
+      <pipeline_refs>
+        <pipeline_ref_item ref="pipe-hdmi1-tx" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="hdmi1" />
+        <controller_item ref="i2s6" />
+      </controller_refs>
+    </connector>
+    <connector id="j16-hdmi-rx" class="standard_port" label="HDMI RX Input Port" silkscreen="J16" nominal_mv="5000">
+      <interfaces>
+        <interface>hdmi</interface>
+        <interface>audio</interface>
+      </interfaces>
+      <pipeline_refs>
+        <pipeline_ref_item ref="pipe-hdmirx" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="hdmirx" />
+        <controller_item ref="i2s7" />
+      </controller_refs>
+    </connector>
+    <connector id="j17-eth0-2p5g" class="standard_port" label="2.5G Ethernet Port 0 (ETH0)" silkscreen="J17" nominal_mv="3300">
+      <interfaces>
+        <interface>ethernet</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="vcc5v0-usb-eth" />
+      </power_rail_refs>
+      <pipeline_refs>
+        <pipeline_ref_item ref="pipe-pcie2x1l2" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="pcie2x1l2" />
+      </controller_refs>
+    </connector>
+    <connector id="j17-eth1-2p5g" class="standard_port" label="2.5G Ethernet Port 1 (ETH1)" silkscreen="J17" nominal_mv="3300">
+      <interfaces>
+        <interface>ethernet</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="vcc5v0-usb-eth" />
+      </power_rail_refs>
+      <pipeline_refs>
+        <pipeline_ref_item ref="pipe-pcie2x1l0" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="pcie2x1l0" />
+      </controller_refs>
+    </connector>
+    <connector id="j6-audio-jack" class="standard_port" label="3.5mm Audio Codec Jack" silkscreen="J6" nominal_mv="3300">
+      <interfaces>
+        <interface>audio</interface>
+        <interface>i2s</interface>
+      </interfaces>
+      <controller_refs>
+        <controller_item ref="i2s0" />
+        <controller_item ref="i2c7" />
+      </controller_refs>
+    </connector>
+  </connectors>
+  <internal_modules>
+    <module id="gpu" soc_module_ref="gpu" interface="gpu">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;gpu" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;gpu" />
+      </branches>
+      <supply_rail_refs>
+        <rail_ref_item ref="vdd-gpu-s0" supply_name="mali-supply" />
+      </supply_rail_refs>
+    </module>
+    <module id="rknpu" soc_module_ref="rknpu" interface="npu">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;rknpu" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;rknn_core_0" />
+      </branches>
+      <supply_rail_refs>
+        <rail_ref_item ref="vdd-npu-s0" supply_name="mem-supply" />
+      </supply_rail_refs>
+    </module>
+    <module id="vop" soc_module_ref="vop" interface="display">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vop" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vop" />
+      </branches>
+    </module>
+    <module id="rkvdec0" soc_module_ref="rkvdec0" interface="video_codec">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;rkvdec0" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </module>
+    <module id="rkvdec1" soc_module_ref="rkvdec1" interface="video_codec">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;rkvdec1" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </module>
+    <module id="rkvenc0" soc_module_ref="rkvenc0" interface="video_codec">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;rkvenc0" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </module>
+    <module id="rkvenc1" soc_module_ref="rkvenc1" interface="video_codec">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;rkvenc1" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </module>
+    <module id="rga3-core0" soc_module_ref="rga3-core0" interface="rga">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;rga3_core0" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </module>
+    <module id="rga3-core1" soc_module_ref="rga3-core1" interface="rga">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;rga3_core1" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </module>
+    <module id="rga2" soc_module_ref="rga2" interface="rga">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;rga2" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </module>
+  </internal_modules>
+  <onboard_occupied>
+    <item id="occ-pmic-rk806" controller_ref="spi2" interface="spi" device="RK806-1 PMIC" init_role="power_rail">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;rk806single" />
+        <branch name="edge" state="okay_by_default" />
+      </branches>
+    </item>
+    <item id="occ-reg-cpu-big0" controller_ref="i2c0" interface="i2c" address="0x42" device="RK8602 CPU Big0 Buck" init_role="power_rail">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vdd_cpu_big0_s0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vdd_cpu_big0_s0" />
+      </branches>
+    </item>
+    <item id="occ-reg-cpu-big1" controller_ref="i2c0" interface="i2c" address="0x43" device="RK8603 CPU Big1 Buck" init_role="power_rail">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vdd_cpu_big1_s0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vdd_cpu_big1_s0" />
+      </branches>
+    </item>
+    <item id="occ-reg-npu" controller_ref="i2c1" interface="i2c" address="0x42" device="RK8602 NPU Buck" init_role="power_rail">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vdd_npu_s0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vdd_npu_s0" />
+      </branches>
+    </item>
+    <item id="occ-eeprom-at24c256" controller_ref="i2c4" interface="i2c" address="0x57" device="AT24C256C EEPROM" init_role="other">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;eeprom" />
+        <branch name="edge" state="okay_by_default" />
+      </branches>
+    </item>
+    <item id="occ-rtc-pcf8563" controller_ref="i2c6" interface="i2c" address="0x51" device="PCF8563T RTC" init_role="other">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;pcf8563" />
+        <branch name="edge" state="okay_by_default" />
+      </branches>
+    </item>
+    <item id="occ-pd-aw35615" controller_ref="i2c6" interface="i2c" address="0x22" device="AW35615QNR USB-C PD" init_role="typec_pd_mux">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;usbc0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;usbc0" />
+      </branches>
+    </item>
+    <item id="occ-codec-es8311" controller_ref="i2c7" interface="i2c" address="0x18" device="ES8311 Audio Codec" init_role="other">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;es8311" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;es8311" />
+      </branches>
+    </item>
+    <item id="occ-wifi-fcs960k" controller_ref="sdio" interface="sdio" device="FCS960KAAMD WiFi6/BT5.4" init_role="power_sequence">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;sdio" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </item>
+  </onboard_occupied>
+  <onboard_controls>
+    <control id="ctrl-user-led-red" kind="led" label="User RGB LED Red" controller_ref="gpio3" gpio_or_node="user-led_red (GPIO3_A4)">
+      <branches>
+        <branch name="vendor" state="okay_by_default" />
+        <branch name="edge" state="okay_by_default" />
+      </branches>
+    </control>
+    <control id="ctrl-user-led-green" kind="led" label="User RGB LED Green" controller_ref="gpio3" gpio_or_node="user-led_green (GPIO3_A6)">
+      <branches>
+        <branch name="vendor" state="okay_by_default" />
+        <branch name="edge" state="okay_by_default" />
+      </branches>
+    </control>
+    <control id="ctrl-user-led-blue" kind="led" label="User RGB LED Blue (Heartbeat)" controller_ref="gpio3" gpio_or_node="user-led_blue (GPIO3_B1)">
+      <branches>
+        <branch name="vendor" state="okay_by_default" />
+        <branch name="edge" state="okay_by_default" />
+      </branches>
+    </control>
+    <control id="ctrl-recovery-key" kind="key" label="Recovery / MASKROM ADC Key" controller_ref="saradc" gpio_or_node="SARADC_VIN1">
+      <branches>
+        <branch name="vendor" state="okay_by_default" />
+        <branch name="edge" state="okay_by_default" />
+      </branches>
+    </control>
+    <control id="ctrl-pwm-fan" kind="fan" label="4-Pin PWM Cooling Fan" controller_ref="pwm2">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;fan0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;fan" />
+      </branches>
+    </control>
+  </onboard_controls>
+  <slot_allocations>
+    <allocation pool="pcie30_lanes" slot="pcie3x4_slot" owner_target_ref="j11-m2-nvme-x4" owner_dt_label="&amp;pcie3x4" status="occupied" />
+    <allocation pool="combphy0" slot="combphy0_ps" owner_target_ref="j17-eth0-2p5g" owner_dt_label="&amp;pcie2x1l2" status="occupied" />
+    <allocation pool="combphy1" slot="combphy1_ps" owner_target_ref="j17-eth1-2p5g" owner_dt_label="&amp;pcie2x1l0" status="occupied" />
+    <allocation pool="combphy2" slot="combphy2_psu" owner_target_ref="j13-m2-nvme-x1" owner_dt_label="&amp;pcie2x1l1" status="occupied" />
+    <allocation pool="usbdp_phy0" slot="usbdp_phy0_dp" owner_target_ref="j5-usbc-otg" owner_dt_label="&amp;usbdp_phy0" status="occupied" />
+    <allocation pool="usbdp_phy1" slot="usbdp_phy1_usb3" owner_target_ref="j19-usb3-stack-a" owner_dt_label="&amp;usbdp_phy1" status="occupied" />
+    <allocation pool="spi1" slot="spi1_m0" owner_target_ref="j23-mpcie" owner_dt_label="&amp;spi1" status="shared" />
+  </slot_allocations>
+  <power_rails>
+    <rail id="vdd-cpu-big0-s0" category="dvfs" domain="VDD_CPU_BIG0_S0" pmic_ref="occ-reg-cpu-big0" min_mv="550" max_mv="1050" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vdd_cpu_big0_mem_s0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vdd_cpu_big0_s0" />
+      </branches>
+    </rail>
+    <rail id="vdd-cpu-big1-s0" category="dvfs" domain="VDD_CPU_BIG1_S0" pmic_ref="occ-reg-cpu-big1" min_mv="550" max_mv="1050" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vdd_cpu_big1_mem_s0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vdd_cpu_big1_s0" />
+      </branches>
+    </rail>
+    <rail id="vdd-cpu-lit-s0" category="dvfs" domain="VDD_CPU_LIT_S0" pmic_ref="occ-pmic-rk806" min_mv="550" max_mv="950" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vdd_cpu_lit_mem_s0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vdd_cpu_lit_s0" />
+      </branches>
+    </rail>
+    <rail id="vdd-gpu-s0" category="dvfs" domain="VDD_GPU_S0" pmic_ref="occ-pmic-rk806" min_mv="550" max_mv="950" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vdd_gpu_mem_s0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vdd_gpu_s0" />
+      </branches>
+    </rail>
+    <rail id="vdd-npu-s0" category="dvfs" domain="VDD_NPU_S0" pmic_ref="occ-reg-npu" min_mv="550" max_mv="950" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vdd_npu_mem_s0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vdd_npu_s0" />
+      </branches>
+    </rail>
+    <rail id="vdd-log-s0" category="dvfs" domain="VDD_LOG_S0" pmic_ref="occ-pmic-rk806" min_mv="675" max_mv="800" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vdd_log_s0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vdd_log_s0" />
+      </branches>
+    </rail>
+    <rail id="vcc5v0-sys" category="peripheral_switched" nominal_mv="5000" min_mv="5000" max_mv="5000" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vcc5v0_sys" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vcc5v0_sys" />
+      </branches>
+    </rail>
+    <rail id="vcc-3v3-s3" category="peripheral_switched" pmic_ref="occ-pmic-rk806" nominal_mv="3300" min_mv="3300" max_mv="3300" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vcc_3v3_s3" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vcc_3v3_s3" />
+      </branches>
+    </rail>
+    <rail id="vcc-3v3-s0" category="peripheral_switched" nominal_mv="3300" min_mv="3300" max_mv="3300" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vcc_3v3_s0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vcc_3v3_s0" />
+      </branches>
+    </rail>
+    <rail id="vcc-1v8-s3" category="peripheral_switched" pmic_ref="occ-pmic-rk806" nominal_mv="1800" min_mv="1800" max_mv="1800" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vcc_1v8_s3" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vcc_1v8_s3" />
+      </branches>
+    </rail>
+    <rail id="vcc-1v8-s0" category="peripheral_switched" pmic_ref="occ-pmic-rk806" nominal_mv="1800" min_mv="1800" max_mv="1800" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vcc_1v8_s0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vcc_1v8_s0" />
+      </branches>
+    </rail>
+    <rail id="vcc3v3-ext" category="peripheral_switched" nominal_mv="3300" min_mv="3300" max_mv="3300" enable_gpio="&amp;gpio3 RK_PC3 GPIO_ACTIVE_HIGH" active_state="high" init_role="power_rail">
+      <shared_targets>
+        <ref_item ref="j2-40pin" />
+        <ref_item ref="j8-csi0" />
+        <ref_item ref="j3-csi1" />
+        <ref_item ref="j10-dsi" />
+      </shared_targets>
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vcc3v3_ext" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;ext_3v3" />
+      </branches>
+    </rail>
+    <rail id="vcc3v3-pcie30-ssd" category="peripheral_switched" nominal_mv="3300" min_mv="3300" max_mv="3300" always_on="true" init_role="power_rail">
+      <shared_targets>
+        <ref_item ref="j11-m2-nvme-x4" />
+        <ref_item ref="j13-m2-nvme-x1" />
+      </shared_targets>
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vcc3v3_pcie30_ssd" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;pcie_3v3" />
+      </branches>
+    </rail>
+    <rail id="vcc3v3-pcie-clk" category="peripheral_switched" nominal_mv="3300" min_mv="3300" max_mv="3300" enable_gpio="&amp;gpio1 RK_PA4 GPIO_ACTIVE_HIGH" active_state="high" always_on="true" init_role="clock_buffer">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vcc3v3_pcie_clk" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vcc3v3_pcie_clk" />
+      </branches>
+    </rail>
+    <rail id="sdmmc-pwr" category="peripheral_switched" nominal_mv="3300" min_mv="3300" max_mv="3300" enable_gpio="&amp;gpio1 RK_PB1 GPIO_ACTIVE_HIGH" active_state="high" init_role="power_rail">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;sdmmc_pwr" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vcc3v3_sd_s0" />
+      </branches>
+    </rail>
+    <rail id="vccio-sd-s0" category="peripheral_switched" pmic_ref="occ-pmic-rk806" min_mv="1800" max_mv="3300" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vccio_sd_s0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vccio_sd_s0" />
+      </branches>
+    </rail>
+    <rail id="vcc5v0-typec" category="peripheral_switched" nominal_mv="5000" min_mv="5000" max_mv="5000" enable_gpio="&amp;gpio1 RK_PB2 GPIO_ACTIVE_HIGH" active_state="high">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vcc5v0_typec" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vcc5v0_usb0" />
+      </branches>
+    </rail>
+    <rail id="vcc5v0-usb-eth" category="peripheral_switched" nominal_mv="5000" min_mv="5000" max_mv="5000" enable_gpio="&amp;gpio3 RK_PB3 GPIO_ACTIVE_HIGH" active_state="high" init_role="power_rail">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vcc5v0_usb_eth" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </rail>
+  </power_rails>
+  <board_clocks>
+    <clock id="clk-cam-24m" kind="clock" freq_hz="24000000" init_role="clock_buffer">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;clk_cam_24m" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </clock>
+    <clock id="clk-cam-24m-1" kind="clock" freq_hz="24000000" init_role="clock_buffer">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;clk_cam_24m_1" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </clock>
+    <clock id="es8311-sound" kind="sound" freq_hz="12288000" init_role="other" controller_ref="i2s0">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;es8311_sound" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;es8311_sound" />
+      </branches>
+    </clock>
+  </board_clocks>
+  <board_bridges>
+    <bridge id="bridge-mpcie-i2c" init_role="bus_buffer_mux" device="TI TCA9801" part_ref="tca9801" controller_ref="i2c6">
+      <branches>
+        <branch name="vendor" state="hardware_transparent" />
+        <branch name="edge" state="hardware_transparent" />
+      </branches>
+    </bridge>
+    <bridge id="bridge-usbhub-power" init_role="power_rail" device="GL3523 USB 3.0 Hub Power Hog" controller_ref="gpio3" gpio_or_control="usb_hub30_en">
+      <branches>
+        <branch name="vendor" state="absent" />
+        <branch name="edge" state="okay_by_default" />
+      </branches>
+    </bridge>
+    <bridge id="bridge-usbhub-reset" init_role="reset_hog" device="GL3523 USB 3.0 Hub Reset Hog" controller_ref="gpio3" gpio_or_control="usb_hub30_reset_n">
+      <branches>
+        <branch name="vendor" state="absent" />
+        <branch name="edge" state="okay_by_default" />
+      </branches>
+    </bridge>
+  </board_bridges>
+  <conflict_groups>
+    <conflict_group id="cg-gpio0-c7" signal="GPIO0_C7">
+      <members>
+        <member connector_ref="j2-40pin" pin="27" signal="I2C6_SDA_3V3" net="I2C6_SDA_3V3" />
+        <member connector_ref="j3-csi1" pin="21" signal="I2C6_SDA_3V3" net="N26323374" />
+        <member connector_ref="j23-mpcie" pin="32" signal="MINIPCIE_I2C_SDA" net="N27434647" />
+      </members>
+    </conflict_group>
+    <conflict_group id="cg-gpio0-d0" signal="GPIO0_D0">
+      <members>
+        <member connector_ref="j2-40pin" pin="28" signal="I2C6_SCL_3V3" net="I2C6_SCL_3V3" />
+        <member connector_ref="j3-csi1" pin="20" signal="I2C6_SCL_3V3" net="N26323362" />
+        <member connector_ref="j23-mpcie" pin="30" signal="MINIPCIE_I2C_SCL" net="N27434617" />
+      </members>
+    </conflict_group>
+    <conflict_group id="cg-gpio2-c0" signal="GPIO2_C0">
+      <members>
+        <member connector_ref="j2-40pin" pin="23" signal="GPIO2_C0_3V3" net="GPIO2_C0_3V3" />
+        <member connector_ref="j23-mpcie" pin="45" signal="GPIO2_C0_3V3" net="N27434779" />
+      </members>
+    </conflict_group>
+    <conflict_group id="cg-gpio2-c1" signal="GPIO2_C1">
+      <members>
+        <member connector_ref="j2-40pin" pin="21" signal="GPIO2_C1_3V3" net="GPIO2_C1_3V3" />
+        <member connector_ref="j23-mpcie" pin="47" signal="GPIO2_C1_3V3" net="GPIO2_C1_3V3" />
+      </members>
+    </conflict_group>
+    <conflict_group id="cg-gpio2-c2" signal="GPIO2_C2">
+      <members>
+        <member connector_ref="j2-40pin" pin="19" signal="GPIO2_C2_3V3" net="GPIO2_C2_3V3" />
+        <member connector_ref="j23-mpcie" pin="49" signal="GPIO2_C2_3V3" net="GPIO2_C2_3V3" />
+      </members>
+    </conflict_group>
+    <conflict_group id="cg-gpio2-c3" signal="GPIO2_C3">
+      <members>
+        <member connector_ref="j2-40pin" pin="24" signal="GPIO2_C3_3V3" net="NPI_GPIO8" />
+        <member connector_ref="j23-mpcie" pin="51" signal="GPIO2_C3_3V3" net="GPIO2_C3_3V3" />
+      </members>
+    </conflict_group>
+    <conflict_group id="cg-gpio3-b7" signal="GPIO3_B7">
+      <members>
+        <member connector_ref="j2-40pin" pin="5" signal="I2C3_SCL_M1" net="I2C3_SCL_M1" />
+        <member connector_ref="j8-csi0" pin="20" signal="I2C3_SCL_M1" net="N26323337" />
+      </members>
+    </conflict_group>
+    <conflict_group id="cg-gpio3-c0" signal="GPIO3_C0">
+      <members>
+        <member connector_ref="j2-40pin" pin="3" signal="I2C3_SDA_M1" net="I2C3_SDA_M1" />
+        <member connector_ref="j8-csi0" pin="21" signal="I2C3_SDA_M1" net="N26323368" />
+      </members>
+    </conflict_group>
+  </conflict_groups>
+  <system_traits>
+    <boot_soc>rk3588</boot_soc>
+    <boardfamily>rockchip-rk3588</boardfamily>
+    <identity_eeprom present="true" i2c_controller_ref="i2c4" address="0x57" board_code="00B0" magic_hex="726b3335787830304230" />
+    <hw_id method="saradc" channel_or_gpios="SARADC_VIN5 (ch5)" />
+    <boot_media_topology spi_nor_present="true">
+      <uboot_env_location>
+        <branch name="vendor" value="not_configured" />
+        <branch name="edge" value="SPI-NOR (/dev/mtd0 offset 0xc00000, size 0x20000)" />
+      </uboot_env_location>
+      <boot_order>
+        <branch name="vendor">
+          <item>emmc</item>
+          <item>sd</item>
+          <item>nvme</item>
+          <item>usb</item>
+          <item>pxe</item>
+          <item>dhcp</item>
+        </branch>
+        <branch name="edge">
+          <item>mmc1</item>
+          <item>nvme</item>
+          <item>usb</item>
+          <item>pxe</item>
+          <item>dhcp</item>
+        </branch>
+      </boot_order>
+      <storage_controllers>
+        <item>eMMC (sdhci)</item>
+        <item>SD (sdmmc)</item>
+        <item>SPI-NOR (sfc)</item>
+        <item>NVMe x4 (pcie3x4 M.2 Key M)</item>
+        <item>NVMe x1 (pcie2x1l1 M.2 Key M)</item>
+      </storage_controllers>
+    </boot_media_topology>
+    <watchdog topology="soc_internal" device="rockchip,rk3588-wdt" mmio="feaf0000" reset_persists_across_reboot="false">
+      <branches>
+        <branch name="vendor" state="disabled_by_default" dt_label="&amp;wdt" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </watchdog>
+    <power_and_suspend default_allow_suspend="true">
+      <switched_rail_refs>
+        <ref_item ref="sdmmc-pwr" />
+        <ref_item ref="vcc-1v8-s0" />
+        <ref_item ref="vcc-1v8-s3" />
+        <ref_item ref="vcc-3v3-s0" />
+        <ref_item ref="vcc-3v3-s3" />
+        <ref_item ref="vcc3v3-ext" />
+        <ref_item ref="vcc3v3-pcie-clk" />
+        <ref_item ref="vcc3v3-pcie30-ssd" />
+        <ref_item ref="vcc5v0-sys" />
+        <ref_item ref="vcc5v0-typec" />
+        <ref_item ref="vcc5v0-usb-eth" />
+        <ref_item ref="vccio-sd-s0" />
+      </switched_rail_refs>
+    </power_and_suspend>
+    <recovery_controls maskrom_trigger="Hold Recovery key (SARADC_VIN1) while powering on or short MASKROM pads" recovery_trigger="Hold Recovery key (SARADC_VIN1) during boot for Loader/DFU mode" reset_trigger="On-board Reset button" />
+    <dkms_packages>
+      <item>aic8800-sdio-dkms (via radxa-aic8800 extension)</item>
+      <item>camera-engine-rkaiq-rk3588</item>
+      <item>usbdevice-gadget-rk</item>
+      <item>fcs960k-aic-bluez</item>
+    </dkms_packages>
+  </system_traits>
+</board>

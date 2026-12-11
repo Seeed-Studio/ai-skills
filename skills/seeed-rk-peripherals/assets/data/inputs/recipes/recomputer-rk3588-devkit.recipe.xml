@@ -1,0 +1,454 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<recipe schema_version="2.0.0">
+  <board_recipe id="recomputer-rk3588-devkit"
+                revision="v1.11"
+                commercial_name="reComputer RK3588 DevKit"
+                vendor="seeed"
+                soc_ref="rk3588"
+                soc_refdes="U16">
+    <aliases>
+      <alias>rk3588-recomputer-devkit</alias>
+      <alias>reComputer RK3588 DevKit</alias>
+      <alias>Seeed Studio Recomputer rk3588 Devkit</alias>
+    </aliases>
+    <schematic_input path="schematics/recomputer-rk3588-devkit-v1.11.sch.xml"/>
+    <upstream_sources>
+      <dts vendor_dts="linux-rockchip/arch/arm64/boot/dts/rockchip/rk3588-recomputer-rk3588-devkit.dts"
+           cam_dtsi_path="linux-rockchip/arch/arm64/boot/dts/rockchip/recomputer-rk3588-devkit-cam.dtsi"
+           edge_dts="armbian-build/patch/kernel/archive/rockchip64-7.4/dt/rk3588-recomputer-devkit.dts"
+           vendor_overlay_glob="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/*.dts"
+           edge_overlay_glob="armbian-build/patch/kernel/archive/rockchip64-7.4/overlay/*.dtso"/>
+      <armbian board_conf="armbian-build/config/boards/recomputer-rk3588-devkit.conf"
+               family_conf="armbian-build/config/sources/families/rockchip-rk3588.conf"
+               common_inc="armbian-build/config/sources/vendors/seeed-studio/recomputer-rk35xx-common.inc"
+               boot_script="armbian-build/config/bootscripts/boot-seeed-rk35xx.cmd"
+               vendor_kernel_series="6.1-vendor-rk35xx"
+               edge_kernel_series="7.x-edge-rockchip64"/>
+    </upstream_sources>
+    <connectors>
+      <connector_spec id="j2-40pin" class="pin_header" label="40-Pin GPIO Header" silkscreen="J2"
+                      refdes="J2" pin_count="40" extract_pins="true" pitch_mm="2.54" nominal_mv="3300">
+        <interfaces>
+          <interface>gpio</interface>
+          <interface>i2c</interface>
+          <interface>spi</interface>
+          <interface>uart</interface>
+          <interface>pwm</interface>
+        </interfaces>
+        <power_rail_refs>
+          <ref_item ref="vcc3v3-ext"/>
+          <ref_item ref="vcc5v0-sys"/>
+        </power_rail_refs>
+        <controller_refs>
+          <controller_item ref="i2c3"/>
+          <controller_item ref="i2c6"/>
+          <controller_item ref="spi1"/>
+          <controller_item ref="uart2"/>
+          <controller_item ref="uart4"/>
+          <controller_item ref="pwm0"/>
+          <controller_item ref="pwm1"/>
+          <controller_item ref="pwm14"/>
+          <controller_item ref="pwm15"/>
+        </controller_refs>
+      </connector_spec>
+      <connector_spec id="j9-fan" class="pin_header" label="Cooling Fan Header" silkscreen="J9"
+                      refdes="J9" pin_count="4" extract_pins="true" pitch_mm="1.25" nominal_mv="5000">
+        <interfaces>
+          <interface>fan</interface>
+          <interface>pwm</interface>
+        </interfaces>
+        <controller_refs>
+          <controller_item ref="pwm2"/>
+          <controller_item ref="gpio3"/>
+        </controller_refs>
+      </connector_spec>
+      <connector_spec id="j4-rtc-bat" class="pin_header" label="RTC Battery Header" silkscreen="J4"
+                      refdes="J4" pin_count="2" extract_pins="true" pitch_mm="1.25" nominal_mv="3000">
+        <interfaces>
+          <interface>rtc</interface>
+        </interfaces>
+      </connector_spec>
+      <connector_spec id="j25-dc12v-aux" class="pin_header" label="12V Auxiliary Power Header" silkscreen="J25"
+                      refdes="J25" pin_count="4" extract_pins="true" pitch_mm="1.25" nominal_mv="12000">
+        <interfaces/>
+      </connector_spec>
+      <connector_spec id="j7-poe-power" class="pin_header" label="PoE Power Header (4-pair)" silkscreen="J7"
+                      refdes="J7" pin_count="8" extract_pins="true" pitch_mm="2.54" nominal_mv="12000">
+        <interfaces>
+          <interface>ethernet</interface>
+        </interfaces>
+      </connector_spec>
+      <connector_spec id="j12-poe-in" class="pin_header" label="PoE PD Power Input Header" silkscreen="J12"
+                      refdes="J12" pin_count="6" extract_pins="true" pitch_mm="2.54" nominal_mv="12000">
+        <interfaces>
+          <interface>ethernet</interface>
+        </interfaces>
+      </connector_spec>
+      <connector_spec id="j8-csi0" class="fpc_ribbon" label="MIPI CSI0 Camera Connector" silkscreen="J8"
+                      refdes="J8" pin_count="22" extract_pins="true" pitch_mm="0.5" nominal_mv="3300">
+        <interfaces>
+          <interface>mipi_csi</interface>
+          <interface>i2c</interface>
+        </interfaces>
+        <power_rail_refs>
+          <ref_item ref="vcc3v3-ext"/>
+        </power_rail_refs>
+        <pipeline_refs>
+          <pipeline_ref_item ref="pipe-csi0-dphy0"/>
+        </pipeline_refs>
+        <controller_refs>
+          <controller_item ref="csi2-dphy0"/>
+          <controller_item ref="i2c3"/>
+        </controller_refs>
+        <fpc_meta lanes="4-lane" i2c_controller_ref="i2c3" clock_ref="clk-cam-24m"/>
+        <control_signals>
+          <signal name="CSI0_IO1" role="pwdn" active_state="high" soc_pad="GPIO3_B0"/>
+          <signal name="CSI0_IO2" role="reset" active_state="high" soc_pad="GPIO3_B4"/>
+        </control_signals>
+      </connector_spec>
+      <connector_spec id="j3-csi1" class="fpc_ribbon" label="MIPI CSI1 Camera Connector" silkscreen="J3"
+                      refdes="J3" pin_count="22" extract_pins="true" pitch_mm="0.5" nominal_mv="3300">
+        <interfaces>
+          <interface>mipi_csi</interface>
+          <interface>i2c</interface>
+        </interfaces>
+        <power_rail_refs>
+          <ref_item ref="vcc3v3-ext"/>
+        </power_rail_refs>
+        <pipeline_refs>
+          <pipeline_ref_item ref="pipe-csi1-dphy3"/>
+        </pipeline_refs>
+        <controller_refs>
+          <controller_item ref="csi2-dphy1"/>
+          <controller_item ref="i2c6"/>
+        </controller_refs>
+        <fpc_meta lanes="4-lane" i2c_controller_ref="i2c6" clock_ref="clk-cam-24m-1"/>
+        <control_signals>
+          <signal name="CSI1_IO1" role="pwdn" active_state="high" soc_pad="GPIO2_B6"/>
+          <signal name="CSI1_IO2" role="reset" active_state="high" soc_pad="GPIO0_B7"/>
+        </control_signals>
+      </connector_spec>
+      <connector_spec id="j10-dsi" class="fpc_ribbon" label="MIPI DSI Display Connector" silkscreen="J10"
+                      refdes="J10" pin_count="22" extract_pins="true" pitch_mm="0.5" nominal_mv="3300">
+        <interfaces>
+          <interface>mipi_dsi</interface>
+          <interface>i2c</interface>
+        </interfaces>
+        <power_rail_refs>
+          <ref_item ref="vcc3v3-ext"/>
+        </power_rail_refs>
+        <pipeline_refs>
+          <pipeline_ref_item ref="pipe-dsi0"/>
+        </pipeline_refs>
+        <controller_refs>
+          <controller_item ref="dsi0"/>
+          <controller_item ref="i2c4"/>
+        </controller_refs>
+        <fpc_meta lanes="4-lane" i2c_controller_ref="i2c4"/>
+      </connector_spec>
+      <connector_spec id="j11-m2-nvme-x4" class="expansion_slot" label="M.2 Key M PCIe Gen3 x4 NVMe Slot" silkscreen="J11"
+                      refdes="J11" nominal_mv="3300" form_factor="M.2 Key M 2280" max_capability="PCIe Gen3 x4">
+        <interfaces>
+          <interface>pcie</interface>
+        </interfaces>
+        <power_rail_refs>
+          <ref_item ref="vcc3v3-pcie30-ssd"/>
+          <ref_item ref="vcc3v3-pcie-clk"/>
+        </power_rail_refs>
+        <pipeline_refs>
+          <pipeline_ref_item ref="pipe-pcie3x4"/>
+        </pipeline_refs>
+        <controller_refs>
+          <controller_item ref="pcie3x4"/>
+        </controller_refs>
+        <slot_meta>
+          <bus interface="pcie" controller_ref="pcie3x4" lanes="x4"/>
+        </slot_meta>
+      </connector_spec>
+      <connector_spec id="j13-m2-nvme-x1" class="expansion_slot" label="M.2 Key M PCIe Gen2 x1 NVMe Slot" silkscreen="J13"
+                      refdes="J13" nominal_mv="3300" form_factor="M.2 Key M 2280" max_capability="PCIe Gen2 x1">
+        <interfaces>
+          <interface>pcie</interface>
+        </interfaces>
+        <power_rail_refs>
+          <ref_item ref="vcc3v3-pcie30-ssd"/>
+          <ref_item ref="vcc3v3-pcie-clk"/>
+        </power_rail_refs>
+        <pipeline_refs>
+          <pipeline_ref_item ref="pipe-pcie2x1l1"/>
+        </pipeline_refs>
+        <controller_refs>
+          <controller_item ref="pcie2x1l1"/>
+        </controller_refs>
+        <slot_meta>
+          <bus interface="pcie" controller_ref="pcie2x1l1" lanes="x1"/>
+        </slot_meta>
+      </connector_spec>
+      <connector_spec id="j23-mpcie" class="expansion_slot" label="Mini PCIe / HaLow / LoRaWAN / LTE Slot" silkscreen="J23"
+                      refdes="J23" pin_count="52" extract_pins="true" nominal_mv="3300" sim_slot="true"
+                      form_factor="Full-size Mini PCIe" max_capability="USB 2.0 + SPI1 + I2C6">
+        <interfaces>
+          <interface>usb</interface>
+          <interface>spi</interface>
+          <interface>i2c</interface>
+          <interface>gpio</interface>
+        </interfaces>
+        <prerequisite_refs>
+          <ref_item ref="bridge-mpcie-i2c"/>
+        </prerequisite_refs>
+        <controller_refs>
+          <controller_item ref="spi1"/>
+          <controller_item ref="i2c6"/>
+          <controller_item ref="usb-host1-ehci"/>
+        </controller_refs>
+        <slot_meta>
+          <bus interface="usb" controller_ref="usb-host1-ehci"/>
+          <bus interface="spi" controller_ref="spi1"/>
+          <bus interface="i2c" controller_ref="i2c6"/>
+        </slot_meta>
+      </connector_spec>
+      <connector_spec id="j21-microsd" class="expansion_slot" label="microSD Card Slot" silkscreen="J21"
+                      refdes="J21" nominal_mv="3300" form_factor="microSD">
+        <interfaces>
+          <interface>storage</interface>
+        </interfaces>
+        <power_rail_refs>
+          <ref_item ref="sdmmc-pwr"/>
+          <ref_item ref="vccio-sd-s0"/>
+        </power_rail_refs>
+        <controller_refs>
+          <controller_item ref="sdmmc"/>
+        </controller_refs>
+      </connector_spec>
+      <connector_spec id="j24-sim" class="expansion_slot" label="Nano SIM Card Slot (paired with J23 Mini PCIe)" silkscreen="J24"
+                      refdes="J24" nominal_mv="1800" sim_slot="true" form_factor="Nano SIM">
+        <interfaces/>
+      </connector_spec>
+      <connector_spec id="j5-usbc-otg" class="standard_port" label="USB-C OTG + DisplayPort Port" silkscreen="J5"
+                      refdes="J5" nominal_mv="5000">
+        <interfaces>
+          <interface>usb</interface>
+          <interface>dp</interface>
+        </interfaces>
+        <power_rail_refs>
+          <ref_item ref="vcc5v0-typec"/>
+        </power_rail_refs>
+        <pipeline_refs>
+          <pipeline_ref_item ref="pipe-usb0-otg"/>
+          <pipeline_ref_item ref="pipe-dp0-typec"/>
+        </pipeline_refs>
+        <controller_refs>
+          <controller_item ref="usb0"/>
+          <controller_item ref="dp0"/>
+        </controller_refs>
+      </connector_spec>
+      <connector_spec id="j19-usb3-stack-a" class="standard_port" label="USB 3.0 Dual Type-A Stack A" silkscreen="J19"
+                      refdes="J19" nominal_mv="5000">
+        <interfaces>
+          <interface>usb</interface>
+        </interfaces>
+        <power_rail_refs>
+          <ref_item ref="vcc5v0-usb-eth"/>
+        </power_rail_refs>
+        <pipeline_refs>
+          <pipeline_ref_item ref="pipe-usb1-host"/>
+        </pipeline_refs>
+        <controller_refs>
+          <controller_item ref="usb1"/>
+        </controller_refs>
+      </connector_spec>
+      <connector_spec id="j20-usb3-stack-b" class="standard_port" label="USB 3.0 Dual Type-A Stack B" silkscreen="J20"
+                      refdes="J20" nominal_mv="5000">
+        <interfaces>
+          <interface>usb</interface>
+        </interfaces>
+        <power_rail_refs>
+          <ref_item ref="vcc5v0-usb-eth"/>
+        </power_rail_refs>
+        <controller_refs>
+          <controller_item ref="usb-host1-ehci"/>
+        </controller_refs>
+      </connector_spec>
+      <connector_spec id="j15-hdmi0-tx" class="standard_port" label="HDMI0 TX Port" silkscreen="J15"
+                      refdes="J15" nominal_mv="5000">
+        <interfaces>
+          <interface>hdmi</interface>
+          <interface>audio</interface>
+        </interfaces>
+        <pipeline_refs>
+          <pipeline_ref_item ref="pipe-hdmi0-tx"/>
+        </pipeline_refs>
+        <controller_refs>
+          <controller_item ref="hdmi0"/>
+          <controller_item ref="i2s5"/>
+        </controller_refs>
+      </connector_spec>
+      <connector_spec id="j14-hdmi1-tx" class="standard_port" label="HDMI1 TX Port" silkscreen="J14"
+                      refdes="J14" nominal_mv="5000">
+        <interfaces>
+          <interface>hdmi</interface>
+          <interface>audio</interface>
+        </interfaces>
+        <pipeline_refs>
+          <pipeline_ref_item ref="pipe-hdmi1-tx"/>
+        </pipeline_refs>
+        <controller_refs>
+          <controller_item ref="hdmi1"/>
+          <controller_item ref="i2s6"/>
+        </controller_refs>
+      </connector_spec>
+      <connector_spec id="j16-hdmi-rx" class="standard_port" label="HDMI RX Input Port" silkscreen="J16"
+                      refdes="J16" nominal_mv="5000">
+        <interfaces>
+          <interface>hdmi</interface>
+          <interface>audio</interface>
+        </interfaces>
+        <pipeline_refs>
+          <pipeline_ref_item ref="pipe-hdmirx"/>
+        </pipeline_refs>
+        <controller_refs>
+          <controller_item ref="hdmirx"/>
+          <controller_item ref="i2s7"/>
+        </controller_refs>
+      </connector_spec>
+      <connector_spec id="j17-eth0-2p5g" class="standard_port" label="2.5G Ethernet Port 0 (ETH0)" silkscreen="J17"
+                      refdes="J17" nominal_mv="3300">
+        <interfaces>
+          <interface>ethernet</interface>
+        </interfaces>
+        <power_rail_refs>
+          <ref_item ref="vcc5v0-usb-eth"/>
+        </power_rail_refs>
+        <pipeline_refs>
+          <pipeline_ref_item ref="pipe-pcie2x1l2"/>
+        </pipeline_refs>
+        <controller_refs>
+          <controller_item ref="pcie2x1l2"/>
+        </controller_refs>
+      </connector_spec>
+      <connector_spec id="j17-eth1-2p5g" class="standard_port" label="2.5G Ethernet Port 1 (ETH1)" silkscreen="J17"
+                      refdes="J17" nominal_mv="3300">
+        <interfaces>
+          <interface>ethernet</interface>
+        </interfaces>
+        <power_rail_refs>
+          <ref_item ref="vcc5v0-usb-eth"/>
+        </power_rail_refs>
+        <pipeline_refs>
+          <pipeline_ref_item ref="pipe-pcie2x1l0"/>
+        </pipeline_refs>
+        <controller_refs>
+          <controller_item ref="pcie2x1l0"/>
+        </controller_refs>
+      </connector_spec>
+      <connector_spec id="j6-audio-jack" class="standard_port" label="3.5mm Audio Codec Jack" silkscreen="J6"
+                      refdes="J6" nominal_mv="3300">
+        <interfaces>
+          <interface>audio</interface>
+          <interface>i2s</interface>
+        </interfaces>
+        <controller_refs>
+          <controller_item ref="i2s0"/>
+          <controller_item ref="i2c7"/>
+        </controller_refs>
+      </connector_spec>
+    </connectors>
+    <internal_module_bindings>
+      <module_bind id="gpu" soc_module_ref="gpu" interface="gpu" vendor_dt_label="&amp;gpu" edge_dt_label="&amp;gpu"/>
+      <module_bind id="rknpu" soc_module_ref="rknpu" interface="npu" vendor_dt_label="&amp;rknpu" edge_dt_label="&amp;rknn_core_0"/>
+      <module_bind id="vop" soc_module_ref="vop" interface="display" vendor_dt_label="&amp;vop" edge_dt_label="&amp;vop"/>
+      <module_bind id="rkvdec0" soc_module_ref="rkvdec0" interface="video_codec" vendor_dt_label="&amp;rkvdec0" edge_dt_label="&amp;rkvdec0"/>
+      <module_bind id="rkvdec1" soc_module_ref="rkvdec1" interface="video_codec" vendor_dt_label="&amp;rkvdec1" edge_dt_label="&amp;rkvdec1"/>
+      <module_bind id="rkvenc0" soc_module_ref="rkvenc0" interface="video_codec" vendor_dt_label="&amp;rkvenc0" edge_dt_label="&amp;rkvenc0"/>
+      <module_bind id="rkvenc1" soc_module_ref="rkvenc1" interface="video_codec" vendor_dt_label="&amp;rkvenc1" edge_dt_label="&amp;rkvenc1"/>
+      <module_bind id="rga3-core0" soc_module_ref="rga3-core0" interface="rga" vendor_dt_label="&amp;rga3_core0" edge_dt_label="&amp;rga3_core0"/>
+      <module_bind id="rga3-core1" soc_module_ref="rga3-core1" interface="rga" vendor_dt_label="&amp;rga3_core1" edge_dt_label="&amp;rga3_core1"/>
+      <module_bind id="rga2" soc_module_ref="rga2" interface="rga" vendor_dt_label="&amp;rga2" edge_dt_label="&amp;rga2"/>
+    </internal_module_bindings>
+    <occupied_specs>
+      <item id="occ-pmic-rk806" controller_ref="spi2" interface="spi" device="RK806-1 PMIC" init_role="power_rail" vendor_dt_label="&amp;rk806single"/>
+      <item id="occ-reg-cpu-big0" controller_ref="i2c0" interface="i2c" address="0x42" device="RK8602 CPU Big0 Buck" init_role="power_rail" vendor_dt_label="&amp;vdd_cpu_big0_mem_s0" edge_dt_label="&amp;vdd_cpu_big0_s0"/>
+      <item id="occ-reg-cpu-big1" controller_ref="i2c0" interface="i2c" address="0x43" device="RK8603 CPU Big1 Buck" init_role="power_rail" vendor_dt_label="&amp;vdd_cpu_big1_mem_s0" edge_dt_label="&amp;vdd_cpu_big1_s0"/>
+      <item id="occ-reg-npu" controller_ref="i2c1" interface="i2c" address="0x42" device="RK8602 NPU Buck" init_role="power_rail" vendor_dt_label="&amp;vdd_npu_mem_s0" edge_dt_label="&amp;vdd_npu_s0"/>
+      <item id="occ-eeprom-at24c256" controller_ref="i2c4" interface="i2c" address="0x57" device="AT24C256C EEPROM" init_role="other" vendor_dt_label="&amp;eeprom"/>
+      <item id="occ-rtc-pcf8563" controller_ref="i2c6" interface="i2c" address="0x51" device="PCF8563T RTC" init_role="other" vendor_dt_label="&amp;pcf8563" edge_dt_label="&amp;pcf8563"/>
+      <item id="occ-pd-aw35615" controller_ref="i2c6" interface="i2c" address="0x22" device="AW35615QNR USB-C PD" init_role="typec_pd_mux" vendor_dt_label="&amp;usbc0" edge_dt_label="&amp;usbc0"/>
+      <item id="occ-codec-es8311" controller_ref="i2c7" interface="i2c" address="0x18" device="ES8311 Audio Codec" init_role="other" vendor_dt_label="&amp;es8311" edge_dt_label="&amp;es8311"/>
+      <item id="occ-wifi-fcs960k" controller_ref="sdio" interface="sdio" device="FCS960KAAMD WiFi6/BT5.4" init_role="power_sequence" vendor_dt_label="&amp;sdio" edge_dt_label="&amp;sdio"/>
+    </occupied_specs>
+    <control_specs>
+      <control id="ctrl-user-led-red" kind="led" label="User RGB LED Red" controller_ref="gpio3" gpio_or_node="user-led_red (GPIO3_A4)"/>
+      <control id="ctrl-user-led-green" kind="led" label="User RGB LED Green" controller_ref="gpio3" gpio_or_node="user-led_green (GPIO3_A6)"/>
+      <control id="ctrl-user-led-blue" kind="led" label="User RGB LED Blue (Heartbeat)" controller_ref="gpio3" gpio_or_node="user-led_blue (GPIO3_B1)"/>
+      <control id="ctrl-recovery-key" kind="key" label="Recovery / MASKROM ADC Key" controller_ref="saradc" gpio_or_node="SARADC_VIN1"/>
+      <control id="ctrl-pwm-fan" kind="fan" label="4-Pin PWM Cooling Fan" controller_ref="pwm2" vendor_dt_label="&amp;fan0" edge_dt_label="&amp;fan"/>
+    </control_specs>
+    <slot_allocation_specs>
+      <allocation pool="pcie30_lanes" slot="pcie3x4_slot" owner_target_ref="j11-m2-nvme-x4" owner_dt_label="&amp;pcie3x4" status="occupied"/>
+      <allocation pool="combphy0" slot="combphy0_ps" owner_target_ref="j17-eth0-2p5g" owner_dt_label="&amp;pcie2x1l2" status="occupied"/>
+      <allocation pool="combphy1" slot="combphy1_ps" owner_target_ref="j17-eth1-2p5g" owner_dt_label="&amp;pcie2x1l0" status="occupied"/>
+      <allocation pool="combphy2" slot="combphy2_psu" owner_target_ref="j13-m2-nvme-x1" owner_dt_label="&amp;pcie2x1l1" status="occupied"/>
+      <allocation pool="usbdp_phy0" slot="usbdp_phy0_dp" owner_target_ref="j5-usbc-otg" owner_dt_label="&amp;usbdp_phy0" status="occupied"/>
+      <allocation pool="usbdp_phy1" slot="usbdp_phy1_usb3" owner_target_ref="j19-usb3-stack-a" owner_dt_label="&amp;usbdp_phy1" status="occupied"/>
+      <allocation pool="spi1" slot="spi1_m0" owner_target_ref="j23-mpcie" owner_dt_label="&amp;spi1" status="shared"/>
+    </slot_allocation_specs>
+    <rail_specs>
+      <rail_bind id="vdd-cpu-big0-s0" category="dvfs" domain="VDD_CPU_BIG0_S0" pmic_ref="occ-reg-cpu-big0" vendor_dt_label="&amp;vdd_cpu_big0_mem_s0" edge_dt_label="&amp;vdd_cpu_big0_s0"/>
+      <rail_bind id="vdd-cpu-big1-s0" category="dvfs" domain="VDD_CPU_BIG1_S0" pmic_ref="occ-reg-cpu-big1" vendor_dt_label="&amp;vdd_cpu_big1_mem_s0" edge_dt_label="&amp;vdd_cpu_big1_s0"/>
+      <rail_bind id="vdd-cpu-lit-s0" category="dvfs" domain="VDD_CPU_LIT_S0" pmic_ref="occ-pmic-rk806" vendor_dt_label="&amp;vdd_cpu_lit_mem_s0" edge_dt_label="&amp;vdd_cpu_lit_s0"/>
+      <rail_bind id="vdd-gpu-s0" category="dvfs" domain="VDD_GPU_S0" pmic_ref="occ-pmic-rk806" vendor_dt_label="&amp;vdd_gpu_mem_s0" edge_dt_label="&amp;vdd_gpu_s0"/>
+      <rail_bind id="vdd-npu-s0" category="dvfs" domain="VDD_NPU_S0" pmic_ref="occ-reg-npu" vendor_dt_label="&amp;vdd_npu_mem_s0" edge_dt_label="&amp;vdd_npu_s0"/>
+      <rail_bind id="vdd-log-s0" category="dvfs" domain="VDD_LOG_S0" pmic_ref="occ-pmic-rk806" vendor_dt_label="&amp;vdd_log_s0" edge_dt_label="&amp;vdd_log_s0"/>
+      <rail_bind id="vcc5v0-sys" category="peripheral_switched" vendor_dt_label="&amp;vcc5v0_sys" edge_dt_label="&amp;vcc5v0_sys"/>
+      <rail_bind id="vcc-3v3-s3" category="peripheral_switched" pmic_ref="occ-pmic-rk806" vendor_dt_label="&amp;vcc_3v3_s3" edge_dt_label="&amp;vcc_3v3_s3"/>
+      <rail_bind id="vcc-3v3-s0" category="peripheral_switched" vendor_dt_label="&amp;vcc_3v3_s0" edge_dt_label="&amp;vcc_3v3_s0"/>
+      <rail_bind id="vcc-1v8-s3" category="peripheral_switched" pmic_ref="occ-pmic-rk806" vendor_dt_label="&amp;vcc_1v8_s3" edge_dt_label="&amp;vcc_1v8_s3"/>
+      <rail_bind id="vcc-1v8-s0" category="peripheral_switched" pmic_ref="occ-pmic-rk806" vendor_dt_label="&amp;vcc_1v8_s0" edge_dt_label="&amp;vcc_1v8_s0"/>
+      <rail_bind id="vcc3v3-ext" category="peripheral_switched" init_role="power_rail" vendor_dt_label="&amp;vcc3v3_ext" edge_dt_label="&amp;ext_3v3">
+        <shared_targets>
+          <ref_item ref="j2-40pin"/>
+          <ref_item ref="j8-csi0"/>
+          <ref_item ref="j3-csi1"/>
+          <ref_item ref="j10-dsi"/>
+        </shared_targets>
+      </rail_bind>
+      <rail_bind id="vcc3v3-pcie30-ssd" category="peripheral_switched" init_role="power_rail" vendor_dt_label="&amp;vcc3v3_pcie30_ssd" edge_dt_label="&amp;pcie_3v3">
+        <shared_targets>
+          <ref_item ref="j11-m2-nvme-x4"/>
+          <ref_item ref="j13-m2-nvme-x1"/>
+        </shared_targets>
+      </rail_bind>
+      <rail_bind id="vcc3v3-pcie-clk" category="peripheral_switched" init_role="clock_buffer" vendor_dt_label="&amp;vcc3v3_pcie_clk" edge_dt_label="&amp;vcc3v3_pcie_clk"/>
+      <rail_bind id="sdmmc-pwr" category="peripheral_switched" init_role="power_rail" vendor_dt_label="&amp;sdmmc_pwr" edge_dt_label="&amp;vcc3v3_sd_s0"/>
+      <rail_bind id="vccio-sd-s0" category="peripheral_switched" pmic_ref="occ-pmic-rk806" vendor_dt_label="&amp;vccio_sd_s0" edge_dt_label="&amp;vccio_sd_s0"/>
+      <rail_bind id="vcc5v0-typec" category="peripheral_switched" vendor_dt_label="&amp;vcc5v0_typec" edge_dt_label="&amp;vcc5v0_usb0"/>
+      <rail_bind id="vcc5v0-usb-eth" category="peripheral_switched" init_role="power_rail" vendor_dt_label="&amp;vcc5v0_usb_eth"/>
+    </rail_specs>
+    <clock_specs>
+      <clock_bind id="clk-cam-24m" kind="clock" freq_hz="24000000" init_role="clock_buffer" vendor_dt_label="&amp;clk_cam_24m"/>
+      <clock_bind id="clk-cam-24m-1" kind="clock" freq_hz="24000000" init_role="clock_buffer" vendor_dt_label="&amp;clk_cam_24m_1"/>
+      <clock_bind id="es8311-sound" kind="sound" init_role="other" controller_ref="i2s0" vendor_dt_label="&amp;es8311_sound" edge_dt_label="&amp;es8311_sound"/>
+    </clock_specs>
+    <bridge_specs>
+      <bridge_bind id="bridge-mpcie-i2c" init_role="bus_buffer_mux" device="TI TCA9801" part_ref="tca9801" controller_ref="i2c6"/>
+      <bridge_bind id="bridge-usbhub-power" init_role="power_rail" device="GL3523 USB 3.0 Hub Power Hog" controller_ref="gpio3" gpio_or_control="usb_hub30_en"/>
+      <bridge_bind id="bridge-usbhub-reset" init_role="reset_hog" device="GL3523 USB 3.0 Hub Reset Hog" controller_ref="gpio3" gpio_or_control="usb_hub30_reset_n"/>
+    </bridge_specs>
+    <physical_traits>
+      <eeprom_selector present="true" i2c_controller_ref="i2c4" address="0x57" board_code="00B0"/>
+      <hw_id method="saradc" channel_or_gpios="SARADC_VIN5 (ch5)"/>
+      <spi_nor present="true"/>
+      <storage_controllers>
+        <item>eMMC (sdhci)</item>
+        <item>SD (sdmmc)</item>
+        <item>SPI-NOR (sfc)</item>
+        <item>NVMe x4 (pcie3x4 M.2 Key M)</item>
+        <item>NVMe x1 (pcie2x1l1 M.2 Key M)</item>
+      </storage_controllers>
+      <watchdog topology="soc_internal" device="rockchip,rk3588-wdt" mmio="feaf0000" reset_persists_across_reboot="false" vendor_dt_label="&amp;wdt"/>
+      <recovery_controls maskrom_trigger="Hold Recovery key (SARADC_VIN1) while powering on or short MASKROM pads"
+                         recovery_trigger="Hold Recovery key (SARADC_VIN1) during boot for Loader/DFU mode"
+                         reset_trigger="On-board Reset button"/>
+    </physical_traits>
+  </board_recipe>
+</recipe>

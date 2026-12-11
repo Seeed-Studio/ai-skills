@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<part id="fcs960kaamd" schema_version="2.0.0" part_number="FCS960KAAMD" part_kind="wireless_module">
+  <datasheet pdf_file="FCS960KAAMD.pdf" title="Quectel FCS960K Wi-Fi 6 and Bluetooth 5.4 Module"/>
+  <electrical_limits vcc_min_mv="3000" vcc_max_mv="3600" vcca_min_mv="1700" vcca_max_mv="3600" max_output_current_ma="382">
+    <citations>
+      <citation attribute="vcc_min_mv" pdf_file="FCS960KAAMD.pdf" page="2">
+        <quote>VBAT：3.0~3.6 V，典型值3.3 V</quote>
+      </citation>
+      <citation attribute="vcc_max_mv" pdf_file="FCS960KAAMD.pdf" page="2">
+        <quote>VBAT：3.0~3.6 V，典型值3.3 V</quote>
+      </citation>
+      <citation attribute="vcca_min_mv" pdf_file="FCS960KAAMD.pdf" page="2">
+        <quote>VDD_IO：1.7~3.6 V，典型值1.8 V/ 3.3 V</quote>
+      </citation>
+      <citation attribute="vcca_max_mv" pdf_file="FCS960KAAMD.pdf" page="2">
+        <quote>VDD_IO：1.7~3.6 V，典型值1.8 V/ 3.3 V</quote>
+      </citation>
+      <citation attribute="max_output_current_ma" pdf_file="FCS960KAAMD.pdf" page="2">
+        <quote>发射模式下的最大耗流：381.56 mA @ VBAT</quote>
+      </citation>
+    </citations>
+  </electrical_limits>
+</part>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<part id="pcf8563t" schema_version="2.0.0" part_number="PCF8563T" part_kind="rtc">
+  <datasheet pdf_file="PCF8563.pdf" title="PCF8563 Real-Time Clock/Calendar"/>
+  <electrical_limits vcc_min_mv="1800" vcc_max_mv="5500" max_i2c_khz="400">
+    <citations>
+      <citation attribute="vcc_min_mv" pdf_file="PCF8563.pdf" page="3">
+        <quote>• 400 kHz two-wire I2C-bus interface (at VDD = 1.8 V to 5.5 V)</quote>
+      </citation>
+      <citation attribute="vcc_max_mv" pdf_file="PCF8563.pdf" page="3">
+        <quote>• 400 kHz two-wire I2C-bus interface (at VDD = 1.8 V to 5.5 V)</quote>
+      </citation>
+      <citation attribute="max_i2c_khz" pdf_file="PCF8563.pdf" page="3">
+        <quote>• 400 kHz two-wire I2C-bus interface (at VDD = 1.8 V to 5.5 V)</quote>
+      </citation>
+    </citations>
+  </electrical_limits>
+</part>

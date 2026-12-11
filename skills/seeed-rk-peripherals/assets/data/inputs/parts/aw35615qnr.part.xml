@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<part id="aw35615qnr" schema_version="2.0.0" part_number="AW35615QNR" part_kind="typec_pd">
+  <datasheet pdf_file="DS_AW35615QNR_EN_V1.3.pdf" title="AW35615 Type-C Controller with USB Power Delivery"/>
+  <electrical_limits vcc_min_mv="2700" vcc_max_mv="5500" max_i2c_khz="1000">
+    <citations>
+      <citation attribute="vcc_min_mv" pdf_file="DS_AW35615QNR_EN_V1.3.pdf" page="7">
+        <quote>Supply voltage range 
+VDD 
+2.7 
+3.3 
+5.5 
+V</quote>
+      </citation>
+      <citation attribute="vcc_max_mv" pdf_file="DS_AW35615QNR_EN_V1.3.pdf" page="7">
+        <quote>Supply voltage range 
+VDD 
+2.7 
+3.3 
+5.5 
+V</quote>
+      </citation>
+      <citation attribute="max_i2c_khz" pdf_file="DS_AW35615QNR_EN_V1.3.pdf" page="19">
+        <quote>The frequency supported by the I2C is 400 kHz and 1 MHz.</quote>
+      </citation>
+    </citations>
+  </electrical_limits>
+</part>

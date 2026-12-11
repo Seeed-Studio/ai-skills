@@ -1,0 +1,1225 @@
+<?xml version='1.0' encoding='utf-8'?>
+<soc id="rk3576" schema_version="2.0.0" name="Rockchip RK3576" boot_soc="rk3576">
+  <sources>
+    <source kind="dts" path_or_url="linux-rockchip/arch/arm64/boot/dts/rockchip/rk3576.dtsi" locator="vendor base_dtsi" />
+    <source kind="dts" path_or_url="linux-rockchip/arch/arm64/boot/dts/rockchip/rk3576-pinctrl.dtsi" locator="vendor pinctrl_dtsi" />
+    <source kind="datasheet" path_or_url="hardware/datasheets/RK3576 datasheet V1.5.pdf" locator="SoC IO domains" />
+  </sources>
+  <controllers>
+    <controller id="gpio0" type="gpio" mmio="27320000.gpio" dt_label="&amp;gpio0" compatible="rockchip,gpio-bank" bus_hint="gpiochip0" />
+    <controller id="gpio1" type="gpio" mmio="2ae10000.gpio" dt_label="&amp;gpio1" compatible="rockchip,gpio-bank" bus_hint="gpiochip1" />
+    <controller id="gpio2" type="gpio" mmio="2ae20000.gpio" dt_label="&amp;gpio2" compatible="rockchip,gpio-bank" bus_hint="gpiochip2" />
+    <controller id="gpio3" type="gpio" mmio="2ae30000.gpio" dt_label="&amp;gpio3" compatible="rockchip,gpio-bank" bus_hint="gpiochip3" />
+    <controller id="gpio4" type="gpio" mmio="2ae40000.gpio" dt_label="&amp;gpio4" compatible="rockchip,gpio-bank" bus_hint="gpiochip4" />
+    <controller id="i2c0" type="i2c" mmio="27300000.i2c" dt_label="&amp;i2c0" compatible="rockchip,rk3576-i2c" bus_hint="i2c-0" default_pinctrl="&amp;i2c0m0_xfer" />
+    <controller id="i2c1" type="i2c" mmio="2ac40000.i2c" dt_label="&amp;i2c1" compatible="rockchip,rk3576-i2c" bus_hint="i2c-1" default_pinctrl="&amp;i2c1m0_xfer" />
+    <controller id="i2c2" type="i2c" mmio="2ac50000.i2c" dt_label="&amp;i2c2" compatible="rockchip,rk3576-i2c" bus_hint="i2c-2" default_pinctrl="&amp;i2c2m0_xfer" />
+    <controller id="i2c3" type="i2c" mmio="2ac60000.i2c" dt_label="&amp;i2c3" compatible="rockchip,rk3576-i2c" bus_hint="i2c-3" default_pinctrl="&amp;i2c3m0_xfer" />
+    <controller id="i2c4" type="i2c" mmio="2ac70000.i2c" dt_label="&amp;i2c4" compatible="rockchip,rk3576-i2c" bus_hint="i2c-4" default_pinctrl="&amp;i2c4m0_xfer" />
+    <controller id="i2c5" type="i2c" mmio="2ac80000.i2c" dt_label="&amp;i2c5" compatible="rockchip,rk3576-i2c" bus_hint="i2c-5" default_pinctrl="&amp;i2c5m0_xfer" />
+    <controller id="i2c6" type="i2c" mmio="2ac90000.i2c" dt_label="&amp;i2c6" compatible="rockchip,rk3576-i2c" bus_hint="i2c-6" default_pinctrl="&amp;i2c6m0_xfer" />
+    <controller id="i2c7" type="i2c" mmio="2aca0000.i2c" dt_label="&amp;i2c7" compatible="rockchip,rk3576-i2c" bus_hint="i2c-7" default_pinctrl="&amp;i2c7m0_xfer" />
+    <controller id="i2c8" type="i2c" mmio="2acb0000.i2c" dt_label="&amp;i2c8" compatible="rockchip,rk3576-i2c" bus_hint="i2c-8" default_pinctrl="&amp;i2c8m0_xfer" />
+    <controller id="i2c9" type="i2c" mmio="2ae80000.i2c" dt_label="&amp;i2c9" compatible="rockchip,rk3576-i2c" bus_hint="i2c-9" default_pinctrl="&amp;i2c9m0_xfer" />
+    <controller id="spi0" type="spi" mmio="2acf0000.spi" dt_label="&amp;spi0" compatible="rockchip,rk3066-spi" bus_hint="spi0" dma="yes" default_pinctrl="&amp;spi0m0_csn0 &amp;spi0m0_csn1 &amp;spi0m0_pins" />
+    <controller id="spi1" type="spi" mmio="2ad00000.spi" dt_label="&amp;spi1" compatible="rockchip,rk3066-spi" bus_hint="spi1" dma="yes" default_pinctrl="&amp;spi1m0_csn0 &amp;spi1m0_csn1 &amp;spi1m0_pins" />
+    <controller id="spi2" type="spi" mmio="2ad10000.spi" dt_label="&amp;spi2" compatible="rockchip,rk3066-spi" bus_hint="spi2" dma="yes" default_pinctrl="&amp;spi2m0_csn0 &amp;spi2m0_csn1 &amp;spi2m0_pins" />
+    <controller id="spi3" type="spi" mmio="2ad20000.spi" dt_label="&amp;spi3" compatible="rockchip,rk3066-spi" bus_hint="spi3" dma="yes" default_pinctrl="&amp;spi3m0_csn0 &amp;spi3m0_csn1 &amp;spi3m0_pins" />
+    <controller id="spi4" type="spi" mmio="2ad30000.spi" dt_label="&amp;spi4" compatible="rockchip,rk3066-spi" bus_hint="spi4" dma="yes" default_pinctrl="&amp;spi4m0_csn0 &amp;spi4m0_csn1 &amp;spi4m0_pins" />
+    <controller id="fspi0" type="storage" mmio="2a340000.spi" dt_label="&amp;sfc0" compatible="rockchip,sfc" bus_hint="spi-nor /dev/mtd0" />
+    <controller id="uart0" type="uart" mmio="2ad40000.serial" dt_label="&amp;uart0" compatible="rockchip,rk3576-uart" bus_hint="ttyFIQ0 (vendor) / ttyS0 (edge)" dma="yes" default_pinctrl="&amp;uart0m0_xfer" />
+    <controller id="uart1" type="uart" mmio="27310000.serial" dt_label="&amp;uart1" compatible="rockchip,rk3576-uart" bus_hint="ttyS1" dma="yes" default_pinctrl="&amp;uart1m0_xfer" />
+    <controller id="uart2" type="uart" mmio="2ad50000.serial" dt_label="&amp;uart2" compatible="rockchip,rk3576-uart" bus_hint="ttyS2" dma="yes" default_pinctrl="&amp;uart2m0_xfer" />
+    <controller id="uart3" type="uart" mmio="2ad60000.serial" dt_label="&amp;uart3" compatible="rockchip,rk3576-uart" bus_hint="ttyS3" dma="yes" default_pinctrl="&amp;uart3m0_xfer" />
+    <controller id="uart4" type="uart" mmio="2ad70000.serial" dt_label="&amp;uart4" compatible="rockchip,rk3576-uart" bus_hint="ttyS4" dma="yes" default_pinctrl="&amp;uart4m0_xfer" />
+    <controller id="uart5" type="uart" mmio="2ad80000.serial" dt_label="&amp;uart5" compatible="rockchip,rk3576-uart" bus_hint="ttyS5" dma="yes" default_pinctrl="&amp;uart5m0_xfer" />
+    <controller id="uart6" type="uart" mmio="2ad90000.serial" dt_label="&amp;uart6" compatible="rockchip,rk3576-uart" bus_hint="ttyS6" dma="yes" default_pinctrl="&amp;uart6m0_xfer" />
+    <controller id="uart7" type="uart" mmio="2ada0000.serial" dt_label="&amp;uart7" compatible="rockchip,rk3576-uart" bus_hint="ttyS7" dma="yes" default_pinctrl="&amp;uart7m0_xfer" />
+    <controller id="uart8" type="uart" mmio="2adb0000.serial" dt_label="&amp;uart8" compatible="rockchip,rk3576-uart" bus_hint="ttyS8" dma="yes" default_pinctrl="&amp;uart8m0_xfer" />
+    <controller id="uart9" type="uart" mmio="2adc0000.serial" dt_label="&amp;uart9" compatible="rockchip,rk3576-uart" bus_hint="ttyS9" dma="yes" default_pinctrl="&amp;uart9m0_xfer" />
+    <controller id="uart10" type="uart" mmio="2afc0000.serial" dt_label="&amp;uart10" compatible="rockchip,rk3576-uart" bus_hint="ttyS10" dma="yes" default_pinctrl="&amp;uart10m0_xfer" />
+    <controller id="uart11" type="uart" mmio="2afd0000.serial" dt_label="&amp;uart11" compatible="rockchip,rk3576-uart" bus_hint="ttyS11" dma="yes" default_pinctrl="&amp;uart11m0_xfer" />
+    <controller id="can0" type="can" mmio="2ac00000.can" dt_label="&amp;can0" compatible="rockchip,rk3576-can" bus_hint="can0" />
+    <controller id="can1" type="can" mmio="2ac10000.can" dt_label="&amp;can1" compatible="rockchip,rk3576-can" bus_hint="can1" />
+    <controller id="pwm0-ch0" type="pwm" mmio="27330000.pwm" dt_label="&amp;pwm0_2ch_0" compatible="rockchip,rk3576-pwm" bus_hint="pwmchip0" default_pinctrl="&amp;pwm0m0_ch0" />
+    <controller id="pwm0-ch1" type="pwm" mmio="27331000.pwm" dt_label="&amp;pwm0_2ch_1" compatible="rockchip,rk3576-pwm" default_pinctrl="&amp;pwm0m0_ch1" />
+    <controller id="pwm1-ch0" type="pwm" mmio="2add0000.pwm" dt_label="&amp;pwm1_6ch_0" compatible="rockchip,rk3576-pwm" default_pinctrl="&amp;pwm1m0_ch0" />
+    <controller id="pwm1-ch1" type="pwm" mmio="2add1000.pwm" dt_label="&amp;pwm1_6ch_1" compatible="rockchip,rk3576-pwm" default_pinctrl="&amp;pwm1m0_ch1" />
+    <controller id="pwm1-ch2" type="pwm" mmio="2add2000.pwm" dt_label="&amp;pwm1_6ch_2" compatible="rockchip,rk3576-pwm" default_pinctrl="&amp;pwm1m0_ch2" />
+    <controller id="pwm1-ch3" type="pwm" mmio="2add3000.pwm" dt_label="&amp;pwm1_6ch_3" compatible="rockchip,rk3576-pwm" default_pinctrl="&amp;pwm1m0_ch3" />
+    <controller id="pwm1-ch4" type="pwm" mmio="2add4000.pwm" dt_label="&amp;pwm1_6ch_4" compatible="rockchip,rk3576-pwm" default_pinctrl="&amp;pwm1m0_ch4" />
+    <controller id="pwm1-ch5" type="pwm" mmio="2add5000.pwm" dt_label="&amp;pwm1_6ch_5" compatible="rockchip,rk3576-pwm" default_pinctrl="&amp;pwm1m0_ch5" />
+    <controller id="pwm2-ch0" type="pwm" mmio="2ade0000.pwm" dt_label="&amp;pwm2_8ch_0" compatible="rockchip,rk3576-pwm" default_pinctrl="&amp;pwm2m0_ch0" />
+    <controller id="pwm2-ch1" type="pwm" mmio="2ade1000.pwm" dt_label="&amp;pwm2_8ch_1" compatible="rockchip,rk3576-pwm" default_pinctrl="&amp;pwm2m0_ch1" />
+    <controller id="pwm2-ch2" type="pwm" mmio="2ade2000.pwm" dt_label="&amp;pwm2_8ch_2" compatible="rockchip,rk3576-pwm" default_pinctrl="&amp;pwm2m0_ch2" />
+    <controller id="pwm2-ch3" type="pwm" mmio="2ade3000.pwm" dt_label="&amp;pwm2_8ch_3" compatible="rockchip,rk3576-pwm" default_pinctrl="&amp;pwm2m0_ch3" />
+    <controller id="pwm2-ch4" type="pwm" mmio="2ade4000.pwm" dt_label="&amp;pwm2_8ch_4" compatible="rockchip,rk3576-pwm" default_pinctrl="&amp;pwm2m0_ch4" />
+    <controller id="pwm2-ch5" type="pwm" mmio="2ade5000.pwm" dt_label="&amp;pwm2_8ch_5" compatible="rockchip,rk3576-pwm" default_pinctrl="&amp;pwm2m0_ch5" />
+    <controller id="pwm2-ch6" type="pwm" mmio="2ade6000.pwm" dt_label="&amp;pwm2_8ch_6" compatible="rockchip,rk3576-pwm" default_pinctrl="&amp;pwm2m0_ch6" />
+    <controller id="pwm2-ch7" type="pwm" mmio="2ade7000.pwm" dt_label="&amp;pwm2_8ch_7" compatible="rockchip,rk3576-pwm" default_pinctrl="&amp;pwm2m0_ch7" />
+    <controller id="saradc" type="adc" mmio="2ae00000.adc" dt_label="&amp;saradc" compatible="rockchip,rk3576-saradc" bus_hint="iio:device0" />
+    <controller id="sai0" type="i2s" mmio="2a600000.sai" dt_label="&amp;sai0" compatible="rockchip,rk3576-sai" dma="yes" default_pinctrl="&amp;sai0m0_lrck &amp;sai0m0_sclk &amp;sai0m0_sdi0 &amp;sai0m0_sdi1 &amp;sai0m0_sdi2 &amp;sai0m0_sdi3 &amp;sai0m0_sdo0 &amp;sai0m0_sdo1 &amp;sai0m0_sdo2 &amp;sai0m0_sdo3" />
+    <controller id="sai1" type="i2s" mmio="2a610000.sai" dt_label="&amp;sai1" compatible="rockchip,rk3576-sai" bus_hint="sai1" dma="yes" default_pinctrl="&amp;sai1m0_lrck &amp;sai1m0_sclk &amp;sai1m0_sdi0 &amp;sai1m0_sdo0 &amp;sai1m0_sdo1 &amp;sai1m0_sdo2 &amp;sai1m0_sdo3" />
+    <controller id="sai2" type="i2s" mmio="2a620000.sai" dt_label="&amp;sai2" compatible="rockchip,rk3576-sai" dma="yes" default_pinctrl="&amp;sai2m0_lrck &amp;sai2m0_sclk &amp;sai2m0_sdi &amp;sai2m0_sdo" />
+    <controller id="sai3" type="i2s" mmio="2a630000.sai" dt_label="&amp;sai3" compatible="rockchip,rk3576-sai" dma="yes" default_pinctrl="&amp;sai3m0_lrck &amp;sai3m0_sclk &amp;sai3m0_sdi &amp;sai3m0_sdo" />
+    <controller id="sai4" type="i2s" mmio="2a640000.sai" dt_label="&amp;sai4" compatible="rockchip,rk3576-sai" dma="yes" default_pinctrl="&amp;sai4m0_lrck &amp;sai4m0_sclk &amp;sai4m0_sdi &amp;sai4m0_sdo" />
+    <controller id="sai6" type="audio" mmio="27d50000.sai" dt_label="&amp;sai6" compatible="rockchip,rk3576-sai" bus_hint="hdmi-audio" dma="yes" />
+    <controller id="pdm0" type="audio" mmio="273b0000.pdm" dt_label="&amp;pdm0" compatible="rockchip,rk3576-pdm" dma="yes" default_pinctrl="&amp;pdm0m0_sdi0 &amp;pdm0m0_sdi1 &amp;pdm0m0_sdi2 &amp;pdm0m0_sdi3" />
+    <controller id="pdm1" type="audio" mmio="2a6e0000.pdm" dt_label="&amp;pdm1" compatible="rockchip,rk3576-pdm" dma="yes" default_pinctrl="&amp;pdm1m0_sdi0 &amp;pdm1m0_sdi1 &amp;pdm1m0_sdi2 &amp;pdm1m0_sdi3" />
+    <controller id="spdif-tx3" type="audio" mmio="27ea0000.spdif-tx" dt_label="&amp;spdif_tx3" compatible="rockchip,rk3576-spdif" bus_hint="dp-audio" dma="yes" />
+    <controller id="csi2-dphy0" type="mipi_csi" mmio="2b030000.csi2-dphy0-hw" dt_label="&amp;csi2_dphy0_hw" compatible="rockchip,rk3576-csi2-dphy-hw" />
+    <controller id="csi2-dphy1" type="mipi_csi" mmio="2b070000.csi2-dphy1-hw" dt_label="&amp;csi2_dphy1_hw" compatible="rockchip,rk3576-csi2-dphy-hw" />
+    <controller id="dsi0" type="mipi_dsi" mmio="27d80000.dsi" dt_label="&amp;dsi" compatible="rockchip,rk3576-mipi-dsi2" />
+    <controller id="hdmi0" type="hdmi" mmio="27da0000.hdmi" dt_label="&amp;hdmi" compatible="rockchip,rk3576-dw-hdmi" bus_hint="drm-hdmi" default_pinctrl="&amp;hdmi_txm0_pins &amp;hdmi_tx_scl &amp;hdmi_tx_sda" />
+    <controller id="dp0" type="dp" mmio="27e40000.dp" dt_label="&amp;dp" compatible="rockchip,rk3576-dp" bus_hint="drm-dp" />
+    <controller id="pcie0" type="pcie" mmio="2a200000.pcie" dt_label="&amp;pcie0" compatible="rockchip,rk3576-pcie" />
+    <controller id="usb0" type="usb" mmio="23000000.usb" dt_label="&amp;usb_drd0_dwc3" compatible="rockchip,rk3576-dwc3" bus_hint="usb-drd0" />
+    <controller id="usb1" type="usb" mmio="23400000.usb" dt_label="&amp;usb_drd1_dwc3" compatible="rockchip,rk3576-dwc3" bus_hint="usb-drd1" />
+    <controller id="gmac0" type="ethernet" mmio="2a220000.ethernet" dt_label="&amp;gmac0" compatible="rockchip,rk3576-gmac" bus_hint="ethernet0" />
+    <controller id="gmac1" type="ethernet" mmio="2a230000.ethernet" dt_label="&amp;gmac1" compatible="rockchip,rk3576-gmac" bus_hint="ethernet1" />
+    <controller id="sdmmc0" type="storage" mmio="2a310000.mmc" dt_label="&amp;sdmmc" compatible="rockchip,rk3576-dw-mshc" bus_hint="mmc0 / mmc1" default_pinctrl="&amp;sdmmc0_clk &amp;sdmmc0_cmd &amp;sdmmc0_det &amp;sdmmc0_bus4 &amp;sdmmc0_pwren" />
+    <controller id="sdio" type="sdio" mmio="2a320000.mmc" dt_label="&amp;sdio" compatible="rockchip,rk3576-dw-mshc" bus_hint="sdio" default_pinctrl="&amp;sdmmc1m0_clk &amp;sdmmc1m0_cmd &amp;sdmmc1m0_bus4" />
+    <controller id="wdt" type="watchdog" mmio="2ace0000.watchdog" dt_label="&amp;wdt" compatible="snps,dw-wdt" />
+  </controllers>
+  <internal_modules>
+    <internal_module id="gpu" interface="gpu" mmio="27800000.gpu" dt_label="&amp;gpu" compatible="arm,mali-bifrost">
+      <branches>
+        <branch name="vendor" dt_label="&amp;gpu" compatible="arm,mali-bifrost">
+          <opp_table id="gpu_opp_table" compatible="operating-points-v2">
+            <opp freq_hz="300000000" volt_uv="712500" volt_min_uv="712500" volt_max_uv="875000" />
+            <opp freq_hz="400000000" volt_uv="712500" volt_min_uv="712500" volt_max_uv="875000" />
+            <opp freq_hz="500000000" volt_uv="712500" volt_min_uv="712500" volt_max_uv="875000" />
+            <opp freq_hz="600000000" volt_uv="712500" volt_min_uv="712500" volt_max_uv="875000" />
+            <opp freq_hz="700000000" volt_uv="712500" volt_min_uv="712500" volt_max_uv="875000" />
+            <opp freq_hz="800000000" volt_uv="812500" volt_min_uv="812500" volt_max_uv="875000" />
+            <opp freq_hz="900000000" volt_uv="875000" volt_min_uv="875000" volt_max_uv="875000" />
+          </opp_table>
+        </branch>
+        <branch name="edge" dt_label="&amp;gpu" />
+      </branches>
+    </internal_module>
+    <internal_module id="rknpu" interface="npu" mmio="27700000.npu" dt_label="&amp;rknpu" compatible="rockchip,rk3576-rknpu">
+      <companion_nodes>
+        <companion dt_label="&amp;rknpu_mmu" role="iommu" mmio="27702000.iommu" />
+      </companion_nodes>
+      <branches>
+        <branch name="vendor" dt_label="&amp;rknpu" compatible="rockchip,rk3576-rknpu">
+          <opp_table id="npu_opp_table" compatible="operating-points-v2">
+            <opp freq_hz="300000000" volt_uv="725000" volt_min_uv="725000" volt_max_uv="875000" />
+            <opp freq_hz="400000000" volt_uv="725000" volt_min_uv="725000" volt_max_uv="875000" />
+            <opp freq_hz="500000000" volt_uv="725000" volt_min_uv="725000" volt_max_uv="875000" />
+            <opp freq_hz="600000000" volt_uv="725000" volt_min_uv="725000" volt_max_uv="875000" />
+            <opp freq_hz="700000000" volt_uv="725000" volt_min_uv="725000" volt_max_uv="875000" />
+            <opp freq_hz="800000000" volt_uv="800000" volt_min_uv="800000" volt_max_uv="875000" />
+            <opp freq_hz="900000000" volt_uv="850000" volt_min_uv="850000" volt_max_uv="875000" />
+            <opp freq_hz="950000000" volt_uv="875000" volt_min_uv="875000" volt_max_uv="875000" />
+          </opp_table>
+        </branch>
+        <branch name="edge" dt_label="&amp;rknn_core_0" />
+      </branches>
+    </internal_module>
+    <internal_module id="vop" interface="display" mmio="27d00000.vop" dt_label="&amp;vop" compatible="rockchip,rk3576-vop">
+      <companion_nodes>
+        <companion dt_label="&amp;vop_mmu" role="iommu" mmio="27d07e00.iommu" />
+      </companion_nodes>
+      <branches>
+        <branch name="vendor" dt_label="&amp;vop" compatible="rockchip,rk3576-vop">
+          <opp_table id="vop_opp_table" compatible="operating-points-v2">
+            <opp freq_hz="500000000" volt_uv="725000" volt_min_uv="725000" volt_max_uv="800000" />
+            <opp freq_hz="594000000" volt_uv="750000" volt_min_uv="750000" volt_max_uv="800000" />
+            <opp freq_hz="702000000" volt_uv="750000" volt_min_uv="750000" volt_max_uv="800000" />
+          </opp_table>
+        </branch>
+        <branch name="edge" dt_label="&amp;vop" />
+      </branches>
+    </internal_module>
+    <internal_module id="rkvdec" interface="video_codec" mmio="27b00100.rkvdec" dt_label="&amp;rkvdec" compatible="rockchip,rkv-decoder-rk3576">
+      <companion_nodes>
+        <companion dt_label="&amp;rkvdec_mmu" role="iommu" mmio="27b00800.iommu" />
+      </companion_nodes>
+      <branches>
+        <branch name="vendor" dt_label="&amp;rkvdec" compatible="rockchip,rkv-decoder-rk3576" />
+      </branches>
+    </internal_module>
+    <internal_module id="rkvenc0" interface="video_codec" mmio="27a00000.rkvenc-core" dt_label="&amp;rkvenc0" compatible="rockchip,rkv-encoder-rk3576-core">
+      <companion_nodes>
+        <companion dt_label="&amp;rkvenc0_mmu" role="iommu" mmio="27a0f000.iommu" />
+      </companion_nodes>
+      <branches>
+        <branch name="vendor" dt_label="&amp;rkvenc0" compatible="rockchip,rkv-encoder-rk3576-core" />
+      </branches>
+    </internal_module>
+    <internal_module id="rkvenc1" interface="video_codec" mmio="27a10000.rkvenc-core" dt_label="&amp;rkvenc1" compatible="rockchip,rkv-encoder-rk3576-core">
+      <companion_nodes>
+        <companion dt_label="&amp;rkvenc1_mmu" role="iommu" mmio="27a1f000.iommu" />
+      </companion_nodes>
+      <branches>
+        <branch name="vendor" dt_label="&amp;rkvenc1" compatible="rockchip,rkv-encoder-rk3576-core" />
+      </branches>
+    </internal_module>
+    <internal_module id="jpegd" interface="video_codec" mmio="27910000.jpegd" dt_label="&amp;jpegd" compatible="rockchip,rkv-jpeg-decoder-v1">
+      <companion_nodes>
+        <companion dt_label="&amp;jpeg_mmu" role="iommu" mmio="27910f00.iommu" />
+      </companion_nodes>
+      <branches>
+        <branch name="vendor" dt_label="&amp;jpegd" compatible="rockchip,rkv-jpeg-decoder-v1" />
+      </branches>
+    </internal_module>
+    <internal_module id="jpege" interface="video_codec" mmio="27910800.jpege" dt_label="&amp;jpege" compatible="rockchip,rkv-jpeg-encoder-v1">
+      <companion_nodes>
+        <companion dt_label="&amp;jpeg_mmu" role="iommu" mmio="27910f00.iommu" />
+      </companion_nodes>
+      <branches>
+        <branch name="vendor" dt_label="&amp;jpege" compatible="rockchip,rkv-jpeg-encoder-v1" />
+      </branches>
+    </internal_module>
+    <internal_module id="rga2-core0" interface="rga" mmio="27920000.rga" dt_label="&amp;rga2_core0" compatible="rockchip,rga2">
+      <companion_nodes>
+        <companion dt_label="&amp;rga2_core0_mmu" role="iommu" mmio="27920f00.iommu" />
+      </companion_nodes>
+      <branches>
+        <branch name="vendor" dt_label="&amp;rga2_core0" compatible="rockchip,rga2" />
+      </branches>
+    </internal_module>
+    <internal_module id="rga2-core1" interface="rga" mmio="27930000.rga" dt_label="&amp;rga2_core1" compatible="rockchip,rga2">
+      <companion_nodes>
+        <companion dt_label="&amp;rga2_core1_mmu" role="iommu" mmio="27930f00.iommu" />
+      </companion_nodes>
+      <branches>
+        <branch name="vendor" dt_label="&amp;rga2_core1" compatible="rockchip,rga2" />
+      </branches>
+    </internal_module>
+    <internal_module id="iep" interface="rga" mmio="27960000.iep" dt_label="&amp;iep" compatible="rockchip,iep-v2">
+      <companion_nodes>
+        <companion dt_label="&amp;iep_mmu" role="iommu" mmio="27960800.iommu" />
+      </companion_nodes>
+      <branches>
+        <branch name="vendor" dt_label="&amp;iep" compatible="rockchip,iep-v2" />
+      </branches>
+    </internal_module>
+    <internal_module id="vdpp" interface="rga" mmio="27961000.vdpp" dt_label="&amp;vdpp" compatible="rockchip,vdpp-rk3576">
+      <branches>
+        <branch name="vendor" dt_label="&amp;vdpp" compatible="rockchip,vdpp-rk3576" />
+      </branches>
+    </internal_module>
+  </internal_modules>
+  <pipelines>
+    <pipeline id="csi0-dphy0-pipeline" interface="mipi_csi" head_controller_ref="csi2-dphy0" branch="vendor">
+      <stage role="csi2_dphy_hw" dt_label="&amp;csi2_dphy0_hw" />
+      <stage role="csi2_dphy" dt_label="&amp;csi2_dcphy0" />
+      <stage role="mipi_csi2" dt_label="&amp;mipi0_csi2" />
+      <stage role="rkcif" dt_label="&amp;rkcif_mipi_lvds" />
+      <stage role="rkisp" dt_label="&amp;rkisp_vir0" />
+    </pipeline>
+    <pipeline id="csi1-dphy1-pipeline" interface="mipi_csi" head_controller_ref="csi2-dphy1" branch="vendor">
+      <stage role="csi2_dphy_hw" dt_label="&amp;csi2_dphy0_hw" />
+      <stage role="csi2_dphy" dt_label="&amp;csi2_dphy0" />
+      <stage role="mipi_csi2" dt_label="&amp;mipi1_csi2" />
+      <stage role="rkcif" dt_label="&amp;rkcif_mipi_lvds1" />
+      <stage role="rkisp" dt_label="&amp;rkisp_vir1" />
+    </pipeline>
+    <pipeline id="dsi0-vop2-pipeline" interface="mipi_dsi" head_controller_ref="dsi0">
+      <stage role="vop" dt_label="&amp;vop" />
+      <stage role="video_port" dt_label="&amp;vp2" />
+      <stage role="dsi" dt_label="&amp;dsi" />
+    </pipeline>
+    <pipeline id="hdmi0-vop2-pipeline" interface="hdmi" head_controller_ref="hdmi0">
+      <stage role="vop" dt_label="&amp;vop" />
+      <stage role="video_port" dt_label="&amp;vp0" />
+      <stage role="hdmi" dt_label="&amp;hdmi" default_pinctrl="&amp;hdmi_txm0_pins &amp;hdmi_tx_scl &amp;hdmi_tx_sda" />
+      <stage role="phy" dt_label="&amp;hdptxphy" />
+    </pipeline>
+    <pipeline id="dp0-usbdp-pipeline" interface="dp" head_controller_ref="dp0">
+      <stage role="vop" dt_label="&amp;vop" />
+      <stage role="video_port" dt_label="&amp;vp1" />
+      <stage role="dp" dt_label="&amp;dp">
+        <branches>
+          <branch name="vendor" dt_label="&amp;dp" />
+          <branch name="edge" dt_label="&amp;dp0_out" />
+        </branches>
+      </stage>
+      <stage role="phy" dt_label="&amp;usbdp_phy" />
+    </pipeline>
+    <pipeline id="gmac0-rgmii-pipeline" interface="ethernet" head_controller_ref="gmac0">
+      <stage role="mac" dt_label="&amp;gmac0" default_pinctrl="&amp;eth0m0_miim &amp;eth0m0_tx_bus2 &amp;eth0m0_rx_bus2 &amp;eth0m0_rgmii_clk &amp;eth0m0_rgmii_bus" />
+      <stage role="mdio" dt_label="&amp;mdio0" />
+      <stage role="phy" dt_label="&amp;rgmii_phy0" />
+    </pipeline>
+    <pipeline id="gmac1-rgmii-pipeline" interface="ethernet" head_controller_ref="gmac1">
+      <stage role="mac" dt_label="&amp;gmac1" default_pinctrl="&amp;eth1m0_miim &amp;eth1m0_tx_bus2 &amp;eth1m0_rx_bus2 &amp;eth1m0_rgmii_clk &amp;eth1m0_rgmii_bus" />
+      <stage role="mdio" dt_label="&amp;mdio1" />
+      <stage role="phy" dt_label="&amp;rgmii_phy1" />
+    </pipeline>
+    <pipeline id="pcie0-combphy0-pipeline" interface="pcie" head_controller_ref="pcie0">
+      <stage role="pcie" dt_label="&amp;pcie0" />
+      <stage role="phy" dt_label="&amp;combphy0_ps" />
+    </pipeline>
+    <pipeline id="usb0-usbdp-pipeline" interface="usb" head_controller_ref="usb0">
+      <stage role="dwc3" dt_label="&amp;usb_drd0_dwc3" />
+      <stage role="u2phy" dt_label="&amp;u2phy0_otg" />
+      <stage role="u3phy" dt_label="&amp;usbdp_phy_u3" />
+    </pipeline>
+    <pipeline id="usb1-combphy1-pipeline" interface="usb" head_controller_ref="usb1">
+      <stage role="dwc3" dt_label="&amp;usb_drd1_dwc3" />
+      <stage role="u2phy" dt_label="&amp;u2phy1_otg" />
+      <stage role="u3phy" dt_label="&amp;combphy1_psu" />
+    </pipeline>
+  </pipelines>
+  <pads>
+    <pad name="GPIO0_A0" power_domain="PMUIO0_VCC1V8" default_fn="gpio0">
+      <alt fn="gpio0_a0" controller_ref="gpio0" interface="gpio" signal="GPIO0_A0" />
+    </pad>
+    <pad name="GPIO0_A1" power_domain="PMUIO0_VCC1V8" default_fn="gpio0">
+      <alt fn="gpio0_a1" controller_ref="gpio0" interface="gpio" signal="GPIO0_A1" />
+    </pad>
+    <pad name="GPIO0_A2" power_domain="PMUIO0_VCC1V8" default_fn="gpio0">
+      <alt fn="gpio0_a2" controller_ref="gpio0" interface="gpio" signal="GPIO0_A2" />
+      <alt fn="i2c6_scl_m0" controller_ref="i2c6" interface="i2c" signal="SCL" mux_group="m0" dt_pinctrl="&amp;i2c6m0_xfer" />
+    </pad>
+    <pad name="GPIO0_A3" power_domain="PMUIO0_VCC1V8" default_fn="gpio0">
+      <alt fn="gpio0_a3" controller_ref="gpio0" interface="gpio" signal="GPIO0_A3" />
+    </pad>
+    <pad name="GPIO0_A4" power_domain="PMUIO0_VCC1V8" default_fn="gpio0">
+      <alt fn="gpio0_a4" controller_ref="gpio0" interface="gpio" signal="GPIO0_A4" />
+    </pad>
+    <pad name="GPIO0_A5" power_domain="PMUIO0_VCC1V8" default_fn="gpio0">
+      <alt fn="gpio0_a5" controller_ref="gpio0" interface="gpio" signal="GPIO0_A5" />
+      <alt fn="i2c6_sda_m0" controller_ref="i2c6" interface="i2c" signal="SDA" mux_group="m0" dt_pinctrl="&amp;i2c6m0_xfer" />
+    </pad>
+    <pad name="GPIO0_A6" power_domain="PMUIO0_VCC1V8" default_fn="gpio0">
+      <alt fn="gpio0_a6" controller_ref="gpio0" interface="gpio" signal="GPIO0_A6" />
+    </pad>
+    <pad name="GPIO0_A7" power_domain="PMUIO0_VCC1V8" default_fn="gpio0">
+      <alt fn="gpio0_a7" controller_ref="gpio0" interface="gpio" signal="GPIO0_A7" />
+      <alt fn="spi2m0_csn1" controller_ref="spi2" interface="spi" signal="SPI2M0_CSN1" mux_group="m0" dt_pinctrl="&amp;spi2m0_csn1" />
+    </pad>
+    <pad name="GPIO0_B0" power_domain="PMUIO0_VCC1V8" default_fn="gpio0">
+      <alt fn="gpio0_b0" controller_ref="gpio0" interface="gpio" signal="GPIO0_B0" />
+      <alt fn="i2c0_scl_m0" controller_ref="i2c0" interface="i2c" signal="SCL" mux_group="m0" dt_pinctrl="&amp;i2c0m0_xfer" />
+      <alt fn="spi2m0_csn0" controller_ref="spi2" interface="spi" signal="SPI2M0_CSN0" mux_group="m0" dt_pinctrl="&amp;spi2m0_csn0" />
+    </pad>
+    <pad name="GPIO0_B1" power_domain="PMUIO0_VCC1V8" default_fn="gpio0">
+      <alt fn="gpio0_b1" controller_ref="gpio0" interface="gpio" signal="GPIO0_B1" />
+      <alt fn="i2c0_sda_m0" controller_ref="i2c0" interface="i2c" signal="SDA" mux_group="m0" dt_pinctrl="&amp;i2c0m0_xfer" />
+      <alt fn="spi2_miso_m0" controller_ref="spi2" interface="spi" signal="MISO" mux_group="m0" dt_pinctrl="&amp;spi2m0_pins" />
+    </pad>
+    <pad name="GPIO0_B2" power_domain="PMUIO0_VCC1V8" default_fn="gpio0">
+      <alt fn="gpio0_b2" controller_ref="gpio0" interface="gpio" signal="GPIO0_B2" />
+      <alt fn="i2c1_scl_m0" controller_ref="i2c1" interface="i2c" signal="SCL" mux_group="m0" dt_pinctrl="&amp;i2c1m0_xfer" />
+      <alt fn="spi2_clk_m0" controller_ref="spi2" interface="spi" signal="CLK" mux_group="m0" dt_pinctrl="&amp;spi2m0_pins" />
+    </pad>
+    <pad name="GPIO0_B3" power_domain="PMUIO0_VCC1V8" default_fn="gpio0">
+      <alt fn="gpio0_b3" controller_ref="gpio0" interface="gpio" signal="GPIO0_B3" />
+      <alt fn="i2c1_sda_m0" controller_ref="i2c1" interface="i2c" signal="SDA" mux_group="m0" dt_pinctrl="&amp;i2c1m0_xfer" />
+      <alt fn="spi2_mosi_m0" controller_ref="spi2" interface="spi" signal="MOSI" mux_group="m0" dt_pinctrl="&amp;spi2m0_pins" />
+    </pad>
+    <pad name="GPIO0_B4" power_domain="PMUIO1_VCC" default_fn="gpio0">
+      <alt fn="gpio0_b4" controller_ref="gpio0" interface="gpio" signal="GPIO0_B4" />
+      <alt fn="i2c1_scl_m1" controller_ref="i2c1" interface="i2c" signal="SCL" mux_group="m1" dt_pinctrl="&amp;i2c1m1_xfer" />
+      <alt fn="pwm1_ch0_m0" controller_ref="pwm1-ch0" interface="pwm" signal="CH0" mux_group="m0" dt_pinctrl="&amp;pwm1m0_ch0" />
+      <alt fn="uart4_tx_m2" controller_ref="uart4" interface="uart" signal="TX" mux_group="m2" dt_pinctrl="&amp;uart4m2_xfer" />
+    </pad>
+    <pad name="GPIO0_B5" power_domain="PMUIO1_VCC" default_fn="gpio0">
+      <alt fn="gpio0_b5" controller_ref="gpio0" interface="gpio" signal="GPIO0_B5" />
+      <alt fn="i2c1_sda_m1" controller_ref="i2c1" interface="i2c" signal="SDA" mux_group="m1" dt_pinctrl="&amp;i2c1m1_xfer" />
+      <alt fn="pwm1_ch1_m0" controller_ref="pwm1-ch1" interface="pwm" signal="CH1" mux_group="m0" dt_pinctrl="&amp;pwm1m0_ch1" />
+      <alt fn="uart4_rx_m2" controller_ref="uart4" interface="uart" signal="RX" mux_group="m2" dt_pinctrl="&amp;uart4m2_xfer" />
+    </pad>
+    <pad name="GPIO0_B6" power_domain="PMUIO1_VCC" default_fn="gpio0">
+      <alt fn="gpio0_b6" controller_ref="gpio0" interface="gpio" signal="GPIO0_B6" />
+      <alt fn="pwm1_ch2_m0" controller_ref="pwm1-ch2" interface="pwm" signal="CH2" mux_group="m0" dt_pinctrl="&amp;pwm1m0_ch2" />
+    </pad>
+    <pad name="GPIO0_B7" power_domain="PMUIO1_VCC" default_fn="gpio0">
+      <alt fn="gpio0_b7" controller_ref="gpio0" interface="gpio" signal="GPIO0_B7" />
+      <alt fn="i2c2_scl_m0" controller_ref="i2c2" interface="i2c" signal="SCL" mux_group="m0" dt_pinctrl="&amp;i2c2m0_xfer" />
+      <alt fn="pwm1_ch4_m0" controller_ref="pwm1-ch4" interface="pwm" signal="CH4" mux_group="m0" dt_pinctrl="&amp;pwm1m0_ch4" />
+      <alt fn="uart1_tx_m0" controller_ref="uart1" interface="uart" signal="TX" mux_group="m0" dt_pinctrl="&amp;uart1m0_xfer" />
+    </pad>
+    <pad name="GPIO0_C0" power_domain="PMUIO1_VCC" default_fn="gpio0">
+      <alt fn="gpio0_c0" controller_ref="gpio0" interface="gpio" signal="GPIO0_C0" />
+      <alt fn="i2c2_sda_m0" controller_ref="i2c2" interface="i2c" signal="SDA" mux_group="m0" dt_pinctrl="&amp;i2c2m0_xfer" />
+      <alt fn="pwm1_ch3_m0" controller_ref="pwm1-ch3" interface="pwm" signal="CH3" mux_group="m0" dt_pinctrl="&amp;pwm1m0_ch3" />
+      <alt fn="uart1_rx_m0" controller_ref="uart1" interface="uart" signal="RX" mux_group="m0" dt_pinctrl="&amp;uart1m0_xfer" />
+    </pad>
+    <pad name="GPIO0_C1" power_domain="PMUIO1_VCC" default_fn="gpio0">
+      <alt fn="gpio0_c1" controller_ref="gpio0" interface="gpio" signal="GPIO0_C1" />
+      <alt fn="i2c0_scl_m1" controller_ref="i2c0" interface="i2c" signal="SCL" mux_group="m1" dt_pinctrl="&amp;i2c0m1_xfer" />
+      <alt fn="uart8_tx_m2" controller_ref="uart8" interface="uart" signal="TX" mux_group="m2" dt_pinctrl="&amp;uart8m2_xfer" />
+    </pad>
+    <pad name="GPIO0_C2" power_domain="PMUIO1_VCC" default_fn="gpio0">
+      <alt fn="gpio0_c2" controller_ref="gpio0" interface="gpio" signal="GPIO0_C2" />
+      <alt fn="i2c0_sda_m1" controller_ref="i2c0" interface="i2c" signal="SDA" mux_group="m1" dt_pinctrl="&amp;i2c0m1_xfer" />
+      <alt fn="uart8_rx_m2" controller_ref="uart8" interface="uart" signal="RX" mux_group="m2" dt_pinctrl="&amp;uart8m2_xfer" />
+    </pad>
+    <pad name="GPIO0_C3" power_domain="PMUIO1_VCC" default_fn="gpio0">
+      <alt fn="gpio0_c3" controller_ref="gpio0" interface="gpio" signal="GPIO0_C3" />
+      <alt fn="pdm0_clk1_m0" controller_ref="pdm0" interface="audio" signal="CLK1" mux_group="m0" dt_pinctrl="&amp;pdm0m0_clk1" />
+      <alt fn="pwm0_ch1_m0" controller_ref="pwm0-ch1" interface="pwm" signal="CH1" mux_group="m0" dt_pinctrl="&amp;pwm0m0_ch1" />
+      <alt fn="spi0m0_csn1" controller_ref="spi0" interface="spi" signal="SPI0M0_CSN1" mux_group="m0" dt_pinctrl="&amp;spi0m0_csn1" />
+    </pad>
+    <pad name="GPIO0_C4" power_domain="PMUIO1_VCC" default_fn="gpio0">
+      <alt fn="gpio0_c4" controller_ref="gpio0" interface="gpio" signal="GPIO0_C4" />
+      <alt fn="pdm0_clk0_m0" controller_ref="pdm0" interface="audio" signal="CLK0" mux_group="m0" dt_pinctrl="&amp;pdm0m0_clk0" />
+      <alt fn="sai0_mclk_m1" controller_ref="sai0" interface="i2s" signal="MCLK" mux_group="m1" dt_pinctrl="&amp;sai0m1_mclk" />
+      <alt fn="pwm0_ch0_m0" controller_ref="pwm0-ch0" interface="pwm" signal="CH0" mux_group="m0" dt_pinctrl="&amp;pwm0m0_ch0" />
+      <alt fn="uart10_tx_m2" controller_ref="uart10" interface="uart" signal="TX" mux_group="m2" dt_pinctrl="&amp;uart10m2_xfer" />
+    </pad>
+    <pad name="GPIO0_C5" power_domain="PMUIO1_VCC" default_fn="gpio0">
+      <alt fn="gpio0_c5" controller_ref="gpio0" interface="gpio" signal="GPIO0_C5" />
+      <alt fn="sai0_sdo0_m1" controller_ref="sai0" interface="i2s" signal="SDO0" mux_group="m1" dt_pinctrl="&amp;sai0m1_sdo0" />
+      <alt fn="uart10_rx_m2" controller_ref="uart10" interface="uart" signal="RX" mux_group="m2" dt_pinctrl="&amp;uart10m2_xfer" />
+    </pad>
+    <pad name="GPIO0_C6" power_domain="PMUIO1_VCC" default_fn="gpio0">
+      <alt fn="gpio0_c6" controller_ref="gpio0" interface="gpio" signal="GPIO0_C6" />
+      <alt fn="i2c3_scl_m1" controller_ref="i2c3" interface="i2c" signal="SCL" mux_group="m1" dt_pinctrl="&amp;i2c3m1_xfer" />
+      <alt fn="sai0_sclk_m1" controller_ref="sai0" interface="i2s" signal="SCLK" mux_group="m1" dt_pinctrl="&amp;sai0m1_sclk" />
+      <alt fn="spi0m0_csn0" controller_ref="spi0" interface="spi" signal="SPI0M0_CSN0" mux_group="m0" dt_pinctrl="&amp;spi0m0_csn0" />
+    </pad>
+    <pad name="GPIO0_C7" power_domain="PMUIO1_VCC" default_fn="gpio0">
+      <alt fn="gpio0_c7" controller_ref="gpio0" interface="gpio" signal="GPIO0_C7" />
+      <alt fn="i2c3_sda_m1" controller_ref="i2c3" interface="i2c" signal="SDA" mux_group="m1" dt_pinctrl="&amp;i2c3m1_xfer" />
+      <alt fn="sai0_lrck_m1" controller_ref="sai0" interface="i2s" signal="LRCK" mux_group="m1" dt_pinctrl="&amp;sai0m1_lrck" />
+      <alt fn="spi0_clk_m0" controller_ref="spi0" interface="spi" signal="CLK" mux_group="m0" dt_pinctrl="&amp;spi0m0_pins" />
+    </pad>
+    <pad name="GPIO0_D0" power_domain="PMUIO1_VCC" default_fn="gpio0">
+      <alt fn="gpio0_d0" controller_ref="gpio0" interface="gpio" signal="GPIO0_D0" />
+      <alt fn="pdm0_sdi0_m0" controller_ref="pdm0" interface="audio" signal="SDI0" mux_group="m0" dt_pinctrl="&amp;pdm0m0_sdi0" />
+      <alt fn="sai0_sdi0_m1" controller_ref="sai0" interface="i2s" signal="SDI0" mux_group="m1" dt_pinctrl="&amp;sai0m1_sdi0" />
+      <alt fn="spi0_mosi_m0" controller_ref="spi0" interface="spi" signal="MOSI" mux_group="m0" dt_pinctrl="&amp;spi0m0_pins" />
+    </pad>
+    <pad name="GPIO0_D1" power_domain="PMUIO1_VCC" default_fn="gpio0">
+      <alt fn="gpio0_d1" controller_ref="gpio0" interface="gpio" signal="GPIO0_D1" />
+      <alt fn="pdm0_sdi1_m0" controller_ref="pdm0" interface="audio" signal="SDI1" mux_group="m0" dt_pinctrl="&amp;pdm0m0_sdi1" />
+      <alt fn="sai0_sdi1_m1" controller_ref="sai0" interface="i2s" signal="SDI1" mux_group="m1" dt_pinctrl="&amp;sai0m1_sdi1" />
+      <alt fn="sai0_sdo3_m1" controller_ref="sai0" interface="i2s" signal="SDO3" mux_group="m1" dt_pinctrl="&amp;sai0m1_sdo3" />
+      <alt fn="spi0_miso_m0" controller_ref="spi0" interface="spi" signal="MISO" mux_group="m0" dt_pinctrl="&amp;spi0m0_pins" />
+    </pad>
+    <pad name="GPIO0_D2" power_domain="PMUIO1_VCC" default_fn="gpio0">
+      <alt fn="gpio0_d2" controller_ref="gpio0" interface="gpio" signal="GPIO0_D2" />
+      <alt fn="pdm0_sdi2_m0" controller_ref="pdm0" interface="audio" signal="SDI2" mux_group="m0" dt_pinctrl="&amp;pdm0m0_sdi2" />
+      <alt fn="i2c4_scl_m0" controller_ref="i2c4" interface="i2c" signal="SCL" mux_group="m0" dt_pinctrl="&amp;i2c4m0_xfer" />
+      <alt fn="sai0_sdi2_m1" controller_ref="sai0" interface="i2s" signal="SDI2" mux_group="m1" dt_pinctrl="&amp;sai0m1_sdi2" />
+      <alt fn="sai0_sdo2_m1" controller_ref="sai0" interface="i2s" signal="SDO2" mux_group="m1" dt_pinctrl="&amp;sai0m1_sdo2" />
+      <alt fn="pwm1_ch5_m0" controller_ref="pwm1-ch5" interface="pwm" signal="CH5" mux_group="m0" dt_pinctrl="&amp;pwm1m0_ch5" />
+      <alt fn="uart1m0_ctsn" controller_ref="uart1" interface="uart" signal="UART1M0_CTSN" mux_group="m0" dt_pinctrl="&amp;uart1m0_ctsn" />
+    </pad>
+    <pad name="GPIO0_D3" power_domain="PMUIO1_VCC" default_fn="gpio0">
+      <alt fn="gpio0_d3" controller_ref="gpio0" interface="gpio" signal="GPIO0_D3" />
+      <alt fn="pdm0_sdi3_m0" controller_ref="pdm0" interface="audio" signal="SDI3" mux_group="m0" dt_pinctrl="&amp;pdm0m0_sdi3" />
+      <alt fn="i2c4_sda_m0" controller_ref="i2c4" interface="i2c" signal="SDA" mux_group="m0" dt_pinctrl="&amp;i2c4m0_xfer" />
+      <alt fn="sai0_sdi3_m1" controller_ref="sai0" interface="i2s" signal="SDI3" mux_group="m1" dt_pinctrl="&amp;sai0m1_sdi3" />
+      <alt fn="sai0_sdo1_m1" controller_ref="sai0" interface="i2s" signal="SDO1" mux_group="m1" dt_pinctrl="&amp;sai0m1_sdo1" />
+      <alt fn="pwm2_ch0_m0" controller_ref="pwm2-ch0" interface="pwm" signal="CH0" mux_group="m0" dt_pinctrl="&amp;pwm2m0_ch0" />
+      <alt fn="uart1m0_rtsn" controller_ref="uart1" interface="uart" signal="UART1M0_RTSN" mux_group="m0" dt_pinctrl="&amp;uart1m0_rtsn" />
+    </pad>
+    <pad name="GPIO0_D4" power_domain="PMUIO1_VCC" default_fn="gpio0">
+      <alt fn="gpio0_d4" controller_ref="gpio0" interface="gpio" signal="GPIO0_D4" />
+      <alt fn="uart0_tx_m0" controller_ref="uart0" interface="uart" signal="TX" mux_group="m0" dt_pinctrl="&amp;uart0m0_xfer" />
+    </pad>
+    <pad name="GPIO0_D5" power_domain="PMUIO1_VCC" default_fn="gpio0">
+      <alt fn="gpio0_d5" controller_ref="gpio0" interface="gpio" signal="GPIO0_D5" />
+      <alt fn="uart0_rx_m0" controller_ref="uart0" interface="uart" signal="RX" mux_group="m0" dt_pinctrl="&amp;uart0m0_xfer" />
+    </pad>
+    <pad name="GPIO1_A0" power_domain="VCCIO0_VCC1V8" default_fn="gpio1">
+      <alt fn="gpio1_a0" controller_ref="gpio1" interface="gpio" signal="GPIO1_A0" />
+      <alt fn="i2c2_scl_m1" controller_ref="i2c2" interface="i2c" signal="SCL" mux_group="m1" dt_pinctrl="&amp;i2c2m1_xfer" />
+      <alt fn="sai0_sclk_m2" controller_ref="sai0" interface="i2s" signal="SCLK" mux_group="m2" dt_pinctrl="&amp;sai0m2_sclk" />
+      <alt fn="uart7m1_rtsn" controller_ref="uart7" interface="uart" signal="UART7M1_RTSN" mux_group="m1" dt_pinctrl="&amp;uart7m1_rtsn" />
+    </pad>
+    <pad name="GPIO1_A1" power_domain="VCCIO0_VCC1V8" default_fn="gpio1">
+      <alt fn="gpio1_a1" controller_ref="gpio1" interface="gpio" signal="GPIO1_A1" />
+      <alt fn="i2c2_sda_m1" controller_ref="i2c2" interface="i2c" signal="SDA" mux_group="m1" dt_pinctrl="&amp;i2c2m1_xfer" />
+      <alt fn="sai0_lrck_m2" controller_ref="sai0" interface="i2s" signal="LRCK" mux_group="m2" dt_pinctrl="&amp;sai0m2_lrck" />
+      <alt fn="uart7m1_ctsn" controller_ref="uart7" interface="uart" signal="UART7M1_CTSN" mux_group="m1" dt_pinctrl="&amp;uart7m1_ctsn" />
+    </pad>
+    <pad name="GPIO1_A2" power_domain="VCCIO0_VCC1V8" default_fn="gpio1">
+      <alt fn="gpio1_a2" controller_ref="gpio1" interface="gpio" signal="GPIO1_A2" />
+      <alt fn="pdm0_sdi3_m1" controller_ref="pdm0" interface="audio" signal="SDI3" mux_group="m1" dt_pinctrl="&amp;pdm0m1_sdi3" />
+      <alt fn="sai0_sdi3_m2" controller_ref="sai0" interface="i2s" signal="SDI3" mux_group="m2" dt_pinctrl="&amp;sai0m2_sdi3" />
+      <alt fn="sai0_sdo1_m2" controller_ref="sai0" interface="i2s" signal="SDO1" mux_group="m2" dt_pinctrl="&amp;sai0m2_sdo1" />
+      <alt fn="uart6m2_rtsn" controller_ref="uart6" interface="uart" signal="UART6M2_RTSN" mux_group="m2" dt_pinctrl="&amp;uart6m2_rtsn" />
+      <alt fn="uart7_tx_m1" controller_ref="uart7" interface="uart" signal="TX" mux_group="m1" dt_pinctrl="&amp;uart7m1_xfer" />
+    </pad>
+    <pad name="GPIO1_A3" power_domain="VCCIO0_VCC1V8" default_fn="gpio1">
+      <alt fn="gpio1_a3" controller_ref="gpio1" interface="gpio" signal="GPIO1_A3" />
+      <alt fn="pdm0_sdi1_m1" controller_ref="pdm0" interface="audio" signal="SDI1" mux_group="m1" dt_pinctrl="&amp;pdm0m1_sdi1" />
+      <alt fn="sai0_sdi2_m2" controller_ref="sai0" interface="i2s" signal="SDI2" mux_group="m2" dt_pinctrl="&amp;sai0m2_sdi2" />
+      <alt fn="sai0_sdo2_m2" controller_ref="sai0" interface="i2s" signal="SDO2" mux_group="m2" dt_pinctrl="&amp;sai0m2_sdo2" />
+      <alt fn="uart6m2_ctsn" controller_ref="uart6" interface="uart" signal="UART6M2_CTSN" mux_group="m2" dt_pinctrl="&amp;uart6m2_ctsn" />
+      <alt fn="uart7_rx_m1" controller_ref="uart7" interface="uart" signal="RX" mux_group="m1" dt_pinctrl="&amp;uart7m1_xfer" />
+    </pad>
+    <pad name="GPIO1_A4" power_domain="VCCIO0_VCC1V8" default_fn="gpio1">
+      <alt fn="gpio1_a4" controller_ref="gpio1" interface="gpio" signal="GPIO1_A4" />
+      <alt fn="sai0_mclk_m2" controller_ref="sai0" interface="i2s" signal="MCLK" mux_group="m2" dt_pinctrl="&amp;sai0m2_mclk" />
+      <alt fn="sai3_mclk_m0" controller_ref="sai3" interface="i2s" signal="MCLK" mux_group="m0" dt_pinctrl="&amp;sai3m0_mclk" />
+      <alt fn="spi0m2_csn0" controller_ref="spi0" interface="spi" signal="SPI0M2_CSN0" mux_group="m2" dt_pinctrl="&amp;spi0m2_csn0" />
+    </pad>
+    <pad name="GPIO1_A5" power_domain="VCCIO0_VCC1V8" default_fn="gpio1">
+      <alt fn="gpio1_a5" controller_ref="gpio1" interface="gpio" signal="GPIO1_A5" />
+      <alt fn="pdm0_sdi2_m1" controller_ref="pdm0" interface="audio" signal="SDI2" mux_group="m1" dt_pinctrl="&amp;pdm0m1_sdi2" />
+      <alt fn="i2c9_scl_m0" controller_ref="i2c9" interface="i2c" signal="SCL" mux_group="m0" dt_pinctrl="&amp;i2c9m0_xfer" />
+      <alt fn="sai3_sclk_m0" controller_ref="sai3" interface="i2s" signal="SCLK" mux_group="m0" dt_pinctrl="&amp;sai3m0_sclk" />
+      <alt fn="spi0_mosi_m2" controller_ref="spi0" interface="spi" signal="MOSI" mux_group="m2" dt_pinctrl="&amp;spi0m2_pins" />
+    </pad>
+    <pad name="GPIO1_A6" power_domain="VCCIO0_VCC1V8" default_fn="gpio1">
+      <alt fn="gpio1_a6" controller_ref="gpio1" interface="gpio" signal="GPIO1_A6" />
+      <alt fn="pdm0_clk1_m1" controller_ref="pdm0" interface="audio" signal="CLK1" mux_group="m1" dt_pinctrl="&amp;pdm0m1_clk1" />
+      <alt fn="i2c9_sda_m0" controller_ref="i2c9" interface="i2c" signal="SDA" mux_group="m0" dt_pinctrl="&amp;i2c9m0_xfer" />
+      <alt fn="sai3_lrck_m0" controller_ref="sai3" interface="i2s" signal="LRCK" mux_group="m0" dt_pinctrl="&amp;sai3m0_lrck" />
+      <alt fn="spi0_miso_m2" controller_ref="spi0" interface="spi" signal="MISO" mux_group="m2" dt_pinctrl="&amp;spi0m2_pins" />
+    </pad>
+    <pad name="GPIO1_A7" power_domain="VCCIO0_VCC1V8" default_fn="gpio1">
+      <alt fn="gpio1_a7" controller_ref="gpio1" interface="gpio" signal="GPIO1_A7" />
+      <alt fn="sai0_sdo0_m2" controller_ref="sai0" interface="i2s" signal="SDO0" mux_group="m2" dt_pinctrl="&amp;sai0m2_sdo0" />
+      <alt fn="sai3m0_sdi" controller_ref="sai3" interface="i2s" signal="SAI3M0_SDI" mux_group="m0" dt_pinctrl="&amp;sai3m0_sdi" />
+      <alt fn="spi0_clk_m2" controller_ref="spi0" interface="spi" signal="CLK" mux_group="m2" dt_pinctrl="&amp;spi0m2_pins" />
+    </pad>
+    <pad name="GPIO1_B0" power_domain="VCCIO0_VCC1V8" default_fn="gpio1">
+      <alt fn="gpio1_b0" controller_ref="gpio1" interface="gpio" signal="GPIO1_B0" />
+      <alt fn="i2c7_scl_m0" controller_ref="i2c7" interface="i2c" signal="SCL" mux_group="m0" dt_pinctrl="&amp;i2c7m0_xfer" />
+      <alt fn="uart6_tx_m2" controller_ref="uart6" interface="uart" signal="TX" mux_group="m2" dt_pinctrl="&amp;uart6m2_xfer" />
+    </pad>
+    <pad name="GPIO1_B1" power_domain="VCCIO0_VCC1V8" default_fn="gpio1">
+      <alt fn="gpio1_b1" controller_ref="gpio1" interface="gpio" signal="GPIO1_B1" />
+      <alt fn="pdm0_clk0_m1" controller_ref="pdm0" interface="audio" signal="CLK0" mux_group="m1" dt_pinctrl="&amp;pdm0m1_clk0" />
+      <alt fn="sai0_sdi1_m2" controller_ref="sai0" interface="i2s" signal="SDI1" mux_group="m2" dt_pinctrl="&amp;sai0m2_sdi1" />
+      <alt fn="sai0_sdo3_m2" controller_ref="sai0" interface="i2s" signal="SDO3" mux_group="m2" dt_pinctrl="&amp;sai0m2_sdo3" />
+      <alt fn="pwm2_ch7_m1" controller_ref="pwm2-ch7" interface="pwm" signal="CH7" mux_group="m1" dt_pinctrl="&amp;pwm2m1_ch7" />
+    </pad>
+    <pad name="GPIO1_B2" power_domain="VCCIO0_VCC1V8" default_fn="gpio1">
+      <alt fn="gpio1_b2" controller_ref="gpio1" interface="gpio" signal="GPIO1_B2" />
+      <alt fn="pdm0_sdi0_m1" controller_ref="pdm0" interface="audio" signal="SDI0" mux_group="m1" dt_pinctrl="&amp;pdm0m1_sdi0" />
+      <alt fn="sai0_sdi0_m2" controller_ref="sai0" interface="i2s" signal="SDI0" mux_group="m2" dt_pinctrl="&amp;sai0m2_sdi0" />
+      <alt fn="sai3m0_sdo" controller_ref="sai3" interface="i2s" signal="SAI3M0_SDO" mux_group="m0" dt_pinctrl="&amp;sai3m0_sdo" />
+      <alt fn="spi0m2_csn1" controller_ref="spi0" interface="spi" signal="SPI0M2_CSN1" mux_group="m2" dt_pinctrl="&amp;spi0m2_csn1" />
+    </pad>
+    <pad name="GPIO1_B3" power_domain="VCCIO0_VCC1V8" default_fn="gpio1">
+      <alt fn="gpio1_b3" controller_ref="gpio1" interface="gpio" signal="GPIO1_B3" />
+      <alt fn="i2c7_sda_m0" controller_ref="i2c7" interface="i2c" signal="SDA" mux_group="m0" dt_pinctrl="&amp;i2c7m0_xfer" />
+      <alt fn="pwm2_ch1_m0" controller_ref="pwm2-ch1" interface="pwm" signal="CH1" mux_group="m0" dt_pinctrl="&amp;pwm2m0_ch1" />
+      <alt fn="uart6_rx_m2" controller_ref="uart6" interface="uart" signal="RX" mux_group="m2" dt_pinctrl="&amp;uart6m2_xfer" />
+    </pad>
+    <pad name="GPIO1_B4" power_domain="VCCIO3_VCC" default_fn="gpio1">
+      <alt fn="gpio1_b4" controller_ref="gpio1" interface="gpio" signal="GPIO1_B4" />
+      <alt fn="i2c9_sda_m1" controller_ref="i2c9" interface="i2c" signal="SDA" mux_group="m1" dt_pinctrl="&amp;i2c9m1_xfer" />
+      <alt fn="sai3_sclk_m1" controller_ref="sai3" interface="i2s" signal="SCLK" mux_group="m1" dt_pinctrl="&amp;sai3m1_sclk" />
+      <alt fn="pwm1_ch0_m1" controller_ref="pwm1-ch0" interface="pwm" signal="CH0" mux_group="m1" dt_pinctrl="&amp;pwm1m1_ch0" />
+      <alt fn="spi1_clk_m0" controller_ref="spi1" interface="spi" signal="CLK" mux_group="m0" dt_pinctrl="&amp;spi1m0_pins" />
+    </pad>
+    <pad name="GPIO1_B5" power_domain="VCCIO3_VCC" default_fn="gpio1">
+      <alt fn="gpio1_b5" controller_ref="gpio1" interface="gpio" signal="GPIO1_B5" />
+      <alt fn="i2c9_scl_m1" controller_ref="i2c9" interface="i2c" signal="SCL" mux_group="m1" dt_pinctrl="&amp;i2c9m1_xfer" />
+      <alt fn="sai3_lrck_m1" controller_ref="sai3" interface="i2s" signal="LRCK" mux_group="m1" dt_pinctrl="&amp;sai3m1_lrck" />
+      <alt fn="pwm1_ch1_m1" controller_ref="pwm1-ch1" interface="pwm" signal="CH1" mux_group="m1" dt_pinctrl="&amp;pwm1m1_ch1" />
+      <alt fn="spi1_mosi_m0" controller_ref="spi1" interface="spi" signal="MOSI" mux_group="m0" dt_pinctrl="&amp;spi1m0_pins" />
+    </pad>
+    <pad name="GPIO1_B6" power_domain="VCCIO3_VCC" default_fn="gpio1">
+      <alt fn="gpio1_b6" controller_ref="gpio1" interface="gpio" signal="GPIO1_B6" />
+      <alt fn="sai3m1_sdo" controller_ref="sai3" interface="i2s" signal="SAI3M1_SDO" mux_group="m1" dt_pinctrl="&amp;sai3m1_sdo" />
+      <alt fn="spi1_miso_m0" controller_ref="spi1" interface="spi" signal="MISO" mux_group="m0" dt_pinctrl="&amp;spi1m0_pins" />
+      <alt fn="uart3m2_ctsn" controller_ref="uart3" interface="uart" signal="UART3M2_CTSN" mux_group="m2" dt_pinctrl="&amp;uart3m2_ctsn" />
+    </pad>
+    <pad name="GPIO1_B7" power_domain="VCCIO3_VCC" default_fn="gpio1">
+      <alt fn="gpio1_b7" controller_ref="gpio1" interface="gpio" signal="GPIO1_B7" />
+      <alt fn="sai3m1_sdi" controller_ref="sai3" interface="i2s" signal="SAI3M1_SDI" mux_group="m1" dt_pinctrl="&amp;sai3m1_sdi" />
+      <alt fn="spi1m0_csn0" controller_ref="spi1" interface="spi" signal="SPI1M0_CSN0" mux_group="m0" dt_pinctrl="&amp;spi1m0_csn0" />
+      <alt fn="uart3m2_rtsn" controller_ref="uart3" interface="uart" signal="UART3M2_RTSN" mux_group="m2" dt_pinctrl="&amp;uart3m2_rtsn" />
+    </pad>
+    <pad name="GPIO1_C0" power_domain="VCCIO3_VCC" default_fn="gpio1">
+      <alt fn="gpio1_c0" controller_ref="gpio1" interface="gpio" signal="GPIO1_C0" />
+      <alt fn="pdm0_sdi2_m2" controller_ref="pdm0" interface="audio" signal="SDI2" mux_group="m2" dt_pinctrl="&amp;pdm0m2_sdi2" />
+      <alt fn="pwm0_ch0_m1" controller_ref="pwm0-ch0" interface="pwm" signal="CH0" mux_group="m1" dt_pinctrl="&amp;pwm0m1_ch0" />
+      <alt fn="spi1m0_csn1" controller_ref="spi1" interface="spi" signal="SPI1M0_CSN1" mux_group="m0" dt_pinctrl="&amp;spi1m0_csn1" />
+      <alt fn="uart3_tx_m2" controller_ref="uart3" interface="uart" signal="TX" mux_group="m2" dt_pinctrl="&amp;uart3m2_xfer" />
+    </pad>
+    <pad name="GPIO1_C1" power_domain="VCCIO3_VCC" default_fn="gpio1">
+      <alt fn="gpio1_c1" controller_ref="gpio1" interface="gpio" signal="GPIO1_C1" />
+      <alt fn="pdm0_clk0_m2" controller_ref="pdm0" interface="audio" signal="CLK0" mux_group="m2" dt_pinctrl="&amp;pdm0m2_clk0" />
+      <alt fn="sai3_mclk_m1" controller_ref="sai3" interface="i2s" signal="MCLK" mux_group="m1" dt_pinctrl="&amp;sai3m1_mclk" />
+      <alt fn="uart3_rx_m2" controller_ref="uart3" interface="uart" signal="RX" mux_group="m2" dt_pinctrl="&amp;uart3m2_xfer" />
+    </pad>
+    <pad name="GPIO1_C2" power_domain="VCCIO3_VCC" default_fn="gpio1">
+      <alt fn="gpio1_c2" controller_ref="gpio1" interface="gpio" signal="GPIO1_C2" />
+      <alt fn="i2c6_scl_m1" controller_ref="i2c6" interface="i2c" signal="SCL" mux_group="m1" dt_pinctrl="&amp;i2c6m1_xfer" />
+      <alt fn="pwm1_ch2_m1" controller_ref="pwm1-ch2" interface="pwm" signal="CH2" mux_group="m1" dt_pinctrl="&amp;pwm1m1_ch2" />
+      <alt fn="spi2m1_csn1" controller_ref="spi2" interface="spi" signal="SPI2M1_CSN1" mux_group="m1" dt_pinctrl="&amp;spi2m1_csn1" />
+      <alt fn="uart4m1_rtsn" controller_ref="uart4" interface="uart" signal="UART4M1_RTSN" mux_group="m1" dt_pinctrl="&amp;uart4m1_rtsn" />
+    </pad>
+    <pad name="GPIO1_C3" power_domain="VCCIO3_VCC" default_fn="gpio1">
+      <alt fn="gpio1_c3" controller_ref="gpio1" interface="gpio" signal="GPIO1_C3" />
+      <alt fn="i2c6_sda_m1" controller_ref="i2c6" interface="i2c" signal="SDA" mux_group="m1" dt_pinctrl="&amp;i2c6m1_xfer" />
+      <alt fn="spi2m1_csn0" controller_ref="spi2" interface="spi" signal="SPI2M1_CSN0" mux_group="m1" dt_pinctrl="&amp;spi2m1_csn0" />
+      <alt fn="uart4m1_ctsn" controller_ref="uart4" interface="uart" signal="UART4M1_CTSN" mux_group="m1" dt_pinctrl="&amp;uart4m1_ctsn" />
+    </pad>
+    <pad name="GPIO1_C4" power_domain="VCCIO3_VCC" default_fn="gpio1">
+      <alt fn="gpio1_c4" controller_ref="gpio1" interface="gpio" signal="GPIO1_C4" />
+      <alt fn="spi2_mosi_m1" controller_ref="spi2" interface="spi" signal="MOSI" mux_group="m1" dt_pinctrl="&amp;spi2m1_pins" />
+      <alt fn="uart2m0_rtsn" controller_ref="uart2" interface="uart" signal="UART2M0_RTSN" mux_group="m0" dt_pinctrl="&amp;uart2m0_rtsn" />
+      <alt fn="uart4_tx_m1" controller_ref="uart4" interface="uart" signal="TX" mux_group="m1" dt_pinctrl="&amp;uart4m1_xfer" />
+    </pad>
+    <pad name="GPIO1_C5" power_domain="VCCIO3_VCC" default_fn="gpio1">
+      <alt fn="gpio1_c5" controller_ref="gpio1" interface="gpio" signal="GPIO1_C5" />
+      <alt fn="spi2_miso_m1" controller_ref="spi2" interface="spi" signal="MISO" mux_group="m1" dt_pinctrl="&amp;spi2m1_pins" />
+      <alt fn="uart2m0_ctsn" controller_ref="uart2" interface="uart" signal="UART2M0_CTSN" mux_group="m0" dt_pinctrl="&amp;uart2m0_ctsn" />
+      <alt fn="uart4_rx_m1" controller_ref="uart4" interface="uart" signal="RX" mux_group="m1" dt_pinctrl="&amp;uart4m1_xfer" />
+    </pad>
+    <pad name="GPIO1_C6" power_domain="VCCIO3_VCC" default_fn="gpio1">
+      <alt fn="gpio1_c6" controller_ref="gpio1" interface="gpio" signal="GPIO1_C6" />
+      <alt fn="pdm0_sdi0_m2" controller_ref="pdm0" interface="audio" signal="SDI0" mux_group="m2" dt_pinctrl="&amp;pdm0m2_sdi0" />
+      <alt fn="i2c8_scl_m1" controller_ref="i2c8" interface="i2c" signal="SCL" mux_group="m1" dt_pinctrl="&amp;i2c8m1_xfer" />
+      <alt fn="uart2_tx_m0" controller_ref="uart2" interface="uart" signal="TX" mux_group="m0" dt_pinctrl="&amp;uart2m0_xfer" />
+    </pad>
+    <pad name="GPIO1_C7" power_domain="VCCIO3_VCC" default_fn="gpio1">
+      <alt fn="gpio1_c7" controller_ref="gpio1" interface="gpio" signal="GPIO1_C7" />
+      <alt fn="pdm0_sdi1_m2" controller_ref="pdm0" interface="audio" signal="SDI1" mux_group="m2" dt_pinctrl="&amp;pdm0m2_sdi1" />
+      <alt fn="i2c8_sda_m1" controller_ref="i2c8" interface="i2c" signal="SDA" mux_group="m1" dt_pinctrl="&amp;i2c8m1_xfer" />
+      <alt fn="uart2_rx_m0" controller_ref="uart2" interface="uart" signal="RX" mux_group="m0" dt_pinctrl="&amp;uart2m0_xfer" />
+    </pad>
+    <pad name="GPIO1_D0" power_domain="VCCIO3_VCC" default_fn="gpio1">
+      <alt fn="gpio1_d0" controller_ref="gpio1" interface="gpio" signal="GPIO1_D0" />
+      <alt fn="sai2m0_sdo" controller_ref="sai2" interface="i2s" signal="SAI2M0_SDO" mux_group="m0" dt_pinctrl="&amp;sai2m0_sdo" />
+      <alt fn="uart10_tx_m1" controller_ref="uart10" interface="uart" signal="TX" mux_group="m1" dt_pinctrl="&amp;uart10m1_xfer" />
+    </pad>
+    <pad name="GPIO1_D1" power_domain="VCCIO3_VCC" default_fn="gpio1">
+      <alt fn="gpio1_d1" controller_ref="gpio1" interface="gpio" signal="GPIO1_D1" />
+      <alt fn="sai2_sclk_m0" controller_ref="sai2" interface="i2s" signal="SCLK" mux_group="m0" dt_pinctrl="&amp;sai2m0_sclk" />
+      <alt fn="uart10_rx_m1" controller_ref="uart10" interface="uart" signal="RX" mux_group="m1" dt_pinctrl="&amp;uart10m1_xfer" />
+    </pad>
+    <pad name="GPIO1_D2" power_domain="VCCIO3_VCC" default_fn="gpio1">
+      <alt fn="gpio1_d2" controller_ref="gpio1" interface="gpio" signal="GPIO1_D2" />
+      <alt fn="sai2_lrck_m0" controller_ref="sai2" interface="i2s" signal="LRCK" mux_group="m0" dt_pinctrl="&amp;sai2m0_lrck" />
+      <alt fn="pwm1_ch3_m1" controller_ref="pwm1-ch3" interface="pwm" signal="CH3" mux_group="m1" dt_pinctrl="&amp;pwm1m1_ch3" />
+    </pad>
+    <pad name="GPIO1_D3" power_domain="VCCIO3_VCC" default_fn="gpio1">
+      <alt fn="gpio1_d3" controller_ref="gpio1" interface="gpio" signal="GPIO1_D3" />
+      <alt fn="sai2m0_sdi" controller_ref="sai2" interface="i2s" signal="SAI2M0_SDI" mux_group="m0" dt_pinctrl="&amp;sai2m0_sdi" />
+      <alt fn="pwm1_ch4_m1" controller_ref="pwm1-ch4" interface="pwm" signal="CH4" mux_group="m1" dt_pinctrl="&amp;pwm1m1_ch4" />
+    </pad>
+    <pad name="GPIO1_D4" power_domain="VCCIO3_VCC" default_fn="gpio1">
+      <alt fn="gpio1_d4" controller_ref="gpio1" interface="gpio" signal="GPIO1_D4" />
+      <alt fn="pdm0_sdi3_m2" controller_ref="pdm0" interface="audio" signal="SDI3" mux_group="m2" dt_pinctrl="&amp;pdm0m2_sdi3" />
+      <alt fn="i2c5_scl_m1" controller_ref="i2c5" interface="i2c" signal="SCL" mux_group="m1" dt_pinctrl="&amp;i2c5m1_xfer" />
+      <alt fn="sai2_mclk_m0" controller_ref="sai2" interface="i2s" signal="MCLK" mux_group="m0" dt_pinctrl="&amp;sai2m0_mclk" />
+      <alt fn="uart10m1_rtsn" controller_ref="uart10" interface="uart" signal="UART10M1_RTSN" mux_group="m1" dt_pinctrl="&amp;uart10m1_rtsn" />
+    </pad>
+    <pad name="GPIO1_D5" power_domain="VCCIO3_VCC" default_fn="gpio1">
+      <alt fn="gpio1_d5" controller_ref="gpio1" interface="gpio" signal="GPIO1_D5" />
+      <alt fn="pdm0_clk1_m2" controller_ref="pdm0" interface="audio" signal="CLK1" mux_group="m2" dt_pinctrl="&amp;pdm0m2_clk1" />
+      <alt fn="i2c5_sda_m1" controller_ref="i2c5" interface="i2c" signal="SDA" mux_group="m1" dt_pinctrl="&amp;i2c5m1_xfer" />
+      <alt fn="spi2_clk_m1" controller_ref="spi2" interface="spi" signal="CLK" mux_group="m1" dt_pinctrl="&amp;spi2m1_pins" />
+      <alt fn="uart10m1_ctsn" controller_ref="uart10" interface="uart" signal="UART10M1_CTSN" mux_group="m1" dt_pinctrl="&amp;uart10m1_ctsn" />
+    </pad>
+    <pad name="GPIO2_A0" power_domain="VCCIO1_VCC" default_fn="gpio2">
+      <alt fn="gpio2_a0" controller_ref="gpio2" interface="gpio" signal="GPIO2_A0" />
+      <alt fn="can0_rx_m0" controller_ref="can0" interface="can" signal="RX" mux_group="m0" dt_pinctrl="&amp;can0m0_pins" />
+      <alt fn="i2c8_scl_m0" controller_ref="i2c8" interface="i2c" signal="SCL" mux_group="m0" dt_pinctrl="&amp;i2c8m0_xfer" />
+      <alt fn="pwm2_ch2_m0" controller_ref="pwm2-ch2" interface="pwm" signal="CH2" mux_group="m0" dt_pinctrl="&amp;pwm2m0_ch2" />
+      <alt fn="spi0_mosi_m1" controller_ref="spi0" interface="spi" signal="MOSI" mux_group="m1" dt_pinctrl="&amp;spi0m1_pins" />
+      <alt fn="uart0_rx_m1" controller_ref="uart0" interface="uart" signal="RX" mux_group="m1" dt_pinctrl="&amp;uart0m1_xfer" />
+      <alt fn="uart7_rx_m2" controller_ref="uart7" interface="uart" signal="RX" mux_group="m2" dt_pinctrl="&amp;uart7m2_xfer" />
+    </pad>
+    <pad name="GPIO2_A1" power_domain="VCCIO1_VCC" default_fn="gpio2">
+      <alt fn="gpio2_a1" controller_ref="gpio2" interface="gpio" signal="GPIO2_A1" />
+      <alt fn="can0_tx_m0" controller_ref="can0" interface="can" signal="TX" mux_group="m0" dt_pinctrl="&amp;can0m0_pins" />
+      <alt fn="i2c8_sda_m0" controller_ref="i2c8" interface="i2c" signal="SDA" mux_group="m0" dt_pinctrl="&amp;i2c8m0_xfer" />
+      <alt fn="sai3_mclk_m3" controller_ref="sai3" interface="i2s" signal="MCLK" mux_group="m3" dt_pinctrl="&amp;sai3m3_mclk" />
+      <alt fn="pwm2_ch3_m0" controller_ref="pwm2-ch3" interface="pwm" signal="CH3" mux_group="m0" dt_pinctrl="&amp;pwm2m0_ch3" />
+      <alt fn="spi0_miso_m1" controller_ref="spi0" interface="spi" signal="MISO" mux_group="m1" dt_pinctrl="&amp;spi0m1_pins" />
+      <alt fn="uart0_tx_m1" controller_ref="uart0" interface="uart" signal="TX" mux_group="m1" dt_pinctrl="&amp;uart0m1_xfer" />
+      <alt fn="uart7_tx_m2" controller_ref="uart7" interface="uart" signal="TX" mux_group="m2" dt_pinctrl="&amp;uart7m2_xfer" />
+    </pad>
+    <pad name="GPIO2_A2" power_domain="VCCIO1_VCC" default_fn="gpio2">
+      <alt fn="gpio2_a2" controller_ref="gpio2" interface="gpio" signal="GPIO2_A2" />
+      <alt fn="can1_rx_m0" controller_ref="can1" interface="can" signal="RX" mux_group="m0" dt_pinctrl="&amp;can1m0_pins" />
+      <alt fn="sai3_lrck_m3" controller_ref="sai3" interface="i2s" signal="LRCK" mux_group="m3" dt_pinctrl="&amp;sai3m3_lrck" />
+      <alt fn="spi0m1_csn1" controller_ref="spi0" interface="spi" signal="SPI0M1_CSN1" mux_group="m1" dt_pinctrl="&amp;spi0m1_csn1" />
+      <alt fn="uart5m2_rtsn" controller_ref="uart5" interface="uart" signal="UART5M2_RTSN" mux_group="m2" dt_pinctrl="&amp;uart5m2_rtsn" />
+    </pad>
+    <pad name="GPIO2_A3" power_domain="VCCIO1_VCC" default_fn="gpio2">
+      <alt fn="gpio2_a3" controller_ref="gpio2" interface="gpio" signal="GPIO2_A3" />
+      <alt fn="can1_tx_m0" controller_ref="can1" interface="can" signal="TX" mux_group="m0" dt_pinctrl="&amp;can1m0_pins" />
+      <alt fn="sai3m3_sdi" controller_ref="sai3" interface="i2s" signal="SAI3M3_SDI" mux_group="m3" dt_pinctrl="&amp;sai3m3_sdi" />
+      <alt fn="uart5m2_ctsn" controller_ref="uart5" interface="uart" signal="UART5M2_CTSN" mux_group="m2" dt_pinctrl="&amp;uart5m2_ctsn" />
+    </pad>
+    <pad name="GPIO2_A4" power_domain="VCCIO1_VCC" default_fn="gpio2">
+      <alt fn="gpio2_a4" controller_ref="gpio2" interface="gpio" signal="GPIO2_A4" />
+      <alt fn="i2c5_sda_m0" controller_ref="i2c5" interface="i2c" signal="SDA" mux_group="m0" dt_pinctrl="&amp;i2c5m0_xfer" />
+      <alt fn="sai3m3_sdo" controller_ref="sai3" interface="i2s" signal="SAI3M3_SDO" mux_group="m3" dt_pinctrl="&amp;sai3m3_sdo" />
+      <alt fn="pwm2_ch4_m0" controller_ref="pwm2-ch4" interface="pwm" signal="CH4" mux_group="m0" dt_pinctrl="&amp;pwm2m0_ch4" />
+      <alt fn="spi0m1_csn0" controller_ref="spi0" interface="spi" signal="SPI0M1_CSN0" mux_group="m1" dt_pinctrl="&amp;spi0m1_csn0" />
+      <alt fn="uart5_rx_m2" controller_ref="uart5" interface="uart" signal="RX" mux_group="m2" dt_pinctrl="&amp;uart5m2_xfer" />
+    </pad>
+    <pad name="GPIO2_A5" power_domain="VCCIO1_VCC" default_fn="gpio2">
+      <alt fn="gpio2_a5" controller_ref="gpio2" interface="gpio" signal="GPIO2_A5" />
+      <alt fn="i2c5_scl_m0" controller_ref="i2c5" interface="i2c" signal="SCL" mux_group="m0" dt_pinctrl="&amp;i2c5m0_xfer" />
+      <alt fn="sai3_sclk_m3" controller_ref="sai3" interface="i2s" signal="SCLK" mux_group="m3" dt_pinctrl="&amp;sai3m3_sclk" />
+      <alt fn="spi0_clk_m1" controller_ref="spi0" interface="spi" signal="CLK" mux_group="m1" dt_pinctrl="&amp;spi0m1_pins" />
+      <alt fn="uart5_tx_m2" controller_ref="uart5" interface="uart" signal="TX" mux_group="m2" dt_pinctrl="&amp;uart5m2_xfer" />
+    </pad>
+    <pad name="GPIO2_A6" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_a6" controller_ref="gpio2" interface="gpio" signal="GPIO2_A6" />
+      <alt fn="i2c4_scl_m2" controller_ref="i2c4" interface="i2c" signal="SCL" mux_group="m2" dt_pinctrl="&amp;i2c4m2_xfer" />
+      <alt fn="sai0_sdo0_m0" controller_ref="sai0" interface="i2s" signal="SDO0" mux_group="m0" dt_pinctrl="&amp;sai0m0_sdo0" />
+      <alt fn="spi4m3_csn1" controller_ref="spi4" interface="spi" signal="SPI4M3_CSN1" mux_group="m3" dt_pinctrl="&amp;spi4m3_csn1" />
+      <alt fn="uart8_tx_m1" controller_ref="uart8" interface="uart" signal="TX" mux_group="m1" dt_pinctrl="&amp;uart8m1_xfer" />
+    </pad>
+    <pad name="GPIO2_A7" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_a7" controller_ref="gpio2" interface="gpio" signal="GPIO2_A7" />
+      <alt fn="i2c4_sda_m2" controller_ref="i2c4" interface="i2c" signal="SDA" mux_group="m2" dt_pinctrl="&amp;i2c4m2_xfer" />
+      <alt fn="sai0_sdo1_m0" controller_ref="sai0" interface="i2s" signal="SDO1" mux_group="m0" dt_pinctrl="&amp;sai0m0_sdo1" />
+      <alt fn="uart8_rx_m1" controller_ref="uart8" interface="uart" signal="RX" mux_group="m1" dt_pinctrl="&amp;uart8m1_xfer" />
+    </pad>
+    <pad name="GPIO2_B0" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_b0" controller_ref="gpio2" interface="gpio" signal="GPIO2_B0" />
+      <alt fn="pdm0_sdi3_m3" controller_ref="pdm0" interface="audio" signal="SDI3" mux_group="m3" dt_pinctrl="&amp;pdm0m3_sdi3" />
+      <alt fn="sai0_sdi0_m0" controller_ref="sai0" interface="i2s" signal="SDI0" mux_group="m0" dt_pinctrl="&amp;sai0m0_sdi0" />
+      <alt fn="uart1_tx_m1" controller_ref="uart1" interface="uart" signal="TX" mux_group="m1" dt_pinctrl="&amp;uart1m1_xfer" />
+    </pad>
+    <pad name="GPIO2_B1" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_b1" controller_ref="gpio2" interface="gpio" signal="GPIO2_B1" />
+      <alt fn="pdm0_sdi2_m3" controller_ref="pdm0" interface="audio" signal="SDI2" mux_group="m3" dt_pinctrl="&amp;pdm0m3_sdi2" />
+      <alt fn="sai0_sdi1_m0" controller_ref="sai0" interface="i2s" signal="SDI1" mux_group="m0" dt_pinctrl="&amp;sai0m0_sdi1" />
+      <alt fn="uart1_rx_m1" controller_ref="uart1" interface="uart" signal="RX" mux_group="m1" dt_pinctrl="&amp;uart1m1_xfer" />
+    </pad>
+    <pad name="GPIO2_B2" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_b2" controller_ref="gpio2" interface="gpio" signal="GPIO2_B2" />
+      <alt fn="pdm0_sdi1_m3" controller_ref="pdm0" interface="audio" signal="SDI1" mux_group="m3" dt_pinctrl="&amp;pdm0m3_sdi1" />
+      <alt fn="sai0_sdi2_m0" controller_ref="sai0" interface="i2s" signal="SDI2" mux_group="m0" dt_pinctrl="&amp;sai0m0_sdi2" />
+      <alt fn="spi4m3_csn0" controller_ref="spi4" interface="spi" signal="SPI4M3_CSN0" mux_group="m3" dt_pinctrl="&amp;spi4m3_csn0" />
+      <alt fn="uart1m1_ctsn" controller_ref="uart1" interface="uart" signal="UART1M1_CTSN" mux_group="m1" dt_pinctrl="&amp;uart1m1_ctsn" />
+    </pad>
+    <pad name="GPIO2_B3" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_b3" controller_ref="gpio2" interface="gpio" signal="GPIO2_B3" />
+      <alt fn="pdm0_clk1_m3" controller_ref="pdm0" interface="audio" signal="CLK1" mux_group="m3" dt_pinctrl="&amp;pdm0m3_clk1" />
+      <alt fn="sai0_sdo2_m0" controller_ref="sai0" interface="i2s" signal="SDO2" mux_group="m0" dt_pinctrl="&amp;sai0m0_sdo2" />
+      <alt fn="spi4_clk_m3" controller_ref="spi4" interface="spi" signal="CLK" mux_group="m3" dt_pinctrl="&amp;spi4m3_pins" />
+      <alt fn="uart1m1_rtsn" controller_ref="uart1" interface="uart" signal="UART1M1_RTSN" mux_group="m1" dt_pinctrl="&amp;uart1m1_rtsn" />
+    </pad>
+    <pad name="GPIO2_B4" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_b4" controller_ref="gpio2" interface="gpio" signal="GPIO2_B4" />
+      <alt fn="pdm0_sdi0_m3" controller_ref="pdm0" interface="audio" signal="SDI0" mux_group="m3" dt_pinctrl="&amp;pdm0m3_sdi0" />
+      <alt fn="sai0_sdi3_m0" controller_ref="sai0" interface="i2s" signal="SDI3" mux_group="m0" dt_pinctrl="&amp;sai0m0_sdi3" />
+      <alt fn="spi4_mosi_m3" controller_ref="spi4" interface="spi" signal="MOSI" mux_group="m3" dt_pinctrl="&amp;spi4m3_pins" />
+      <alt fn="uart7m0_ctsn" controller_ref="uart7" interface="uart" signal="UART7M0_CTSN" mux_group="m0" dt_pinctrl="&amp;uart7m0_ctsn" />
+    </pad>
+    <pad name="GPIO2_B5" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_b5" controller_ref="gpio2" interface="gpio" signal="GPIO2_B5" />
+      <alt fn="pdm0_clk0_m3" controller_ref="pdm0" interface="audio" signal="CLK0" mux_group="m3" dt_pinctrl="&amp;pdm0m3_clk0" />
+      <alt fn="sai0_mclk_m0" controller_ref="sai0" interface="i2s" signal="MCLK" mux_group="m0" dt_pinctrl="&amp;sai0m0_mclk" />
+      <alt fn="spi4_miso_m3" controller_ref="spi4" interface="spi" signal="MISO" mux_group="m3" dt_pinctrl="&amp;spi4m3_pins" />
+      <alt fn="uart7m0_rtsn" controller_ref="uart7" interface="uart" signal="UART7M0_RTSN" mux_group="m0" dt_pinctrl="&amp;uart7m0_rtsn" />
+    </pad>
+    <pad name="GPIO2_B6" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_b6" controller_ref="gpio2" interface="gpio" signal="GPIO2_B6" />
+      <alt fn="i2c8_scl_m2" controller_ref="i2c8" interface="i2c" signal="SCL" mux_group="m2" dt_pinctrl="&amp;i2c8m2_xfer" />
+      <alt fn="sai0_sclk_m0" controller_ref="sai0" interface="i2s" signal="SCLK" mux_group="m0" dt_pinctrl="&amp;sai0m0_sclk" />
+      <alt fn="uart7_tx_m0" controller_ref="uart7" interface="uart" signal="TX" mux_group="m0" dt_pinctrl="&amp;uart7m0_xfer" />
+      <alt fn="uart8m1_rtsn" controller_ref="uart8" interface="uart" signal="UART8M1_RTSN" mux_group="m1" dt_pinctrl="&amp;uart8m1_rtsn" />
+    </pad>
+    <pad name="GPIO2_B7" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_b7" controller_ref="gpio2" interface="gpio" signal="GPIO2_B7" />
+      <alt fn="i2c8_sda_m2" controller_ref="i2c8" interface="i2c" signal="SDA" mux_group="m2" dt_pinctrl="&amp;i2c8m2_xfer" />
+      <alt fn="sai0_lrck_m0" controller_ref="sai0" interface="i2s" signal="LRCK" mux_group="m0" dt_pinctrl="&amp;sai0m0_lrck" />
+      <alt fn="uart7_rx_m0" controller_ref="uart7" interface="uart" signal="RX" mux_group="m0" dt_pinctrl="&amp;uart7m0_xfer" />
+      <alt fn="uart8m1_ctsn" controller_ref="uart8" interface="uart" signal="UART8M1_CTSN" mux_group="m1" dt_pinctrl="&amp;uart8m1_ctsn" />
+    </pad>
+    <pad name="GPIO2_C0" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_c0" controller_ref="gpio2" interface="gpio" signal="GPIO2_C0" />
+      <alt fn="pdm1_sdi1_m0" controller_ref="pdm1" interface="audio" signal="SDI1" mux_group="m0" dt_pinctrl="&amp;pdm1m0_sdi1" />
+      <alt fn="pwm1_ch0_m2" controller_ref="pwm1-ch0" interface="pwm" signal="CH0" mux_group="m2" dt_pinctrl="&amp;pwm1m2_ch0" />
+      <alt fn="uart9_rx_m0" controller_ref="uart9" interface="uart" signal="RX" mux_group="m0" dt_pinctrl="&amp;uart9m0_xfer" />
+    </pad>
+    <pad name="GPIO2_C1" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_c1" controller_ref="gpio2" interface="gpio" signal="GPIO2_C1" />
+      <alt fn="pdm1_clk1_m0" controller_ref="pdm1" interface="audio" signal="CLK1" mux_group="m0" dt_pinctrl="&amp;pdm1m0_clk1" />
+      <alt fn="sai2_mclk_m1" controller_ref="sai2" interface="i2s" signal="MCLK" mux_group="m1" dt_pinctrl="&amp;sai2m1_mclk" />
+      <alt fn="pwm1_ch1_m2" controller_ref="pwm1-ch1" interface="pwm" signal="CH1" mux_group="m2" dt_pinctrl="&amp;pwm1m2_ch1" />
+      <alt fn="spi1m1_csn1" controller_ref="spi1" interface="spi" signal="SPI1M1_CSN1" mux_group="m1" dt_pinctrl="&amp;spi1m1_csn1" />
+      <alt fn="uart9_tx_m0" controller_ref="uart9" interface="uart" signal="TX" mux_group="m0" dt_pinctrl="&amp;uart9m0_xfer" />
+    </pad>
+    <pad name="GPIO2_C2" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_c2" controller_ref="gpio2" interface="gpio" signal="GPIO2_C2" />
+      <alt fn="pdm1_sdi2_m0" controller_ref="pdm1" interface="audio" signal="SDI2" mux_group="m0" dt_pinctrl="&amp;pdm1m0_sdi2" />
+      <alt fn="sai2_sclk_m1" controller_ref="sai2" interface="i2s" signal="SCLK" mux_group="m1" dt_pinctrl="&amp;sai2m1_sclk" />
+      <alt fn="pwm1_ch2_m2" controller_ref="pwm1-ch2" interface="pwm" signal="CH2" mux_group="m2" dt_pinctrl="&amp;pwm1m2_ch2" />
+      <alt fn="spi1_mosi_m1" controller_ref="spi1" interface="spi" signal="MOSI" mux_group="m1" dt_pinctrl="&amp;spi1m1_pins" />
+      <alt fn="uart11m1_ctsn" controller_ref="uart11" interface="uart" signal="UART11M1_CTSN" mux_group="m1" dt_pinctrl="&amp;uart11m1_ctsn" />
+    </pad>
+    <pad name="GPIO2_C3" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_c3" controller_ref="gpio2" interface="gpio" signal="GPIO2_C3" />
+      <alt fn="pdm1_sdi3_m0" controller_ref="pdm1" interface="audio" signal="SDI3" mux_group="m0" dt_pinctrl="&amp;pdm1m0_sdi3" />
+      <alt fn="sai2_lrck_m1" controller_ref="sai2" interface="i2s" signal="LRCK" mux_group="m1" dt_pinctrl="&amp;sai2m1_lrck" />
+      <alt fn="pwm0_ch0_m2" controller_ref="pwm0-ch0" interface="pwm" signal="CH0" mux_group="m2" dt_pinctrl="&amp;pwm0m2_ch0" />
+      <alt fn="spi1_miso_m1" controller_ref="spi1" interface="spi" signal="MISO" mux_group="m1" dt_pinctrl="&amp;spi1m1_pins" />
+      <alt fn="uart11m1_rtsn" controller_ref="uart11" interface="uart" signal="UART11M1_RTSN" mux_group="m1" dt_pinctrl="&amp;uart11m1_rtsn" />
+    </pad>
+    <pad name="GPIO2_C4" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_c4" controller_ref="gpio2" interface="gpio" signal="GPIO2_C4" />
+      <alt fn="pdm1_sdi0_m0" controller_ref="pdm1" interface="audio" signal="SDI0" mux_group="m0" dt_pinctrl="&amp;pdm1m0_sdi0" />
+      <alt fn="sai2m1_sdo" controller_ref="sai2" interface="i2s" signal="SAI2M1_SDO" mux_group="m1" dt_pinctrl="&amp;sai2m1_sdo" />
+      <alt fn="pwm1_ch3_m2" controller_ref="pwm1-ch3" interface="pwm" signal="CH3" mux_group="m2" dt_pinctrl="&amp;pwm1m2_ch3" />
+      <alt fn="spi1m1_csn0" controller_ref="spi1" interface="spi" signal="SPI1M1_CSN0" mux_group="m1" dt_pinctrl="&amp;spi1m1_csn0" />
+      <alt fn="uart11_tx_m1" controller_ref="uart11" interface="uart" signal="TX" mux_group="m1" dt_pinctrl="&amp;uart11m1_xfer" />
+    </pad>
+    <pad name="GPIO2_C5" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_c5" controller_ref="gpio2" interface="gpio" signal="GPIO2_C5" />
+      <alt fn="pdm1_clk0_m0" controller_ref="pdm1" interface="audio" signal="CLK0" mux_group="m0" dt_pinctrl="&amp;pdm1m0_clk0" />
+      <alt fn="sai2m1_sdi" controller_ref="sai2" interface="i2s" signal="SAI2M1_SDI" mux_group="m1" dt_pinctrl="&amp;sai2m1_sdi" />
+      <alt fn="pwm1_ch4_m2" controller_ref="pwm1-ch4" interface="pwm" signal="CH4" mux_group="m2" dt_pinctrl="&amp;pwm1m2_ch4" />
+      <alt fn="spi1_clk_m1" controller_ref="spi1" interface="spi" signal="CLK" mux_group="m1" dt_pinctrl="&amp;spi1m1_pins" />
+      <alt fn="uart11_rx_m1" controller_ref="uart11" interface="uart" signal="RX" mux_group="m1" dt_pinctrl="&amp;uart11m1_xfer" />
+    </pad>
+    <pad name="GPIO2_C6" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_c6" controller_ref="gpio2" interface="gpio" signal="GPIO2_C6" />
+      <alt fn="i2c5_scl_m2" controller_ref="i2c5" interface="i2c" signal="SCL" mux_group="m2" dt_pinctrl="&amp;i2c5m2_xfer" />
+      <alt fn="sai4_sclk_m3" controller_ref="sai4" interface="i2s" signal="SCLK" mux_group="m3" dt_pinctrl="&amp;sai4m3_sclk" />
+      <alt fn="pwm1_ch5_m2" controller_ref="pwm1-ch5" interface="pwm" signal="CH5" mux_group="m2" dt_pinctrl="&amp;pwm1m2_ch5" />
+      <alt fn="uart4m0_ctsn" controller_ref="uart4" interface="uart" signal="UART4M0_CTSN" mux_group="m0" dt_pinctrl="&amp;uart4m0_ctsn" />
+    </pad>
+    <pad name="GPIO2_C7" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_c7" controller_ref="gpio2" interface="gpio" signal="GPIO2_C7" />
+      <alt fn="i2c5_sda_m2" controller_ref="i2c5" interface="i2c" signal="SDA" mux_group="m2" dt_pinctrl="&amp;i2c5m2_xfer" />
+      <alt fn="sai4_lrck_m3" controller_ref="sai4" interface="i2s" signal="LRCK" mux_group="m3" dt_pinctrl="&amp;sai4m3_lrck" />
+      <alt fn="pwm0_ch1_m2" controller_ref="pwm0-ch1" interface="pwm" signal="CH1" mux_group="m2" dt_pinctrl="&amp;pwm0m2_ch1" />
+      <alt fn="uart4m0_rtsn" controller_ref="uart4" interface="uart" signal="UART4M0_RTSN" mux_group="m0" dt_pinctrl="&amp;uart4m0_rtsn" />
+    </pad>
+    <pad name="GPIO2_D0" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_d0" controller_ref="gpio2" interface="gpio" signal="GPIO2_D0" />
+      <alt fn="i2c6_scl_m2" controller_ref="i2c6" interface="i2c" signal="SCL" mux_group="m2" dt_pinctrl="&amp;i2c6m2_xfer" />
+      <alt fn="sai4m3_sdi" controller_ref="sai4" interface="i2s" signal="SAI4M3_SDI" mux_group="m3" dt_pinctrl="&amp;sai4m3_sdi" />
+      <alt fn="pwm2_ch0_m2" controller_ref="pwm2-ch0" interface="pwm" signal="CH0" mux_group="m2" dt_pinctrl="&amp;pwm2m2_ch0" />
+      <alt fn="uart4_tx_m0" controller_ref="uart4" interface="uart" signal="TX" mux_group="m0" dt_pinctrl="&amp;uart4m0_xfer" />
+    </pad>
+    <pad name="GPIO2_D1" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_d1" controller_ref="gpio2" interface="gpio" signal="GPIO2_D1" />
+      <alt fn="i2c6_sda_m2" controller_ref="i2c6" interface="i2c" signal="SDA" mux_group="m2" dt_pinctrl="&amp;i2c6m2_xfer" />
+      <alt fn="sai4m3_sdo" controller_ref="sai4" interface="i2s" signal="SAI4M3_SDO" mux_group="m3" dt_pinctrl="&amp;sai4m3_sdo" />
+      <alt fn="pwm2_ch1_m2" controller_ref="pwm2-ch1" interface="pwm" signal="CH1" mux_group="m2" dt_pinctrl="&amp;pwm2m2_ch1" />
+      <alt fn="uart4_rx_m0" controller_ref="uart4" interface="uart" signal="RX" mux_group="m0" dt_pinctrl="&amp;uart4m0_xfer" />
+    </pad>
+    <pad name="GPIO2_D2" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_d2" controller_ref="gpio2" interface="gpio" signal="GPIO2_D2" />
+      <alt fn="sai4_mclk_m3" controller_ref="sai4" interface="i2s" signal="MCLK" mux_group="m3" dt_pinctrl="&amp;sai4m3_mclk" />
+      <alt fn="pwm2_ch2_m2" controller_ref="pwm2-ch2" interface="pwm" signal="CH2" mux_group="m2" dt_pinctrl="&amp;pwm2m2_ch2" />
+      <alt fn="uart6_tx_m1" controller_ref="uart6" interface="uart" signal="TX" mux_group="m1" dt_pinctrl="&amp;uart6m1_xfer" />
+    </pad>
+    <pad name="GPIO2_D3" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_d3" controller_ref="gpio2" interface="gpio" signal="GPIO2_D3" />
+      <alt fn="pwm2_ch3_m2" controller_ref="pwm2-ch3" interface="pwm" signal="CH3" mux_group="m2" dt_pinctrl="&amp;pwm2m2_ch3" />
+      <alt fn="uart6_rx_m1" controller_ref="uart6" interface="uart" signal="RX" mux_group="m1" dt_pinctrl="&amp;uart6m1_xfer" />
+    </pad>
+    <pad name="GPIO2_D4" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_d4" controller_ref="gpio2" interface="gpio" signal="GPIO2_D4" />
+      <alt fn="i2c9_sda_m2" controller_ref="i2c9" interface="i2c" signal="SDA" mux_group="m2" dt_pinctrl="&amp;i2c9m2_xfer" />
+      <alt fn="pwm2_ch4_m2" controller_ref="pwm2-ch4" interface="pwm" signal="CH4" mux_group="m2" dt_pinctrl="&amp;pwm2m2_ch4" />
+      <alt fn="uart6m1_rtsn" controller_ref="uart6" interface="uart" signal="UART6M1_RTSN" mux_group="m1" dt_pinctrl="&amp;uart6m1_rtsn" />
+    </pad>
+    <pad name="GPIO2_D5" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_d5" controller_ref="gpio2" interface="gpio" signal="GPIO2_D5" />
+      <alt fn="i2c9_scl_m2" controller_ref="i2c9" interface="i2c" signal="SCL" mux_group="m2" dt_pinctrl="&amp;i2c9m2_xfer" />
+      <alt fn="pwm2_ch5_m2" controller_ref="pwm2-ch5" interface="pwm" signal="CH5" mux_group="m2" dt_pinctrl="&amp;pwm2m2_ch5" />
+      <alt fn="uart6m1_ctsn" controller_ref="uart6" interface="uart" signal="UART6M1_CTSN" mux_group="m1" dt_pinctrl="&amp;uart6m1_ctsn" />
+    </pad>
+    <pad name="GPIO2_D6" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_d6" controller_ref="gpio2" interface="gpio" signal="GPIO2_D6" />
+      <alt fn="sai3_mclk_m2" controller_ref="sai3" interface="i2s" signal="MCLK" mux_group="m2" dt_pinctrl="&amp;sai3m2_mclk" />
+      <alt fn="pwm2_ch6_m2" controller_ref="pwm2-ch6" interface="pwm" signal="CH6" mux_group="m2" dt_pinctrl="&amp;pwm2m2_ch6" />
+      <alt fn="uart9m0_rtsn" controller_ref="uart9" interface="uart" signal="UART9M0_RTSN" mux_group="m0" dt_pinctrl="&amp;uart9m0_rtsn" />
+    </pad>
+    <pad name="GPIO2_D7" power_domain="VCCIO4_VCC" default_fn="gpio2">
+      <alt fn="gpio2_d7" controller_ref="gpio2" interface="gpio" signal="GPIO2_D7" />
+      <alt fn="sai0_sdo3_m0" controller_ref="sai0" interface="i2s" signal="SDO3" mux_group="m0" dt_pinctrl="&amp;sai0m0_sdo3" />
+      <alt fn="pwm2_ch7_m2" controller_ref="pwm2-ch7" interface="pwm" signal="CH7" mux_group="m2" dt_pinctrl="&amp;pwm2m2_ch7" />
+      <alt fn="spi3m0_csn1" controller_ref="spi3" interface="spi" signal="SPI3M0_CSN1" mux_group="m0" dt_pinctrl="&amp;spi3m0_csn1" />
+      <alt fn="uart9m0_ctsn" controller_ref="uart9" interface="uart" signal="UART9M0_CTSN" mux_group="m0" dt_pinctrl="&amp;uart9m0_ctsn" />
+    </pad>
+    <pad name="GPIO3_A0" power_domain="VCCIO4_VCC" default_fn="gpio3">
+      <alt fn="gpio3_a0" controller_ref="gpio3" interface="gpio" signal="GPIO3_A0" />
+      <alt fn="i2c7_scl_m1" controller_ref="i2c7" interface="i2c" signal="SCL" mux_group="m1" dt_pinctrl="&amp;i2c7m1_xfer" />
+      <alt fn="sai3_sclk_m2" controller_ref="sai3" interface="i2s" signal="SCLK" mux_group="m2" dt_pinctrl="&amp;sai3m2_sclk" />
+      <alt fn="spi3_clk_m0" controller_ref="spi3" interface="spi" signal="CLK" mux_group="m0" dt_pinctrl="&amp;spi3m0_pins" />
+      <alt fn="uart3_tx_m0" controller_ref="uart3" interface="uart" signal="TX" mux_group="m0" dt_pinctrl="&amp;uart3m0_xfer" />
+    </pad>
+    <pad name="GPIO3_A1" power_domain="VCCIO4_VCC" default_fn="gpio3">
+      <alt fn="gpio3_a1" controller_ref="gpio3" interface="gpio" signal="GPIO3_A1" />
+      <alt fn="i2c7_sda_m1" controller_ref="i2c7" interface="i2c" signal="SDA" mux_group="m1" dt_pinctrl="&amp;i2c7m1_xfer" />
+      <alt fn="sai3_lrck_m2" controller_ref="sai3" interface="i2s" signal="LRCK" mux_group="m2" dt_pinctrl="&amp;sai3m2_lrck" />
+      <alt fn="spi3_mosi_m0" controller_ref="spi3" interface="spi" signal="MOSI" mux_group="m0" dt_pinctrl="&amp;spi3m0_pins" />
+      <alt fn="uart3_rx_m0" controller_ref="uart3" interface="uart" signal="RX" mux_group="m0" dt_pinctrl="&amp;uart3m0_xfer" />
+    </pad>
+    <pad name="GPIO3_A2" power_domain="VCCIO4_VCC" default_fn="gpio3">
+      <alt fn="gpio3_a2" controller_ref="gpio3" interface="gpio" signal="GPIO3_A2" />
+      <alt fn="can1_tx_m3" controller_ref="can1" interface="can" signal="TX" mux_group="m3" dt_pinctrl="&amp;can1m3_pins" />
+      <alt fn="sai3m2_sdo" controller_ref="sai3" interface="i2s" signal="SAI3M2_SDO" mux_group="m2" dt_pinctrl="&amp;sai3m2_sdo" />
+      <alt fn="spi3_miso_m0" controller_ref="spi3" interface="spi" signal="MISO" mux_group="m0" dt_pinctrl="&amp;spi3m0_pins" />
+      <alt fn="uart3m0_ctsn" controller_ref="uart3" interface="uart" signal="UART3M0_CTSN" mux_group="m0" dt_pinctrl="&amp;uart3m0_ctsn" />
+    </pad>
+    <pad name="GPIO3_A3" power_domain="VCCIO4_VCC" default_fn="gpio3">
+      <alt fn="gpio3_a3" controller_ref="gpio3" interface="gpio" signal="GPIO3_A3" />
+      <alt fn="can1_rx_m3" controller_ref="can1" interface="can" signal="RX" mux_group="m3" dt_pinctrl="&amp;can1m3_pins" />
+      <alt fn="sai3m2_sdi" controller_ref="sai3" interface="i2s" signal="SAI3M2_SDI" mux_group="m2" dt_pinctrl="&amp;sai3m2_sdi" />
+      <alt fn="spi3m0_csn0" controller_ref="spi3" interface="spi" signal="SPI3M0_CSN0" mux_group="m0" dt_pinctrl="&amp;spi3m0_csn0" />
+      <alt fn="uart3m0_rtsn" controller_ref="uart3" interface="uart" signal="UART3M0_RTSN" mux_group="m0" dt_pinctrl="&amp;uart3m0_rtsn" />
+    </pad>
+    <pad name="GPIO3_A4" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_a4" controller_ref="gpio3" interface="gpio" signal="GPIO3_A4" />
+      <alt fn="sai4m1_sdi" controller_ref="sai4" interface="i2s" signal="SAI4M1_SDI" mux_group="m1" dt_pinctrl="&amp;sai4m1_sdi" />
+      <alt fn="pwm1_ch0_m3" controller_ref="pwm1-ch0" interface="pwm" signal="CH0" mux_group="m3" dt_pinctrl="&amp;pwm1m3_ch0" />
+      <alt fn="spi2_clk_m2" controller_ref="spi2" interface="spi" signal="CLK" mux_group="m2" dt_pinctrl="&amp;spi2m2_pins" />
+      <alt fn="uart1m2_ctsn" controller_ref="uart1" interface="uart" signal="UART1M2_CTSN" mux_group="m2" dt_pinctrl="&amp;uart1m2_ctsn" />
+    </pad>
+    <pad name="GPIO3_A5" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_a5" controller_ref="gpio3" interface="gpio" signal="GPIO3_A5" />
+      <alt fn="pdm1_sdi3_m2" controller_ref="pdm1" interface="audio" signal="SDI3" mux_group="m2" dt_pinctrl="&amp;pdm1m2_sdi3" />
+      <alt fn="pwm1_ch1_m3" controller_ref="pwm1-ch1" interface="pwm" signal="CH1" mux_group="m3" dt_pinctrl="&amp;pwm1m3_ch1" />
+      <alt fn="spi2m2_csn1" controller_ref="spi2" interface="spi" signal="SPI2M2_CSN1" mux_group="m2" dt_pinctrl="&amp;spi2m2_csn1" />
+      <alt fn="uart1m2_rtsn" controller_ref="uart1" interface="uart" signal="UART1M2_RTSN" mux_group="m2" dt_pinctrl="&amp;uart1m2_rtsn" />
+    </pad>
+    <pad name="GPIO3_A6" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_a6" controller_ref="gpio3" interface="gpio" signal="GPIO3_A6" />
+      <alt fn="pdm1_sdi2_m2" controller_ref="pdm1" interface="audio" signal="SDI2" mux_group="m2" dt_pinctrl="&amp;pdm1m2_sdi2" />
+      <alt fn="pwm1_ch2_m3" controller_ref="pwm1-ch2" interface="pwm" signal="CH2" mux_group="m3" dt_pinctrl="&amp;pwm1m3_ch2" />
+      <alt fn="uart1_rx_m2" controller_ref="uart1" interface="uart" signal="RX" mux_group="m2" dt_pinctrl="&amp;uart1m2_xfer" />
+      <alt fn="uart10m0_ctsn" controller_ref="uart10" interface="uart" signal="UART10M0_CTSN" mux_group="m0" dt_pinctrl="&amp;uart10m0_ctsn" />
+    </pad>
+    <pad name="GPIO3_A7" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_a7" controller_ref="gpio3" interface="gpio" signal="GPIO3_A7" />
+      <alt fn="pdm1_clk1_m2" controller_ref="pdm1" interface="audio" signal="CLK1" mux_group="m2" dt_pinctrl="&amp;pdm1m2_clk1" />
+      <alt fn="uart1_tx_m2" controller_ref="uart1" interface="uart" signal="TX" mux_group="m2" dt_pinctrl="&amp;uart1m2_xfer" />
+      <alt fn="uart10m0_rtsn" controller_ref="uart10" interface="uart" signal="UART10M0_RTSN" mux_group="m0" dt_pinctrl="&amp;uart10m0_rtsn" />
+    </pad>
+    <pad name="GPIO3_B0" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_b0" controller_ref="gpio3" interface="gpio" signal="GPIO3_B0" />
+      <alt fn="sai4_mclk_m1" controller_ref="sai4" interface="i2s" signal="MCLK" mux_group="m1" dt_pinctrl="&amp;sai4m1_mclk" />
+      <alt fn="pwm0_ch0_m3" controller_ref="pwm0-ch0" interface="pwm" signal="CH0" mux_group="m3" dt_pinctrl="&amp;pwm0m3_ch0" />
+      <alt fn="spi2_mosi_m2" controller_ref="spi2" interface="spi" signal="MOSI" mux_group="m2" dt_pinctrl="&amp;spi2m2_pins" />
+      <alt fn="uart10_rx_m0" controller_ref="uart10" interface="uart" signal="RX" mux_group="m0" dt_pinctrl="&amp;uart10m0_xfer" />
+    </pad>
+    <pad name="GPIO3_B1" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_b1" controller_ref="gpio3" interface="gpio" signal="GPIO3_B1" />
+      <alt fn="pdm1_clk0_m2" controller_ref="pdm1" interface="audio" signal="CLK0" mux_group="m2" dt_pinctrl="&amp;pdm1m2_clk0" />
+      <alt fn="pwm1_ch3_m3" controller_ref="pwm1-ch3" interface="pwm" signal="CH3" mux_group="m3" dt_pinctrl="&amp;pwm1m3_ch3" />
+      <alt fn="spi4m1_csn0" controller_ref="spi4" interface="spi" signal="SPI4M1_CSN0" mux_group="m1" dt_pinctrl="&amp;spi4m1_csn0" />
+      <alt fn="uart10_tx_m0" controller_ref="uart10" interface="uart" signal="TX" mux_group="m0" dt_pinctrl="&amp;uart10m0_xfer" />
+    </pad>
+    <pad name="GPIO3_B2" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_b2" controller_ref="gpio3" interface="gpio" signal="GPIO3_B2" />
+      <alt fn="pdm1_sdi1_m2" controller_ref="pdm1" interface="audio" signal="SDI1" mux_group="m2" dt_pinctrl="&amp;pdm1m2_sdi1" />
+      <alt fn="i2c8_sda_m3" controller_ref="i2c8" interface="i2c" signal="SDA" mux_group="m3" dt_pinctrl="&amp;i2c8m3_xfer" />
+      <alt fn="uart9_rx_m1" controller_ref="uart9" interface="uart" signal="RX" mux_group="m1" dt_pinctrl="&amp;uart9m1_xfer" />
+    </pad>
+    <pad name="GPIO3_B3" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_b3" controller_ref="gpio3" interface="gpio" signal="GPIO3_B3" />
+      <alt fn="pdm1_sdi0_m2" controller_ref="pdm1" interface="audio" signal="SDI0" mux_group="m2" dt_pinctrl="&amp;pdm1m2_sdi0" />
+      <alt fn="i2c8_scl_m3" controller_ref="i2c8" interface="i2c" signal="SCL" mux_group="m3" dt_pinctrl="&amp;i2c8m3_xfer" />
+      <alt fn="uart9_tx_m1" controller_ref="uart9" interface="uart" signal="TX" mux_group="m1" dt_pinctrl="&amp;uart9m1_xfer" />
+    </pad>
+    <pad name="GPIO3_B4" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_b4" controller_ref="gpio3" interface="gpio" signal="GPIO3_B4" />
+      <alt fn="pwm1_ch4_m3" controller_ref="pwm1-ch4" interface="pwm" signal="CH4" mux_group="m3" dt_pinctrl="&amp;pwm1m3_ch4" />
+      <alt fn="uart9m1_rtsn" controller_ref="uart9" interface="uart" signal="UART9M1_RTSN" mux_group="m1" dt_pinctrl="&amp;uart9m1_rtsn" />
+    </pad>
+    <pad name="GPIO3_B5" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_b5" controller_ref="gpio3" interface="gpio" signal="GPIO3_B5" />
+      <alt fn="pwm1_ch5_m3" controller_ref="pwm1-ch5" interface="pwm" signal="CH5" mux_group="m3" dt_pinctrl="&amp;pwm1m3_ch5" />
+      <alt fn="uart9m1_ctsn" controller_ref="uart9" interface="uart" signal="UART9M1_CTSN" mux_group="m1" dt_pinctrl="&amp;uart9m1_ctsn" />
+    </pad>
+    <pad name="GPIO3_B6" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_b6" controller_ref="gpio3" interface="gpio" signal="GPIO3_B6" />
+      <alt fn="pwm0_ch1_m3" controller_ref="pwm0-ch1" interface="pwm" signal="CH1" mux_group="m3" dt_pinctrl="&amp;pwm0m3_ch1" />
+      <alt fn="spi3m1_csn0" controller_ref="spi3" interface="spi" signal="SPI3M1_CSN0" mux_group="m1" dt_pinctrl="&amp;spi3m1_csn0" />
+    </pad>
+    <pad name="GPIO3_B7" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_b7" controller_ref="gpio3" interface="gpio" signal="GPIO3_B7" />
+      <alt fn="i2c4_sda_m3" controller_ref="i2c4" interface="i2c" signal="SDA" mux_group="m3" dt_pinctrl="&amp;i2c4m3_xfer" />
+      <alt fn="sai1_sdi0_m1" controller_ref="sai1" interface="i2s" signal="SDI0" mux_group="m1" dt_pinctrl="&amp;sai1m1_sdi0" />
+      <alt fn="uart2_rx_m2" controller_ref="uart2" interface="uart" signal="RX" mux_group="m2" dt_pinctrl="&amp;uart2m2_xfer" />
+      <alt fn="uart3m1_ctsn" controller_ref="uart3" interface="uart" signal="UART3M1_CTSN" mux_group="m1" dt_pinctrl="&amp;uart3m1_ctsn" />
+    </pad>
+    <pad name="GPIO3_C0" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_c0" controller_ref="gpio3" interface="gpio" signal="GPIO3_C0" />
+      <alt fn="i2c4_scl_m3" controller_ref="i2c4" interface="i2c" signal="SCL" mux_group="m3" dt_pinctrl="&amp;i2c4m3_xfer" />
+      <alt fn="sai1_sdo3_m1" controller_ref="sai1" interface="i2s" signal="SDO3" mux_group="m1" dt_pinctrl="&amp;sai1m1_sdo3" />
+      <alt fn="uart2_tx_m2" controller_ref="uart2" interface="uart" signal="TX" mux_group="m2" dt_pinctrl="&amp;uart2m2_xfer" />
+      <alt fn="uart3m1_rtsn" controller_ref="uart3" interface="uart" signal="UART3M1_RTSN" mux_group="m1" dt_pinctrl="&amp;uart3m1_rtsn" />
+    </pad>
+    <pad name="GPIO3_C1" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_c1" controller_ref="gpio3" interface="gpio" signal="GPIO3_C1" />
+      <alt fn="can0_rx_m3" controller_ref="can0" interface="can" signal="RX" mux_group="m3" dt_pinctrl="&amp;can0m3_pins" />
+      <alt fn="i2c5_sda_m3" controller_ref="i2c5" interface="i2c" signal="SDA" mux_group="m3" dt_pinctrl="&amp;i2c5m3_xfer" />
+      <alt fn="sai1_sdo2_m1" controller_ref="sai1" interface="i2s" signal="SDO2" mux_group="m1" dt_pinctrl="&amp;sai1m1_sdo2" />
+      <alt fn="spi2_miso_m2" controller_ref="spi2" interface="spi" signal="MISO" mux_group="m2" dt_pinctrl="&amp;spi2m2_pins" />
+      <alt fn="uart11_rx_m0" controller_ref="uart11" interface="uart" signal="RX" mux_group="m0" dt_pinctrl="&amp;uart11m0_xfer" />
+    </pad>
+    <pad name="GPIO3_C2" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_c2" controller_ref="gpio3" interface="gpio" signal="GPIO3_C2" />
+      <alt fn="i2c9_scl_m3" controller_ref="i2c9" interface="i2c" signal="SCL" mux_group="m3" dt_pinctrl="&amp;i2c9m3_xfer" />
+      <alt fn="sai2_sclk_m2" controller_ref="sai2" interface="i2s" signal="SCLK" mux_group="m2" dt_pinctrl="&amp;sai2m2_sclk" />
+      <alt fn="pwm2_ch0_m3" controller_ref="pwm2-ch0" interface="pwm" signal="CH0" mux_group="m3" dt_pinctrl="&amp;pwm2m3_ch0" />
+      <alt fn="spi4_miso_m1" controller_ref="spi4" interface="spi" signal="MISO" mux_group="m1" dt_pinctrl="&amp;spi4m1_pins" />
+      <alt fn="uart11m0_rtsn" controller_ref="uart11" interface="uart" signal="UART11M0_RTSN" mux_group="m0" dt_pinctrl="&amp;uart11m0_rtsn" />
+    </pad>
+    <pad name="GPIO3_C3" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_c3" controller_ref="gpio3" interface="gpio" signal="GPIO3_C3" />
+      <alt fn="i2c9_sda_m3" controller_ref="i2c9" interface="i2c" signal="SDA" mux_group="m3" dt_pinctrl="&amp;i2c9m3_xfer" />
+      <alt fn="sai2_lrck_m2" controller_ref="sai2" interface="i2s" signal="LRCK" mux_group="m2" dt_pinctrl="&amp;sai2m2_lrck" />
+      <alt fn="pwm2_ch1_m3" controller_ref="pwm2-ch1" interface="pwm" signal="CH1" mux_group="m3" dt_pinctrl="&amp;pwm2m3_ch1" />
+      <alt fn="spi4_mosi_m1" controller_ref="spi4" interface="spi" signal="MOSI" mux_group="m1" dt_pinctrl="&amp;spi4m1_pins" />
+      <alt fn="uart11m0_ctsn" controller_ref="uart11" interface="uart" signal="UART11M0_CTSN" mux_group="m0" dt_pinctrl="&amp;uart11m0_ctsn" />
+    </pad>
+    <pad name="GPIO3_C4" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_c4" controller_ref="gpio3" interface="gpio" signal="GPIO3_C4" />
+      <alt fn="can0_tx_m3" controller_ref="can0" interface="can" signal="TX" mux_group="m3" dt_pinctrl="&amp;can0m3_pins" />
+      <alt fn="i2c5_scl_m3" controller_ref="i2c5" interface="i2c" signal="SCL" mux_group="m3" dt_pinctrl="&amp;i2c5m3_xfer" />
+      <alt fn="sai1_sdo1_m1" controller_ref="sai1" interface="i2s" signal="SDO1" mux_group="m1" dt_pinctrl="&amp;sai1m1_sdo1" />
+      <alt fn="spi2m2_csn0" controller_ref="spi2" interface="spi" signal="SPI2M2_CSN0" mux_group="m2" dt_pinctrl="&amp;spi2m2_csn0" />
+      <alt fn="uart11_tx_m0" controller_ref="uart11" interface="uart" signal="TX" mux_group="m0" dt_pinctrl="&amp;uart11m0_xfer" />
+    </pad>
+    <pad name="GPIO3_C5" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_c5" controller_ref="gpio3" interface="gpio" signal="GPIO3_C5" />
+      <alt fn="sai1_sdo0_m1" controller_ref="sai1" interface="i2s" signal="SDO0" mux_group="m1" dt_pinctrl="&amp;sai1m1_sdo0" />
+      <alt fn="pwm2_ch2_m3" controller_ref="pwm2-ch2" interface="pwm" signal="CH2" mux_group="m3" dt_pinctrl="&amp;pwm2m3_ch2" />
+      <alt fn="spi1_miso_m2" controller_ref="spi1" interface="spi" signal="MISO" mux_group="m2" dt_pinctrl="&amp;spi1m2_pins" />
+      <alt fn="uart8_rx_m0" controller_ref="uart8" interface="uart" signal="RX" mux_group="m0" dt_pinctrl="&amp;uart8m0_xfer" />
+    </pad>
+    <pad name="GPIO3_C6" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_c6" controller_ref="gpio3" interface="gpio" signal="GPIO3_C6" />
+      <alt fn="sai1_lrck_m1" controller_ref="sai1" interface="i2s" signal="LRCK" mux_group="m1" dt_pinctrl="&amp;sai1m1_lrck" />
+      <alt fn="spi1_mosi_m2" controller_ref="spi1" interface="spi" signal="MOSI" mux_group="m2" dt_pinctrl="&amp;spi1m2_pins" />
+      <alt fn="uart8_tx_m0" controller_ref="uart8" interface="uart" signal="TX" mux_group="m0" dt_pinctrl="&amp;uart8m0_xfer" />
+    </pad>
+    <pad name="GPIO3_C7" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_c7" controller_ref="gpio3" interface="gpio" signal="GPIO3_C7" />
+      <alt fn="sai1_sclk_m1" controller_ref="sai1" interface="i2s" signal="SCLK" mux_group="m1" dt_pinctrl="&amp;sai1m1_sclk" />
+      <alt fn="spi1_clk_m2" controller_ref="spi1" interface="spi" signal="CLK" mux_group="m2" dt_pinctrl="&amp;spi1m2_pins" />
+      <alt fn="uart8m0_rtsn" controller_ref="uart8" interface="uart" signal="UART8M0_RTSN" mux_group="m0" dt_pinctrl="&amp;uart8m0_rtsn" />
+    </pad>
+    <pad name="GPIO3_D0" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_d0" controller_ref="gpio3" interface="gpio" signal="GPIO3_D0" />
+      <alt fn="sai1_mclk_m1" controller_ref="sai1" interface="i2s" signal="MCLK" mux_group="m1" dt_pinctrl="&amp;sai1m1_mclk" />
+      <alt fn="pwm2_ch3_m3" controller_ref="pwm2-ch3" interface="pwm" signal="CH3" mux_group="m3" dt_pinctrl="&amp;pwm2m3_ch3" />
+      <alt fn="spi1m2_csn0" controller_ref="spi1" interface="spi" signal="SPI1M2_CSN0" mux_group="m2" dt_pinctrl="&amp;spi1m2_csn0" />
+      <alt fn="uart8m0_ctsn" controller_ref="uart8" interface="uart" signal="UART8M0_CTSN" mux_group="m0" dt_pinctrl="&amp;uart8m0_ctsn" />
+    </pad>
+    <pad name="GPIO3_D1" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_d1" controller_ref="gpio3" interface="gpio" signal="GPIO3_D1" />
+      <alt fn="sai2_mclk_m2" controller_ref="sai2" interface="i2s" signal="MCLK" mux_group="m2" dt_pinctrl="&amp;sai2m2_mclk" />
+      <alt fn="spi4_clk_m1" controller_ref="spi4" interface="spi" signal="CLK" mux_group="m1" dt_pinctrl="&amp;spi4m1_pins" />
+    </pad>
+    <pad name="GPIO3_D2" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_d2" controller_ref="gpio3" interface="gpio" signal="GPIO3_D2" />
+      <alt fn="sai2m2_sdi" controller_ref="sai2" interface="i2s" signal="SAI2M2_SDI" mux_group="m2" dt_pinctrl="&amp;sai2m2_sdi" />
+      <alt fn="pwm2_ch4_m3" controller_ref="pwm2-ch4" interface="pwm" signal="CH4" mux_group="m3" dt_pinctrl="&amp;pwm2m3_ch4" />
+      <alt fn="spi4m1_csn1" controller_ref="spi4" interface="spi" signal="SPI4M1_CSN1" mux_group="m1" dt_pinctrl="&amp;spi4m1_csn1" />
+      <alt fn="uart2m2_rtsn" controller_ref="uart2" interface="uart" signal="UART2M2_RTSN" mux_group="m2" dt_pinctrl="&amp;uart2m2_rtsn" />
+    </pad>
+    <pad name="GPIO3_D3" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_d3" controller_ref="gpio3" interface="gpio" signal="GPIO3_D3" />
+      <alt fn="sai2m2_sdo" controller_ref="sai2" interface="i2s" signal="SAI2M2_SDO" mux_group="m2" dt_pinctrl="&amp;sai2m2_sdo" />
+      <alt fn="pwm2_ch5_m3" controller_ref="pwm2-ch5" interface="pwm" signal="CH5" mux_group="m3" dt_pinctrl="&amp;pwm2m3_ch5" />
+      <alt fn="uart2m2_ctsn" controller_ref="uart2" interface="uart" signal="UART2M2_CTSN" mux_group="m2" dt_pinctrl="&amp;uart2m2_ctsn" />
+    </pad>
+    <pad name="GPIO3_D4" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_d4" controller_ref="gpio3" interface="gpio" signal="GPIO3_D4" />
+      <alt fn="i2c3_scl_m2" controller_ref="i2c3" interface="i2c" signal="SCL" mux_group="m2" dt_pinctrl="&amp;i2c3m2_xfer" />
+      <alt fn="sai1_sdi1_m1" controller_ref="sai1" interface="i2s" signal="SDI1" mux_group="m1" dt_pinctrl="&amp;sai1m1_sdi1" />
+      <alt fn="spi3_clk_m1" controller_ref="spi3" interface="spi" signal="CLK" mux_group="m1" dt_pinctrl="&amp;spi3m1_pins" />
+      <alt fn="uart5_rx_m0" controller_ref="uart5" interface="uart" signal="RX" mux_group="m0" dt_pinctrl="&amp;uart5m0_xfer" />
+    </pad>
+    <pad name="GPIO3_D5" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_d5" controller_ref="gpio3" interface="gpio" signal="GPIO3_D5" />
+      <alt fn="i2c3_sda_m2" controller_ref="i2c3" interface="i2c" signal="SDA" mux_group="m2" dt_pinctrl="&amp;i2c3m2_xfer" />
+      <alt fn="sai1_sdi2_m1" controller_ref="sai1" interface="i2s" signal="SDI2" mux_group="m1" dt_pinctrl="&amp;sai1m1_sdi2" />
+      <alt fn="spi3_miso_m1" controller_ref="spi3" interface="spi" signal="MISO" mux_group="m1" dt_pinctrl="&amp;spi3m1_pins" />
+      <alt fn="uart5_tx_m0" controller_ref="uart5" interface="uart" signal="TX" mux_group="m0" dt_pinctrl="&amp;uart5m0_xfer" />
+    </pad>
+    <pad name="GPIO3_D6" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_d6" controller_ref="gpio3" interface="gpio" signal="GPIO3_D6" />
+      <alt fn="sai1_sdi3_m1" controller_ref="sai1" interface="i2s" signal="SDI3" mux_group="m1" dt_pinctrl="&amp;sai1m1_sdi3" />
+      <alt fn="pwm2_ch6_m3" controller_ref="pwm2-ch6" interface="pwm" signal="CH6" mux_group="m3" dt_pinctrl="&amp;pwm2m3_ch6" />
+      <alt fn="spi3_mosi_m1" controller_ref="spi3" interface="spi" signal="MOSI" mux_group="m1" dt_pinctrl="&amp;spi3m1_pins" />
+      <alt fn="uart5m0_ctsn" controller_ref="uart5" interface="uart" signal="UART5M0_CTSN" mux_group="m0" dt_pinctrl="&amp;uart5m0_ctsn" />
+    </pad>
+    <pad name="GPIO3_D7" power_domain="VCCIO5_VCC" default_fn="gpio3">
+      <alt fn="gpio3_d7" controller_ref="gpio3" interface="gpio" signal="GPIO3_D7" />
+      <alt fn="sai4_sclk_m1" controller_ref="sai4" interface="i2s" signal="SCLK" mux_group="m1" dt_pinctrl="&amp;sai4m1_sclk" />
+      <alt fn="pwm2_ch7_m3" controller_ref="pwm2-ch7" interface="pwm" signal="CH7" mux_group="m3" dt_pinctrl="&amp;pwm2m3_ch7" />
+      <alt fn="spi3m1_csn1" controller_ref="spi3" interface="spi" signal="SPI3M1_CSN1" mux_group="m1" dt_pinctrl="&amp;spi3m1_csn1" />
+      <alt fn="uart5m0_rtsn" controller_ref="uart5" interface="uart" signal="UART5M0_RTSN" mux_group="m0" dt_pinctrl="&amp;uart5m0_rtsn" />
+    </pad>
+    <pad name="GPIO4_A0" power_domain="VCCIO5_VCC" default_fn="gpio4">
+      <alt fn="gpio4_a0" controller_ref="gpio4" interface="gpio" signal="GPIO4_A0" />
+      <alt fn="i2c7_scl_m2" controller_ref="i2c7" interface="i2c" signal="SCL" mux_group="m2" dt_pinctrl="&amp;i2c7m2_xfer" />
+      <alt fn="sai4_lrck_m1" controller_ref="sai4" interface="i2s" signal="LRCK" mux_group="m1" dt_pinctrl="&amp;sai4m1_lrck" />
+      <alt fn="spi1m2_csn1" controller_ref="spi1" interface="spi" signal="SPI1M2_CSN1" mux_group="m2" dt_pinctrl="&amp;spi1m2_csn1" />
+      <alt fn="uart3_tx_m1" controller_ref="uart3" interface="uart" signal="TX" mux_group="m1" dt_pinctrl="&amp;uart3m1_xfer" />
+    </pad>
+    <pad name="GPIO4_A1" power_domain="VCCIO5_VCC" default_fn="gpio4">
+      <alt fn="gpio4_a1" controller_ref="gpio4" interface="gpio" signal="GPIO4_A1" />
+      <alt fn="i2c7_sda_m2" controller_ref="i2c7" interface="i2c" signal="SDA" mux_group="m2" dt_pinctrl="&amp;i2c7m2_xfer" />
+      <alt fn="sai4m1_sdo" controller_ref="sai4" interface="i2s" signal="SAI4M1_SDO" mux_group="m1" dt_pinctrl="&amp;sai4m1_sdo" />
+      <alt fn="uart3_rx_m1" controller_ref="uart3" interface="uart" signal="RX" mux_group="m1" dt_pinctrl="&amp;uart3m1_xfer" />
+    </pad>
+    <pad name="GPIO4_A2" power_domain="VCCIO2_VCC" default_fn="gpio4">
+      <alt fn="gpio4_a2" controller_ref="gpio4" interface="gpio" signal="GPIO4_A2" />
+      <alt fn="sai1_mclk_m0" controller_ref="sai1" interface="i2s" signal="MCLK" mux_group="m0" dt_pinctrl="&amp;sai1m0_mclk" />
+      <alt fn="sai4_mclk_m0" controller_ref="sai4" interface="i2s" signal="MCLK" mux_group="m0" dt_pinctrl="&amp;sai4m0_mclk" />
+      <alt fn="pwm2_ch5_m0" controller_ref="pwm2-ch5" interface="pwm" signal="CH5" mux_group="m0" dt_pinctrl="&amp;pwm2m0_ch5" />
+    </pad>
+    <pad name="GPIO4_A3" power_domain="VCCIO2_VCC" default_fn="gpio4">
+      <alt fn="gpio4_a3" controller_ref="gpio4" interface="gpio" signal="GPIO4_A3" />
+      <alt fn="i2c2_scl_m2" controller_ref="i2c2" interface="i2c" signal="SCL" mux_group="m2" dt_pinctrl="&amp;i2c2m2_xfer" />
+      <alt fn="sai1_sclk_m0" controller_ref="sai1" interface="i2s" signal="SCLK" mux_group="m0" dt_pinctrl="&amp;sai1m0_sclk" />
+      <alt fn="pwm2_ch4_m1" controller_ref="pwm2-ch4" interface="pwm" signal="CH4" mux_group="m1" dt_pinctrl="&amp;pwm2m1_ch4" />
+      <alt fn="spi3m2_csn0" controller_ref="spi3" interface="spi" signal="SPI3M2_CSN0" mux_group="m2" dt_pinctrl="&amp;spi3m2_csn0" />
+      <alt fn="uart5m1_rtsn" controller_ref="uart5" interface="uart" signal="UART5M1_RTSN" mux_group="m1" dt_pinctrl="&amp;uart5m1_rtsn" />
+    </pad>
+    <pad name="GPIO4_A4" power_domain="VCCIO2_VCC" default_fn="gpio4">
+      <alt fn="gpio4_a4" controller_ref="gpio4" interface="gpio" signal="GPIO4_A4" />
+      <alt fn="pdm1_sdi3_m1" controller_ref="pdm1" interface="audio" signal="SDI3" mux_group="m1" dt_pinctrl="&amp;pdm1m1_sdi3" />
+      <alt fn="can0_tx_m2" controller_ref="can0" interface="can" signal="TX" mux_group="m2" dt_pinctrl="&amp;can0m2_pins" />
+      <alt fn="i2c4_scl_m1" controller_ref="i2c4" interface="i2c" signal="SCL" mux_group="m1" dt_pinctrl="&amp;i2c4m1_xfer" />
+      <alt fn="sai4_sclk_m0" controller_ref="sai4" interface="i2s" signal="SCLK" mux_group="m0" dt_pinctrl="&amp;sai4m0_sclk" />
+      <alt fn="spi3_mosi_m2" controller_ref="spi3" interface="spi" signal="MOSI" mux_group="m2" dt_pinctrl="&amp;spi3m2_pins" />
+      <alt fn="uart6_tx_m0" controller_ref="uart6" interface="uart" signal="TX" mux_group="m0" dt_pinctrl="&amp;uart6m0_xfer" />
+    </pad>
+    <pad name="GPIO4_A5" power_domain="VCCIO2_VCC" default_fn="gpio4">
+      <alt fn="gpio4_a5" controller_ref="gpio4" interface="gpio" signal="GPIO4_A5" />
+      <alt fn="i2c2_sda_m2" controller_ref="i2c2" interface="i2c" signal="SDA" mux_group="m2" dt_pinctrl="&amp;i2c2m2_xfer" />
+      <alt fn="sai1_lrck_m0" controller_ref="sai1" interface="i2s" signal="LRCK" mux_group="m0" dt_pinctrl="&amp;sai1m0_lrck" />
+      <alt fn="spi4m2_csn1" controller_ref="spi4" interface="spi" signal="SPI4M2_CSN1" mux_group="m2" dt_pinctrl="&amp;spi4m2_csn1" />
+      <alt fn="uart5m1_ctsn" controller_ref="uart5" interface="uart" signal="UART5M1_CTSN" mux_group="m1" dt_pinctrl="&amp;uart5m1_ctsn" />
+    </pad>
+    <pad name="GPIO4_A6" power_domain="VCCIO2_VCC" default_fn="gpio4">
+      <alt fn="gpio4_a6" controller_ref="gpio4" interface="gpio" signal="GPIO4_A6" />
+      <alt fn="pdm1_clk0_m1" controller_ref="pdm1" interface="audio" signal="CLK0" mux_group="m1" dt_pinctrl="&amp;pdm1m1_clk0" />
+      <alt fn="can0_rx_m2" controller_ref="can0" interface="can" signal="RX" mux_group="m2" dt_pinctrl="&amp;can0m2_pins" />
+      <alt fn="i2c4_sda_m1" controller_ref="i2c4" interface="i2c" signal="SDA" mux_group="m1" dt_pinctrl="&amp;i2c4m1_xfer" />
+      <alt fn="sai4_lrck_m0" controller_ref="sai4" interface="i2s" signal="LRCK" mux_group="m0" dt_pinctrl="&amp;sai4m0_lrck" />
+      <alt fn="spi3_miso_m2" controller_ref="spi3" interface="spi" signal="MISO" mux_group="m2" dt_pinctrl="&amp;spi3m2_pins" />
+      <alt fn="uart6_rx_m0" controller_ref="uart6" interface="uart" signal="RX" mux_group="m0" dt_pinctrl="&amp;uart6m0_xfer" />
+    </pad>
+    <pad name="GPIO4_A7" power_domain="VCCIO2_VCC" default_fn="gpio4">
+      <alt fn="gpio4_a7" controller_ref="gpio4" interface="gpio" signal="GPIO4_A7" />
+      <alt fn="sai1_sdo0_m0" controller_ref="sai1" interface="i2s" signal="SDO0" mux_group="m0" dt_pinctrl="&amp;sai1m0_sdo0" />
+      <alt fn="sai4m0_sdi" controller_ref="sai4" interface="i2s" signal="SAI4M0_SDI" mux_group="m0" dt_pinctrl="&amp;sai4m0_sdi" />
+      <alt fn="pwm2_ch6_m0" controller_ref="pwm2-ch6" interface="pwm" signal="CH6" mux_group="m0" dt_pinctrl="&amp;pwm2m0_ch6" />
+      <alt fn="spi3_clk_m2" controller_ref="spi3" interface="spi" signal="CLK" mux_group="m2" dt_pinctrl="&amp;spi3m2_pins" />
+    </pad>
+    <pad name="GPIO4_B0" power_domain="VCCIO2_VCC" default_fn="gpio4">
+      <alt fn="gpio4_b0" controller_ref="gpio4" interface="gpio" signal="GPIO4_B0" />
+      <alt fn="pdm1_clk1_m1" controller_ref="pdm1" interface="audio" signal="CLK1" mux_group="m1" dt_pinctrl="&amp;pdm1m1_clk1" />
+      <alt fn="sai1_sdi3_m0" controller_ref="sai1" interface="i2s" signal="SDI3" mux_group="m0" dt_pinctrl="&amp;sai1m0_sdi3" />
+      <alt fn="sai1_sdo1_m0" controller_ref="sai1" interface="i2s" signal="SDO1" mux_group="m0" dt_pinctrl="&amp;sai1m0_sdo1" />
+      <alt fn="spi4_clk_m2" controller_ref="spi4" interface="spi" signal="CLK" mux_group="m2" dt_pinctrl="&amp;spi4m2_pins" />
+      <alt fn="uart2m1_rtsn" controller_ref="uart2" interface="uart" signal="UART2M1_RTSN" mux_group="m1" dt_pinctrl="&amp;uart2m1_rtsn" />
+      <alt fn="uart5_tx_m1" controller_ref="uart5" interface="uart" signal="TX" mux_group="m1" dt_pinctrl="&amp;uart5m1_xfer" />
+      <alt fn="uart6m0_rtsn" controller_ref="uart6" interface="uart" signal="UART6M0_RTSN" mux_group="m0" dt_pinctrl="&amp;uart6m0_rtsn" />
+    </pad>
+    <pad name="GPIO4_B1" power_domain="VCCIO2_VCC" default_fn="gpio4">
+      <alt fn="gpio4_b1" controller_ref="gpio4" interface="gpio" signal="GPIO4_B1" />
+      <alt fn="pdm1_sdi2_m1" controller_ref="pdm1" interface="audio" signal="SDI2" mux_group="m1" dt_pinctrl="&amp;pdm1m1_sdi2" />
+      <alt fn="sai1_sdi2_m0" controller_ref="sai1" interface="i2s" signal="SDI2" mux_group="m0" dt_pinctrl="&amp;sai1m0_sdi2" />
+      <alt fn="sai1_sdo2_m0" controller_ref="sai1" interface="i2s" signal="SDO2" mux_group="m0" dt_pinctrl="&amp;sai1m0_sdo2" />
+      <alt fn="spi4_mosi_m2" controller_ref="spi4" interface="spi" signal="MOSI" mux_group="m2" dt_pinctrl="&amp;spi4m2_pins" />
+      <alt fn="uart2m1_ctsn" controller_ref="uart2" interface="uart" signal="UART2M1_CTSN" mux_group="m1" dt_pinctrl="&amp;uart2m1_ctsn" />
+      <alt fn="uart5_rx_m1" controller_ref="uart5" interface="uart" signal="RX" mux_group="m1" dt_pinctrl="&amp;uart5m1_xfer" />
+      <alt fn="uart6m0_ctsn" controller_ref="uart6" interface="uart" signal="UART6M0_CTSN" mux_group="m0" dt_pinctrl="&amp;uart6m0_ctsn" />
+    </pad>
+    <pad name="GPIO4_B2" power_domain="VCCIO2_VCC" default_fn="gpio4">
+      <alt fn="gpio4_b2" controller_ref="gpio4" interface="gpio" signal="GPIO4_B2" />
+      <alt fn="pdm1_sdi1_m1" controller_ref="pdm1" interface="audio" signal="SDI1" mux_group="m1" dt_pinctrl="&amp;pdm1m1_sdi1" />
+      <alt fn="sai1_sdi1_m0" controller_ref="sai1" interface="i2s" signal="SDI1" mux_group="m0" dt_pinctrl="&amp;sai1m0_sdi1" />
+      <alt fn="sai1_sdo3_m0" controller_ref="sai1" interface="i2s" signal="SDO3" mux_group="m0" dt_pinctrl="&amp;sai1m0_sdo3" />
+      <alt fn="spi4_miso_m2" controller_ref="spi4" interface="spi" signal="MISO" mux_group="m2" dt_pinctrl="&amp;spi4m2_pins" />
+    </pad>
+    <pad name="GPIO4_B3" power_domain="VCCIO2_VCC" default_fn="gpio4">
+      <alt fn="gpio4_b3" controller_ref="gpio4" interface="gpio" signal="GPIO4_B3" />
+      <alt fn="pdm1_sdi0_m1" controller_ref="pdm1" interface="audio" signal="SDI0" mux_group="m1" dt_pinctrl="&amp;pdm1m1_sdi0" />
+      <alt fn="sai1_sdi0_m0" controller_ref="sai1" interface="i2s" signal="SDI0" mux_group="m0" dt_pinctrl="&amp;sai1m0_sdi0" />
+      <alt fn="sai4m0_sdo" controller_ref="sai4" interface="i2s" signal="SAI4M0_SDO" mux_group="m0" dt_pinctrl="&amp;sai4m0_sdo" />
+      <alt fn="pwm2_ch7_m0" controller_ref="pwm2-ch7" interface="pwm" signal="CH7" mux_group="m0" dt_pinctrl="&amp;pwm2m0_ch7" />
+      <alt fn="spi3m2_csn1" controller_ref="spi3" interface="spi" signal="SPI3M2_CSN1" mux_group="m2" dt_pinctrl="&amp;spi3m2_csn1" />
+      <alt fn="spi4m2_csn0" controller_ref="spi4" interface="spi" signal="SPI4M2_CSN0" mux_group="m2" dt_pinctrl="&amp;spi4m2_csn0" />
+    </pad>
+    <pad name="GPIO4_B4" power_domain="VCCIO2_VCC" default_fn="gpio4">
+      <alt fn="gpio4_b4" controller_ref="gpio4" interface="gpio" signal="GPIO4_B4" />
+      <alt fn="can1_rx_m2" controller_ref="can1" interface="can" signal="RX" mux_group="m2" dt_pinctrl="&amp;can1m2_pins" />
+      <alt fn="i2c3_sda_m0" controller_ref="i2c3" interface="i2c" signal="SDA" mux_group="m0" dt_pinctrl="&amp;i2c3m0_xfer" />
+      <alt fn="uart2_rx_m1" controller_ref="uart2" interface="uart" signal="RX" mux_group="m1" dt_pinctrl="&amp;uart2m1_xfer" />
+    </pad>
+    <pad name="GPIO4_B5" power_domain="VCCIO2_VCC" default_fn="gpio4">
+      <alt fn="gpio4_b5" controller_ref="gpio4" interface="gpio" signal="GPIO4_B5" />
+      <alt fn="can1_tx_m2" controller_ref="can1" interface="can" signal="TX" mux_group="m2" dt_pinctrl="&amp;can1m2_pins" />
+      <alt fn="i2c3_scl_m0" controller_ref="i2c3" interface="i2c" signal="SCL" mux_group="m0" dt_pinctrl="&amp;i2c3m0_xfer" />
+      <alt fn="uart2_tx_m1" controller_ref="uart2" interface="uart" signal="TX" mux_group="m1" dt_pinctrl="&amp;uart2m1_xfer" />
+    </pad>
+    <pad name="GPIO4_C0" power_domain="VCCIO6_VCC" default_fn="gpio4">
+      <alt fn="gpio4_c0" controller_ref="gpio4" interface="gpio" signal="GPIO4_C0" />
+      <alt fn="i2c7_scl_m3" controller_ref="i2c7" interface="i2c" signal="SCL" mux_group="m3" dt_pinctrl="&amp;i2c7m3_xfer" />
+      <alt fn="sai4_mclk_m2" controller_ref="sai4" interface="i2s" signal="MCLK" mux_group="m2" dt_pinctrl="&amp;sai4m2_mclk" />
+      <alt fn="pwm1_ch5_m1" controller_ref="pwm1-ch5" interface="pwm" signal="CH5" mux_group="m1" dt_pinctrl="&amp;pwm1m1_ch5" />
+      <alt fn="spi4m0_csn1" controller_ref="spi4" interface="spi" signal="SPI4M0_CSN1" mux_group="m0" dt_pinctrl="&amp;spi4m0_csn1" />
+      <alt fn="uart11_tx_m2" controller_ref="uart11" interface="uart" signal="TX" mux_group="m2" dt_pinctrl="&amp;uart11m2_xfer" />
+    </pad>
+    <pad name="GPIO4_C1" power_domain="VCCIO6_VCC" default_fn="gpio4">
+      <alt fn="gpio4_c1" controller_ref="gpio4" interface="gpio" signal="GPIO4_C1" />
+      <alt fn="i2c7_sda_m3" controller_ref="i2c7" interface="i2c" signal="SDA" mux_group="m3" dt_pinctrl="&amp;i2c7m3_xfer" />
+      <alt fn="pwm0_ch1_m1" controller_ref="pwm0-ch1" interface="pwm" signal="CH1" mux_group="m1" dt_pinctrl="&amp;pwm0m1_ch1" />
+      <alt fn="uart11_rx_m2" controller_ref="uart11" interface="uart" signal="RX" mux_group="m2" dt_pinctrl="&amp;uart11m2_xfer" />
+    </pad>
+    <pad name="GPIO4_C2" power_domain="VCCIO6_VCC" default_fn="gpio4">
+      <alt fn="gpio4_c2" controller_ref="gpio4" interface="gpio" signal="GPIO4_C2" />
+      <alt fn="can0_tx_m1" controller_ref="can0" interface="can" signal="TX" mux_group="m1" dt_pinctrl="&amp;can0m1_pins" />
+      <alt fn="i2c2_scl_m3" controller_ref="i2c2" interface="i2c" signal="SCL" mux_group="m3" dt_pinctrl="&amp;i2c2m3_xfer" />
+      <alt fn="pwm2_ch0_m1" controller_ref="pwm2-ch0" interface="pwm" signal="CH0" mux_group="m1" dt_pinctrl="&amp;pwm2m1_ch0" />
+      <alt fn="uart9_tx_m2" controller_ref="uart9" interface="uart" signal="TX" mux_group="m2" dt_pinctrl="&amp;uart9m2_xfer" />
+    </pad>
+    <pad name="GPIO4_C3" power_domain="VCCIO6_VCC" default_fn="gpio4">
+      <alt fn="gpio4_c3" controller_ref="gpio4" interface="gpio" signal="GPIO4_C3" />
+      <alt fn="can0_rx_m1" controller_ref="can0" interface="can" signal="RX" mux_group="m1" dt_pinctrl="&amp;can0m1_pins" />
+      <alt fn="i2c2_sda_m3" controller_ref="i2c2" interface="i2c" signal="SDA" mux_group="m3" dt_pinctrl="&amp;i2c2m3_xfer" />
+      <alt fn="pwm2_ch1_m1" controller_ref="pwm2-ch1" interface="pwm" signal="CH1" mux_group="m1" dt_pinctrl="&amp;pwm2m1_ch1" />
+      <alt fn="uart9_rx_m2" controller_ref="uart9" interface="uart" signal="RX" mux_group="m2" dt_pinctrl="&amp;uart9m2_xfer" />
+    </pad>
+    <pad name="GPIO4_C4" power_domain="VCCIO6_VCC" default_fn="gpio4">
+      <alt fn="gpio4_c4" controller_ref="gpio4" interface="gpio" signal="GPIO4_C4" />
+      <alt fn="i2c3_scl_m3" controller_ref="i2c3" interface="i2c" signal="SCL" mux_group="m3" dt_pinctrl="&amp;i2c3m3_xfer" />
+      <alt fn="sai4_lrck_m2" controller_ref="sai4" interface="i2s" signal="LRCK" mux_group="m2" dt_pinctrl="&amp;sai4m2_lrck" />
+      <alt fn="pwm2_ch6_m1" controller_ref="pwm2-ch6" interface="pwm" signal="CH6" mux_group="m1" dt_pinctrl="&amp;pwm2m1_ch6" />
+      <alt fn="spi4m0_csn0" controller_ref="spi4" interface="spi" signal="SPI4M0_CSN0" mux_group="m0" dt_pinctrl="&amp;spi4m0_csn0" />
+      <alt fn="uart6_tx_m3" controller_ref="uart6" interface="uart" signal="TX" mux_group="m3" dt_pinctrl="&amp;uart6m3_xfer" />
+    </pad>
+    <pad name="GPIO4_C5" power_domain="VCCIO6_VCC" default_fn="gpio4">
+      <alt fn="gpio4_c5" controller_ref="gpio4" interface="gpio" signal="GPIO4_C5" />
+      <alt fn="i2c3_sda_m3" controller_ref="i2c3" interface="i2c" signal="SDA" mux_group="m3" dt_pinctrl="&amp;i2c3m3_xfer" />
+      <alt fn="sai4m2_sdo" controller_ref="sai4" interface="i2s" signal="SAI4M2_SDO" mux_group="m2" dt_pinctrl="&amp;sai4m2_sdo" />
+      <alt fn="pwm2_ch5_m1" controller_ref="pwm2-ch5" interface="pwm" signal="CH5" mux_group="m1" dt_pinctrl="&amp;pwm2m1_ch5" />
+      <alt fn="spi4_mosi_m0" controller_ref="spi4" interface="spi" signal="MOSI" mux_group="m0" dt_pinctrl="&amp;spi4m0_pins" />
+      <alt fn="uart6_rx_m3" controller_ref="uart6" interface="uart" signal="RX" mux_group="m3" dt_pinctrl="&amp;uart6m3_xfer" />
+    </pad>
+    <pad name="GPIO4_C6" power_domain="VCCIO6_VCC" default_fn="gpio4">
+      <alt fn="gpio4_c6" controller_ref="gpio4" interface="gpio" signal="GPIO4_C6" />
+      <alt fn="can1_tx_m1" controller_ref="can1" interface="can" signal="TX" mux_group="m1" dt_pinctrl="&amp;can1m1_pins" />
+      <alt fn="i2c6_scl_m3" controller_ref="i2c6" interface="i2c" signal="SCL" mux_group="m3" dt_pinctrl="&amp;i2c6m3_xfer" />
+      <alt fn="sai4m2_sdi" controller_ref="sai4" interface="i2s" signal="SAI4M2_SDI" mux_group="m2" dt_pinctrl="&amp;sai4m2_sdi" />
+      <alt fn="pwm2_ch2_m1" controller_ref="pwm2-ch2" interface="pwm" signal="CH2" mux_group="m1" dt_pinctrl="&amp;pwm2m1_ch2" />
+      <alt fn="spi4_miso_m0" controller_ref="spi4" interface="spi" signal="MISO" mux_group="m0" dt_pinctrl="&amp;spi4m0_pins" />
+    </pad>
+    <pad name="GPIO4_C7" power_domain="VCCIO6_VCC" default_fn="gpio4">
+      <alt fn="gpio4_c7" controller_ref="gpio4" interface="gpio" signal="GPIO4_C7" />
+      <alt fn="can1_rx_m1" controller_ref="can1" interface="can" signal="RX" mux_group="m1" dt_pinctrl="&amp;can1m1_pins" />
+      <alt fn="i2c6_sda_m3" controller_ref="i2c6" interface="i2c" signal="SDA" mux_group="m3" dt_pinctrl="&amp;i2c6m3_xfer" />
+      <alt fn="sai4_sclk_m2" controller_ref="sai4" interface="i2s" signal="SCLK" mux_group="m2" dt_pinctrl="&amp;sai4m2_sclk" />
+      <alt fn="pwm2_ch3_m1" controller_ref="pwm2-ch3" interface="pwm" signal="CH3" mux_group="m1" dt_pinctrl="&amp;pwm2m1_ch3" />
+      <alt fn="spi4_clk_m0" controller_ref="spi4" interface="spi" signal="CLK" mux_group="m0" dt_pinctrl="&amp;spi4m0_pins" />
+    </pad>
+    <pad name="GPIO4_D0" power_domain="VCCIO7_VCC" default_fn="gpio4">
+      <alt fn="gpio4_d0" controller_ref="gpio4" interface="gpio" signal="GPIO4_D0" />
+    </pad>
+    <pad name="GPIO4_D1" power_domain="VCCIO7_VCC" default_fn="gpio4">
+      <alt fn="gpio4_d1" controller_ref="gpio4" interface="gpio" signal="GPIO4_D1" />
+    </pad>
+  </pads>
+  <boot_and_wdt boot_soc="rk3576" internal_watchdog="wdt" wdt_mmio="2ace0000.watchdog" wdt_dt_label="&amp;wdt" />
+</soc>

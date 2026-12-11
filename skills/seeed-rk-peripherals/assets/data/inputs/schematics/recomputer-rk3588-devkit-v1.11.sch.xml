@@ -1,0 +1,460 @@
+<?xml version='1.0' encoding='utf-8'?>
+<schematic schema_version="2.0.0" board_id="recomputer-rk3588-devkit" revision="v1.11" soc_ref="rk3588" soc_refdes="U16">
+  <source_project cad_format="cadence" project_path="hardware/reComputer-rk3588-devkit/recomputer_rk3588_v1.11_sch_1106.xml" netlist_dir="hardware/reComputer-rk3588-devkit/netlist" extracted_by="schematic-analyzer" source_sha256="da4c8be2b94566f83174c9d134905c28ed6bc825e73a634d0d35bd5374c3d389" />
+  <io_domains>
+    <domain name="EMMCIO_1V8" soc_pin="EMMCIO_1V8" net="VCC_1V8_S3" voltage_mv="1800" page_index="3" page_name="08.RK3588 DDR Controler" />
+    <domain name="PMUIO1_1V8" soc_pin="PMUIO1_1V8" net="VCC_1V8_S3" voltage_mv="1800" page_index="3" page_name="08.RK3588 DDR Controler" />
+    <domain name="PMUIO2" soc_pin="PMUIO2" net="N16739167" voltage_mv="3300" page_index="3" page_name="08.RK3588 DDR Controler">
+      <trace_chain>
+        <hop order="1" refdes="R431" kind="series_passive" in_pin="1" out_pin="2" in_net="N16739167" out_net="VCC_3V3_S3" page_index="2" page_name="07.RK3588_OSC/PLL/PMUIO" />
+      </trace_chain>
+    </domain>
+    <domain name="VCCIO1_1V8" soc_pin="VCCIO1_1V8" net="VCC_1V8_S0" voltage_mv="1800" page_index="3" page_name="08.RK3588 DDR Controler" />
+    <domain name="VCCIO2" soc_pin="VCCIO2" net="VCCIO_SD_S0" voltage_mv="3300" page_index="3" page_name="08.RK3588 DDR Controler" />
+    <domain name="VCCIO3_1V8" soc_pin="VCCIO3_1V8" net="N20719473" voltage_mv="1800" page_index="3" page_name="08.RK3588 DDR Controler">
+      <trace_chain>
+        <hop order="1" refdes="R441" kind="series_passive" in_pin="1" out_pin="2" in_net="N20719473" out_net="VCC_1V8_S3" page_index="6" page_name="11.RK3588_SARADC/1.8V Only GPIO" />
+      </trace_chain>
+    </domain>
+    <domain name="VCCIO4" soc_pin="VCCIO4" net="VCC_1V8_S0" voltage_mv="1800" page_index="3" page_name="08.RK3588 DDR Controler" />
+    <domain name="VCCIO5" soc_pin="VCCIO5" net="VCC_3V3_S0" voltage_mv="3300" page_index="3" page_name="08.RK3588 DDR Controler" />
+    <domain name="VCCIO6" soc_pin="VCCIO6" net="VCC_3V3_S0" voltage_mv="3300" page_index="3" page_name="08.RK3588 DDR Controler" />
+  </io_domains>
+  <connectors>
+    <connector id="j2-40pin" refdes="J2" pin_count="40" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+      <pins>
+        <pin number="1" name="EXT_3V3" net="EXT_3V3" default_state="power" endpoint_kind="power" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="2" name="VCC_5V0" net="VCC_5V0" default_state="power" endpoint_kind="power" voltage_mv="5000" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="3" name="I2C3_SDA_M1" net="I2C3_SDA_M1" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_C0" endpoint_refdes="U16" endpoint_pin="GPIO3_C0_D" endpoint_net="I2C3_SDA_M1" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="4" name="VCC_5V0" net="VCC_5V0" default_state="power" endpoint_kind="power" voltage_mv="5000" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="5" name="I2C3_SCL_M1" net="I2C3_SCL_M1" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_B7" endpoint_refdes="U16" endpoint_pin="GPIO3_B7_D" endpoint_net="I2C3_SCL_M1" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="6" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="7" name="GPIO4_C6_3V3" net="GPIO4_C6_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_C6" endpoint_refdes="U16" endpoint_pin="GPIO4_C6_D" endpoint_net="GPIO4_C6" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+          <trace_chain>
+            <hop order="1" refdes="U46" kind="level_shifter" part_ref="txs0108e" in_pin="B3" out_pin="A3" in_net="GPIO4_C6_3V3" out_net="GPIO4_C6" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="8" name="UART2_TX_DEBUG_PORT" net="N27126678" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_B5" endpoint_refdes="U16" endpoint_pin="GPIO0_B5_D" endpoint_net="UART2_TX_DEBUG_PORT" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+          <trace_chain>
+            <hop order="1" refdes="R301" kind="series_passive" in_pin="1" out_pin="2" in_net="N27126678" out_net="UART2_TX_DEBUG_PORT" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="9" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="10" name="UART2_RX_DEBUG_PORT" net="N27126688" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_B6" endpoint_refdes="U16" endpoint_pin="GPIO0_B6_D" endpoint_net="UART2_RX_DEBUG_PORT" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+          <trace_chain>
+            <hop order="1" refdes="R311" kind="series_passive" in_pin="1" out_pin="2" in_net="N27126688" out_net="UART2_RX_DEBUG_PORT" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="11" name="GPIO0_C0" net="GPIO0_C0" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C0" endpoint_refdes="U16" endpoint_pin="GPIO0_C0_D" endpoint_net="GPIO0_C0" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="12" name="GPIO1_A7_U_3V3" net="GPIO1_A7_U_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_A7" endpoint_refdes="U16" endpoint_pin="GPIO1_A7_U" endpoint_net="GPIO1_A7_U" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+          <trace_chain>
+            <hop order="1" refdes="U44" kind="level_shifter" part_ref="txs0108e" in_pin="B8" out_pin="A8" in_net="GPIO1_A7_U_3V3" out_net="GPIO1_A7_U" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="13" name="GPIO2_B7_3V3" net="GPIO2_B7_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_B7" endpoint_refdes="U16" endpoint_pin="GPIO2_B7_D" endpoint_net="GPIO2_B7" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+          <trace_chain>
+            <hop order="1" refdes="R406" kind="series_passive" in_pin="2" out_pin="1" in_net="GPIO2_B7_3V3" out_net="N2716763115" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+            <hop order="2" refdes="U46" kind="level_shifter" part_ref="txs0108e" in_pin="B5" out_pin="A5" in_net="N2716763115" out_net="GPIO2_B7" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="14" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="15" name="GPIO1_C6_3V3" net="GPIO1_C6_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_C6" endpoint_refdes="U16" endpoint_pin="GPIO1_C6_D" endpoint_net="GPIO1_C6" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+          <trace_chain>
+            <hop order="1" refdes="U44" kind="level_shifter" part_ref="txs0108e" in_pin="B3" out_pin="A3" in_net="GPIO1_C6_3V3" out_net="GPIO1_C6" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="16" name="GPIO1_B0_U_3V3" net="GPIO1_B0_U_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_B0" endpoint_refdes="U16" endpoint_pin="GPIO1_B0_U" endpoint_net="GPIO1_B0_U" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+          <trace_chain>
+            <hop order="1" refdes="U44" kind="level_shifter" part_ref="txs0108e" in_pin="B2" out_pin="A2" in_net="GPIO1_B0_U_3V3" out_net="GPIO1_B0_U" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="17" name="EXT_3V3" net="EXT_3V3" default_state="power" endpoint_kind="power" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="18" name="GPIO1_B4_U_3V3" net="GPIO1_B4_U_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_B4" endpoint_refdes="U16" endpoint_pin="GPIO1_B4_U" endpoint_net="GPIO1_B4_U" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+          <trace_chain>
+            <hop order="1" refdes="U44" kind="level_shifter" part_ref="txs0108e" in_pin="B7" out_pin="A7" in_net="GPIO1_B4_U_3V3" out_net="GPIO1_B4_U" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="19" name="GPIO2_C2_3V3" net="GPIO2_C2_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_C2" endpoint_refdes="U16" endpoint_pin="GPIO2_C2_D" endpoint_net="GPIO2_C2" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+          <trace_chain>
+            <hop order="1" refdes="R399" kind="series_passive" in_pin="2" out_pin="1" in_net="GPIO2_C2_3V3" out_net="N28319951" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+            <hop order="2" refdes="U46" kind="level_shifter" part_ref="txs0108e" in_pin="B8" out_pin="A8" in_net="N28319951" out_net="GPIO2_C2" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="20" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="21" name="GPIO2_C1_3V3" net="GPIO2_C1_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_C1" endpoint_refdes="U16" endpoint_pin="GPIO2_C1_D" endpoint_net="GPIO2_C1" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+          <trace_chain>
+            <hop order="1" refdes="R402" kind="series_passive" in_pin="2" out_pin="1" in_net="GPIO2_C1_3V3" out_net="N28319880" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+            <hop order="2" refdes="U46" kind="level_shifter" part_ref="txs0108e" in_pin="B7" out_pin="A7" in_net="N28319880" out_net="GPIO2_C1" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="22" name="GPIO1_B5_U_3V3" net="GPIO1_B5_U_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_B5" endpoint_refdes="U16" endpoint_pin="GPIO1_B5_U" endpoint_net="GPIO1_B5_U" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+          <trace_chain>
+            <hop order="1" refdes="U44" kind="level_shifter" part_ref="txs0108e" in_pin="B5" out_pin="A5" in_net="GPIO1_B5_U_3V3" out_net="GPIO1_B5_U" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="23" name="GPIO2_C0_3V3" net="GPIO2_C0_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_C0" endpoint_refdes="U16" endpoint_pin="GPIO2_C0_D" endpoint_net="GPIO2_C0" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+          <trace_chain>
+            <hop order="1" refdes="R405" kind="series_passive" in_pin="2" out_pin="1" in_net="GPIO2_C0_3V3" out_net="N28319805" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+            <hop order="2" refdes="U46" kind="level_shifter" part_ref="txs0108e" in_pin="B6" out_pin="A6" in_net="N28319805" out_net="GPIO2_C0" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="24" name="GPIO2_C3_3V3" net="NPI_GPIO8" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_C3" endpoint_refdes="U16" endpoint_pin="GPIO2_C3_D" endpoint_net="GPIO2_C3" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+          <trace_chain>
+            <hop order="1" refdes="R302" kind="series_passive" in_pin="1" out_pin="2" in_net="NPI_GPIO8" out_net="GPIO2_C3_3V3" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+            <hop order="2" refdes="R375" kind="series_passive" in_pin="2" out_pin="1" in_net="GPIO2_C3_3V3" out_net="N28320533" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+            <hop order="3" refdes="U43" kind="level_shifter" part_ref="txs0108e" in_pin="B2" out_pin="A2" in_net="N28320533" out_net="GPIO2_C3" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="25" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="26" name="GPIO1_B3_3V3" net="GPIO1_B3_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_B3" endpoint_refdes="U16" endpoint_pin="GPIO1_B3_D" endpoint_net="GPIO1_B3" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+          <trace_chain>
+            <hop order="1" refdes="U43" kind="level_shifter" part_ref="txs0108e" in_pin="B6" out_pin="A6" in_net="GPIO1_B3_3V3" out_net="GPIO1_B3" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="27" name="I2C6_SDA_3V3" net="I2C6_SDA_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C7" endpoint_refdes="U16" endpoint_pin="GPIO0_C7_D" endpoint_net="I2C6_SDA_3V3" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="28" name="I2C6_SCL_3V3" net="I2C6_SCL_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_D0" endpoint_refdes="U16" endpoint_pin="GPIO0_D0_D" endpoint_net="I2C6_SCL_3V3" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="29" name="GPIO0_C5_U" net="GPIO0_C5_U" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C5" endpoint_refdes="U16" endpoint_pin="GPIO0_C5_U" endpoint_net="GPIO0_C5_U" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="30" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="31" name="GPIO4_B0" net="GPIO4_B0" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_B0" endpoint_refdes="U16" endpoint_pin="GPIO4_B0_D" endpoint_net="GPIO4_B0" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="32" name="GPIO1_D7_U_3V3" net="GPIO1_D7_U_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_D7" endpoint_refdes="U16" endpoint_pin="GPIO1_D7_U" endpoint_net="GPIO1_D7_U" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+          <trace_chain>
+            <hop order="1" refdes="U44" kind="level_shifter" part_ref="txs0108e" in_pin="B4" out_pin="A4" in_net="GPIO1_D7_U_3V3" out_net="GPIO1_D7_U" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="33" name="UART4_TX_M0_3V3" net="UART4_TX_M0_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_D2" endpoint_refdes="U16" endpoint_pin="GPIO1_D2_D" endpoint_net="UART4_TX_M0" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+          <trace_chain>
+            <hop order="1" refdes="U43" kind="level_shifter" part_ref="txs0108e" in_pin="B7" out_pin="A7" in_net="UART4_TX_M0_3V3" out_net="UART4_TX_M0" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="34" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="35" name="UART4_RX_M0_3V3" net="UART4_RX_M0_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_D3" endpoint_refdes="U16" endpoint_pin="GPIO1_D3_D" endpoint_net="UART4_RX_M0" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+          <trace_chain>
+            <hop order="1" refdes="U43" kind="level_shifter" part_ref="txs0108e" in_pin="B8" out_pin="A8" in_net="UART4_RX_M0_3V3" out_net="UART4_RX_M0" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="36" name="GPIO1_B7_U_3V3" net="GPIO1_B7_U_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_B7" endpoint_refdes="U16" endpoint_pin="GPIO1_B7_U" endpoint_net="GPIO1_B7_U" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+          <trace_chain>
+            <hop order="1" refdes="U43" kind="level_shifter" part_ref="txs0108e" in_pin="B5" out_pin="A5" in_net="GPIO1_B7_U_3V3" out_net="GPIO1_B7_U" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="37" name="GPIO1_D6_U_3V3" net="GPIO1_D6_U_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_D6" endpoint_refdes="U16" endpoint_pin="GPIO1_D6_U" endpoint_net="GPIO1_D6_U" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+          <trace_chain>
+            <hop order="1" refdes="U44" kind="level_shifter" part_ref="txs0108e" in_pin="B6" out_pin="A6" in_net="GPIO1_D6_U_3V3" out_net="GPIO1_D6_U" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="38" name="GPIO0_C4" net="GPIO0_C4" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C4" endpoint_refdes="U16" endpoint_pin="GPIO0_C4_D" endpoint_net="GPIO0_C4" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="39" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="40" name="GPIO0_C6_U" net="GPIO0_C6_U" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C6" endpoint_refdes="U16" endpoint_pin="GPIO0_C6_U" endpoint_net="GPIO0_C6_U" voltage_mv="3300" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+      </pins>
+    </connector>
+    <connector id="j9-fan" refdes="J9" pin_count="4" page_index="16" page_name="21.RTC/FAN/LED">
+      <pins>
+        <pin number="1" name="FAN_PWM_Q*" net="FAN_PWM_Q*" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_C2" endpoint_refdes="U16" endpoint_pin="GPIO4_C2_D" endpoint_net="PWM2_M2" voltage_mv="5000" page_index="16" page_name="21.RTC/FAN/LED">
+          <trace_chain>
+            <hop order="1" refdes="R67" kind="series_passive" in_pin="1" out_pin="2" in_net="FAN_PWM_Q*" out_net="N26278543" page_index="16" page_name="21.RTC/FAN/LED" />
+            <hop order="2" refdes="U10" kind="level_shifter" part_ref="sn74lvc1t45" in_pin="A" out_pin="B" in_net="N26278543" out_net="PWM2_M2" page_index="16" page_name="21.RTC/FAN/LED" />
+          </trace_chain>
+        </pin>
+        <pin number="2" name="FAN_TACH_CON" net="FAN_TACH_CON" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_B6" endpoint_refdes="U16" endpoint_pin="GPIO3_B6_D" endpoint_net="FAN_TACH" voltage_mv="5000" isolator_ref="Q4" isolator_kind="open_drain_nmos" page_index="16" page_name="21.RTC/FAN/LED">
+          <trace_chain>
+            <hop order="1" refdes="Q4" kind="isolator" in_pin="D" out_pin="S" in_net="FAN_TACH_CON" out_net="FAN_TACH" page_index="16" page_name="21.RTC/FAN/LED" />
+          </trace_chain>
+        </pin>
+        <pin number="3" name="VCC_5V0" net="VCC_5V0" default_state="power" endpoint_kind="power" voltage_mv="5000" page_index="16" page_name="21.RTC/FAN/LED" />
+        <pin number="4" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="16" page_name="21.RTC/FAN/LED" />
+      </pins>
+    </connector>
+    <connector id="j4-rtc-bat" refdes="J4" pin_count="2" page_index="16" page_name="21.RTC/FAN/LED">
+      <pins>
+        <pin number="1" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="16" page_name="21.RTC/FAN/LED" />
+        <pin number="2" name="VDD_RTC" net="N26658658" default_state="power" endpoint_kind="power" voltage_mv="3000" page_index="16" page_name="21.RTC/FAN/LED">
+          <trace_chain>
+            <hop order="1" refdes="D35" kind="diode" in_pin="A" out_pin="C" in_net="N26658658" out_net="VDD_RTC" page_index="16" page_name="21.RTC/FAN/LED" />
+          </trace_chain>
+        </pin>
+      </pins>
+    </connector>
+    <connector id="j25-dc12v-aux" refdes="J25" pin_count="4" page_index="23" page_name="28.KEY/RPI-40P/DEBUG">
+      <pins>
+        <pin number="1" name="VCC12V_DCIN" net="VCC12V_DCIN" default_state="power" endpoint_kind="power" voltage_mv="12000" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="2" name="VCC12V_DCIN" net="VCC12V_DCIN" default_state="power" endpoint_kind="power" voltage_mv="12000" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="3" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+        <pin number="4" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+      </pins>
+    </connector>
+    <connector id="j7-poe-power" refdes="J7" pin_count="8" page_index="32" page_name="37.RJ45*2&amp;HOLE">
+      <pins>
+        <pin number="1" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
+        <pin number="2" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
+        <pin number="3" name="POE_12V" net="POE_12V" default_state="power" endpoint_kind="power" voltage_mv="12000" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
+        <pin number="4" name="POE_12V" net="POE_12V" default_state="power" endpoint_kind="power" voltage_mv="12000" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
+        <pin number="5" name="5" default_state="nc_by_default" endpoint_kind="nc" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
+        <pin number="6" name="6" default_state="nc_by_default" endpoint_kind="nc" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
+        <pin number="7" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
+        <pin number="8" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
+      </pins>
+    </connector>
+    <connector id="j12-poe-in" refdes="J12" pin_count="6" page_index="32" page_name="37.RJ45*2&amp;HOLE">
+      <pins>
+        <pin number="1" name="POE_IN_P1" net="POE_IN_P1" default_state="power" endpoint_kind="power" voltage_mv="48000" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
+        <pin number="2" name="POE_IN_P1" net="POE_IN_P1" default_state="power" endpoint_kind="power" voltage_mv="48000" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
+        <pin number="3" name="POE_IN_N1" net="POE_IN_N1" default_state="power" endpoint_kind="power" voltage_mv="48000" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
+        <pin number="4" name="POE_IN_N1" net="POE_IN_N1" default_state="power" endpoint_kind="power" voltage_mv="48000" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
+        <pin number="5" name="5" default_state="nc_by_default" endpoint_kind="nc" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
+        <pin number="6" name="6" default_state="nc_by_default" endpoint_kind="nc" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
+      </pins>
+    </connector>
+    <connector id="j8-csi0" refdes="J8" pin_count="22" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1">
+      <pins>
+        <pin number="1" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="2" name="MIPI_CSI0_RX_D0N" net="MIPI_CSI0_RX_D0N" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI0_D0N" endpoint_net="MIPI_CSI0_RX_D0N" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="3" name="MIPI_CSI0_RX_D0P" net="MIPI_CSI0_RX_D0P" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI0_D0P" endpoint_net="MIPI_CSI0_RX_D0P" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="4" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="5" name="MIPI_CSI0_RX_D1N" net="MIPI_CSI0_RX_D1N" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI0_D1N" endpoint_net="MIPI_CSI0_RX_D1N" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="6" name="MIPI_CSI0_RX_D1P" net="MIPI_CSI0_RX_D1P" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI0_D1P" endpoint_net="MIPI_CSI0_RX_D1P" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="7" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="8" name="MIPI_CSI0_RX_CLK0N" net="MIPI_CSI0_RX_CLK0N" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI0_CLK0N" endpoint_net="MIPI_CSI0_RX_CLK0N" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="9" name="MIPI_CSI0_RX_CLK0P" net="MIPI_CSI0_RX_CLK0P" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI0_CLK0P" endpoint_net="MIPI_CSI0_RX_CLK0P" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="10" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="11" name="MIPI_CSI0_RX_D2N" net="MIPI_CSI0_RX_D2N" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI0_D2N" endpoint_net="MIPI_CSI0_RX_D2N" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="12" name="MIPI_CSI0_RX_D2P" net="MIPI_CSI0_RX_D2P" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI0_D2P" endpoint_net="MIPI_CSI0_RX_D2P" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="13" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="14" name="MIPI_CSI0_RX_D3N" net="MIPI_CSI0_RX_D3N" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI0_D3N" endpoint_net="MIPI_CSI0_RX_D3N" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="15" name="MIPI_CSI0_RX_D3P" net="MIPI_CSI0_RX_D3P" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI0_D3P" endpoint_net="MIPI_CSI0_RX_D3P" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="16" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="17" name="GPIO3_B0_U" net="N26323245" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_B0" endpoint_refdes="U16" endpoint_pin="GPIO3_B0_U" endpoint_net="GPIO3_B0_U" voltage_mv="3300" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1">
+          <trace_chain>
+            <hop order="1" refdes="R117" kind="series_passive" in_pin="2" out_pin="1" in_net="N26323245" out_net="GPIO3_B0_U" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+          </trace_chain>
+        </pin>
+        <pin number="18" name="GPIO3_B4_U" net="N26323270" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_B4" endpoint_refdes="U16" endpoint_pin="GPIO3_B4_U" endpoint_net="GPIO3_B4_U" voltage_mv="3300" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1">
+          <trace_chain>
+            <hop order="1" refdes="R118" kind="series_passive" in_pin="2" out_pin="1" in_net="N26323270" out_net="GPIO3_B4_U" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+          </trace_chain>
+        </pin>
+        <pin number="19" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="20" name="I2C3_SCL_M1" net="N26323337" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_B7" endpoint_refdes="U16" endpoint_pin="GPIO3_B7_D" endpoint_net="I2C3_SCL_M1" voltage_mv="3300" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1">
+          <trace_chain>
+            <hop order="1" refdes="R122" kind="series_passive" in_pin="2" out_pin="1" in_net="N26323337" out_net="I2C3_SCL_M1" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+          </trace_chain>
+        </pin>
+        <pin number="21" name="I2C3_SDA_M1" net="N26323368" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_C0" endpoint_refdes="U16" endpoint_pin="GPIO3_C0_D" endpoint_net="I2C3_SDA_M1" voltage_mv="3300" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1">
+          <trace_chain>
+            <hop order="1" refdes="R124" kind="series_passive" in_pin="2" out_pin="1" in_net="N26323368" out_net="I2C3_SDA_M1" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+          </trace_chain>
+        </pin>
+        <pin number="22" name="EXT_3V3" net="EXT_3V3" default_state="power" endpoint_kind="power" voltage_mv="3300" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+      </pins>
+    </connector>
+    <connector id="j3-csi1" refdes="J3" pin_count="22" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1">
+      <pins>
+        <pin number="1" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="2" name="MIPI_CSI1_RX_D0N" net="MIPI_CSI1_RX_D0N" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI1_D0N" endpoint_net="MIPI_CSI1_RX_D0N" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="3" name="MIPI_CSI1_RX_D0P" net="MIPI_CSI1_RX_D0P" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI1_D0P" endpoint_net="MIPI_CSI1_RX_D0P" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="4" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="5" name="MIPI_CSI1_RX_D1N" net="MIPI_CSI1_RX_D1N" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI1_D1N" endpoint_net="MIPI_CSI1_RX_D1N" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="6" name="MIPI_CSI1_RX_D1P" net="MIPI_CSI1_RX_D1P" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI1_D1P" endpoint_net="MIPI_CSI1_RX_D1P" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="7" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="8" name="MIPI_CSI1_RX_CLK0N" net="MIPI_CSI1_RX_CLK0N" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI1_CLK0N" endpoint_net="MIPI_CSI1_RX_CLK0N" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="9" name="MIPI_CSI1_RX_CLK0P" net="MIPI_CSI1_RX_CLK0P" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI1_CLK0P" endpoint_net="MIPI_CSI1_RX_CLK0P" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="10" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="11" name="MIPI_CSI1_RX_D2N" net="MIPI_CSI1_RX_D2N" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI1_D2N" endpoint_net="MIPI_CSI1_RX_D2N" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="12" name="MIPI_CSI1_RX_D2P" net="MIPI_CSI1_RX_D2P" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI1_D2P" endpoint_net="MIPI_CSI1_RX_D2P" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="13" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="14" name="MIPI_CSI1_RX_D3N" net="MIPI_CSI1_RX_D3N" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI1_D3N" endpoint_net="MIPI_CSI1_RX_D3N" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="15" name="MIPI_CSI1_RX_D3P" net="MIPI_CSI1_RX_D3P" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_CSI1_D3P" endpoint_net="MIPI_CSI1_RX_D3P" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="16" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="17" name="GPIO2_B6_3V3" net="N26323266" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_B6" endpoint_refdes="U16" endpoint_pin="GPIO2_B6_D" endpoint_net="GPIO2_B6" voltage_mv="3300" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1">
+          <trace_chain>
+            <hop order="1" refdes="R42" kind="series_passive" in_pin="2" out_pin="1" in_net="N26323266" out_net="GPIO2_B6_3V3" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+            <hop order="2" refdes="U46" kind="level_shifter" part_ref="txs0108e" in_pin="B4" out_pin="A4" in_net="GPIO2_B6_3V3" out_net="GPIO2_B6" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="18" name="GPIO0_B7" net="N26323274" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_B7" endpoint_refdes="U16" endpoint_pin="GPIO0_B7_D" endpoint_net="GPIO0_B7" voltage_mv="3300" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1">
+          <trace_chain>
+            <hop order="1" refdes="R50" kind="series_passive" in_pin="2" out_pin="1" in_net="N26323274" out_net="GPIO0_B7" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+          </trace_chain>
+        </pin>
+        <pin number="19" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="20" name="I2C6_SCL_3V3" net="N26323362" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_D0" endpoint_refdes="U16" endpoint_pin="GPIO0_D0_D" endpoint_net="I2C6_SCL_3V3" voltage_mv="3300" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1">
+          <trace_chain>
+            <hop order="1" refdes="R52" kind="series_passive" in_pin="2" out_pin="1" in_net="N26323362" out_net="I2C6_SCL_3V3" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+          </trace_chain>
+        </pin>
+        <pin number="21" name="I2C6_SDA_3V3" net="N26323374" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C7" endpoint_refdes="U16" endpoint_pin="GPIO0_C7_D" endpoint_net="I2C6_SDA_3V3" voltage_mv="3300" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1">
+          <trace_chain>
+            <hop order="1" refdes="R59" kind="series_passive" in_pin="2" out_pin="1" in_net="N26323374" out_net="I2C6_SDA_3V3" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+          </trace_chain>
+        </pin>
+        <pin number="22" name="EXT_3V3" net="EXT_3V3" default_state="power" endpoint_kind="power" voltage_mv="3300" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+      </pins>
+    </connector>
+    <connector id="j10-dsi" refdes="J10" pin_count="22" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1">
+      <pins>
+        <pin number="1" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="2" name="MIPI_DPHY0_TX_D0N" net="MIPI_DPHY0_TX_D0N" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_DPHY0_TX_D0N/MIPI_CPHY0_TX_TRIO0_A" endpoint_net="MIPI_DPHY0_TX_D0N" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="3" name="MIPI_DPHY0_TX_D0P" net="MIPI_DPHY0_TX_D0P" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_DPHY0_TX_D0P/MIPI_CPHY0_TX_TRIO0_B" endpoint_net="MIPI_DPHY0_TX_D0P" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="4" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="5" name="MIPI_DPHY0_TX_D1N" net="MIPI_DPHY0_TX_D1N" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_DPHY0_TX_D1N/MIPI_CPHY0_TX_TRIO0_C" endpoint_net="MIPI_DPHY0_TX_D1N" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="6" name="MIPI_DPHY0_TX_D1P" net="MIPI_DPHY0_TX_D1P" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_DPHY0_TX_D1P/MIPI_CPHY0_TX_TRIO1_A" endpoint_net="MIPI_DPHY0_TX_D1P" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="7" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="8" name="MIPI_DPHY0_TX_CLKN" net="MIPI_DPHY0_TX_CLKN" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_DPHY0_TX_CLKN/MIPI_CPHY0_TX_TRIO1_B" endpoint_net="MIPI_DPHY0_TX_CLKN" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="9" name="MIPI_DPHY0_TX_CLKP" net="MIPI_DPHY0_TX_CLKP" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_DPHY0_TX_CLKP/MIPI_CPHY0_TX_TRIO1_C" endpoint_net="MIPI_DPHY0_TX_CLKP" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="10" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="11" name="MIPI_DPHY0_TX_D2N" net="MIPI_DPHY0_TX_D2N" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_DPHY0_TX_D2N/MIPI_CPHY0_TX_TRIO2_A" endpoint_net="MIPI_DPHY0_TX_D2N" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="12" name="MIPI_DPHY0_TX_D2P" net="MIPI_DPHY0_TX_D2P" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_DPHY0_TX_D2P/MIPI_CPHY0_TX_TRIO2_B" endpoint_net="MIPI_DPHY0_TX_D2P" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="13" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="14" name="MIPI_DPHY0_TX_D3N" net="MIPI_DPHY0_TX_D3N" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_DPHY0_TX_D3N/MIPI_CPHY0_TX_TRIO2_C" endpoint_net="MIPI_DPHY0_TX_D3N" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="15" name="MIPI_DPHY0_TX_D3P" net="MIPI_DPHY0_TX_D3P" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="MIPI_DPHY0_TX_D3P                   /NO_USE_AN28" endpoint_net="MIPI_DPHY0_TX_D3P" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="16" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="17" name="GPIO3_B5_U" net="N26323694" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_B5" endpoint_refdes="U16" endpoint_pin="GPIO3_B5_U" endpoint_net="GPIO3_B5_U" voltage_mv="3300" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1">
+          <trace_chain>
+            <hop order="1" refdes="R188" kind="series_passive" in_pin="2" out_pin="1" in_net="N26323694" out_net="GPIO3_B5_U" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+          </trace_chain>
+        </pin>
+        <pin number="18" name="GPIO3_D5" net="N26323698" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_D5" endpoint_refdes="U16" endpoint_pin="GPIO3_D5_D" endpoint_net="GPIO3_D5" voltage_mv="3300" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1">
+          <trace_chain>
+            <hop order="1" refdes="R189" kind="series_passive" in_pin="2" out_pin="1" in_net="N26323698" out_net="GPIO3_D5" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+          </trace_chain>
+        </pin>
+        <pin number="19" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+        <pin number="20" name="I2C4_SCL_M1_3V3" net="N26323742" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_B5" endpoint_refdes="U16" endpoint_pin="GPIO2_B5_U" endpoint_net="I2C4_SCL_M1" voltage_mv="3300" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1">
+          <trace_chain>
+            <hop order="1" refdes="R191" kind="series_passive" in_pin="2" out_pin="1" in_net="N26323742" out_net="I2C4_SCL_M1_3V3" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+            <hop order="2" refdes="U43" kind="level_shifter" part_ref="txs0108e" in_pin="B3" out_pin="A3" in_net="I2C4_SCL_M1_3V3" out_net="I2C4_SCL_M1" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="21" name="I2C4_SDA_M1_3V3" net="N26323748" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_B4" endpoint_refdes="U16" endpoint_pin="GPIO2_B4_U" endpoint_net="I2C4_SDA_M1" voltage_mv="3300" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1">
+          <trace_chain>
+            <hop order="1" refdes="R193" kind="series_passive" in_pin="2" out_pin="1" in_net="N26323748" out_net="I2C4_SDA_M1_3V3" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+            <hop order="2" refdes="U43" kind="level_shifter" part_ref="txs0108e" in_pin="B4" out_pin="A4" in_net="I2C4_SDA_M1_3V3" out_net="I2C4_SDA_M1" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="22" name="EXT_3V3" net="EXT_3V3" default_state="power" endpoint_kind="power" voltage_mv="3300" page_index="24" page_name="29.MIPI_CSI*2/MIPI_DSI*1" />
+      </pins>
+    </connector>
+    <connector id="j23-mpcie" refdes="J23" pin_count="52" page_index="28" page_name="33.Mini-PCIE (4G/LORA)">
+      <pins>
+        <pin number="1" name="WAKE#" default_state="nc_by_default" endpoint_kind="nc" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="2" name="VDD_LTE_3V3" net="VDD_LTE_3V3" default_state="power" endpoint_kind="power" voltage_mv="3300" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="3" name="RESERVED_1" default_state="nc_by_default" endpoint_kind="nc" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="4" name="GND" net="USIM_GND" default_state="gnd" endpoint_kind="gnd" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="5" name="RESERVED_2" default_state="nc_by_default" endpoint_kind="nc" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="6" name="NC_1" default_state="nc_by_default" endpoint_kind="nc" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="7" name="RESERVED_3" default_state="nc_by_default" endpoint_kind="nc" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="8" name="USIM_VDD" net="USIM_VDD" default_state="power" endpoint_kind="power" voltage_mv="1800" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="9" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="10" name="USIM_DATA" net="USIM_DATA" default_state="connected" endpoint_kind="other" endpoint_refdes="R508" endpoint_pin="2" endpoint_net="USIM_DATA" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="11" name="UART_RX" default_state="nc_by_default" endpoint_kind="nc" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="12" name="USIM_CLK" net="USIM_CLK" default_state="connected" endpoint_kind="other" endpoint_refdes="J24" endpoint_pin="C3" endpoint_net="N27434948" page_index="28" page_name="33.Mini-PCIE (4G/LORA)">
+          <trace_chain>
+            <hop order="1" refdes="R506" kind="series_passive" in_pin="1" out_pin="2" in_net="USIM_CLK" out_net="N27434948" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+          </trace_chain>
+        </pin>
+        <pin number="13" name="UART_TX" default_state="nc_by_default" endpoint_kind="nc" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="14" name="USIM_RST" net="USIM_RST" default_state="connected" endpoint_kind="other" endpoint_refdes="J24" endpoint_pin="C2" endpoint_net="N27434923" page_index="28" page_name="33.Mini-PCIE (4G/LORA)">
+          <trace_chain>
+            <hop order="1" refdes="R505" kind="series_passive" in_pin="1" out_pin="2" in_net="USIM_RST" out_net="N27434923" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+          </trace_chain>
+        </pin>
+        <pin number="15" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="16" name="RESERVED_6" default_state="nc_by_default" endpoint_kind="nc" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="17" name="RI" default_state="nc_by_default" endpoint_kind="nc" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="18" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="19" name="RESERVED_4" default_state="nc_by_default" endpoint_kind="nc" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="20" name="W_DISABLE#" default_state="nc_by_default" endpoint_kind="nc" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="21" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="22" name="LTE_RESET" net="N27434546" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_B3" endpoint_refdes="U16" endpoint_pin="GPIO4_B3_U" endpoint_net="LTE_RESET" voltage_mv="3300" page_index="28" page_name="33.Mini-PCIE (4G/LORA)">
+          <trace_chain>
+            <hop order="1" refdes="R458" kind="series_passive" in_pin="1" out_pin="2" in_net="N27434546" out_net="LTE_RESET" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+          </trace_chain>
+        </pin>
+        <pin number="23" name="UART_CTS" default_state="nc_by_default" endpoint_kind="nc" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="24" name="VDD_LTE_3V3" net="N27434573" default_state="power" endpoint_kind="power" voltage_mv="3300" page_index="28" page_name="33.Mini-PCIE (4G/LORA)">
+          <trace_chain>
+            <hop order="1" refdes="FB16" kind="series_passive" in_pin="1" out_pin="2" in_net="N27434573" out_net="VDD_LTE_3V3" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+          </trace_chain>
+        </pin>
+        <pin number="25" name="LORAWAN_SX1262_CS" net="LORAWAN_SX1262_CS" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_A7" endpoint_refdes="U16" endpoint_pin="GPIO3_A7_U" endpoint_net="LORAWAN_SX1262_CS" voltage_mv="3300" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="26" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="27" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="28" name="NC_2" default_state="nc_by_default" endpoint_kind="nc" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="29" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="30" name="MINIPCIE_I2C_SCL" net="N27434617" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_D0" endpoint_refdes="U16" endpoint_pin="GPIO0_D0_D" endpoint_net="I2C6_SCL_3V3" voltage_mv="3300" page_index="28" page_name="33.Mini-PCIE (4G/LORA)">
+          <trace_chain>
+            <hop order="1" refdes="R450" kind="series_passive" in_pin="1" out_pin="2" in_net="N27434617" out_net="MINIPCIE_I2C_SCL" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+            <hop order="2" refdes="U4" kind="bus_buffer" part_ref="tca9801" in_pin="SCLB" out_pin="SCLA" in_net="MINIPCIE_I2C_SCL" out_net="I2C6_SCL_3V3" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+          </trace_chain>
+        </pin>
+        <pin number="31" name="DTR" default_state="nc_by_default" endpoint_kind="nc" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="32" name="MINIPCIE_I2C_SDA" net="N27434647" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C7" endpoint_refdes="U16" endpoint_pin="GPIO0_C7_D" endpoint_net="I2C6_SDA_3V3" voltage_mv="3300" page_index="28" page_name="33.Mini-PCIE (4G/LORA)">
+          <trace_chain>
+            <hop order="1" refdes="R448" kind="series_passive" in_pin="1" out_pin="2" in_net="N27434647" out_net="MINIPCIE_I2C_SDA" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+            <hop order="2" refdes="U4" kind="bus_buffer" part_ref="tca9801" in_pin="SDAB" out_pin="SDAA" in_net="MINIPCIE_I2C_SDA" out_net="I2C6_SDA_3V3" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+          </trace_chain>
+        </pin>
+        <pin number="33" name="RESERVED_5" default_state="nc_by_default" endpoint_kind="nc" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="34" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="35" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="36" name="USB20_HOST1_DM" net="N27434682" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="USB20_HOST1_DM" endpoint_net="USB20_HOST1_DM" page_index="28" page_name="33.Mini-PCIE (4G/LORA)">
+          <trace_chain>
+            <hop order="1" refdes="R444" kind="series_passive" in_pin="1" out_pin="2" in_net="N27434682" out_net="USB20_HOST1_DM" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+          </trace_chain>
+        </pin>
+        <pin number="37" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="38" name="USB20_HOST1_DP" net="N27434723" default_state="connected" endpoint_kind="other" endpoint_refdes="U16" endpoint_pin="USB20_HOST1_DP" endpoint_net="USB20_HOST1_DP" page_index="28" page_name="33.Mini-PCIE (4G/LORA)">
+          <trace_chain>
+            <hop order="1" refdes="R436" kind="series_passive" in_pin="1" out_pin="2" in_net="N27434723" out_net="USB20_HOST1_DP" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+          </trace_chain>
+        </pin>
+        <pin number="39" name="VDD_LTE_3V3" net="N27434731" default_state="power" endpoint_kind="power" voltage_mv="3300" page_index="28" page_name="33.Mini-PCIE (4G/LORA)">
+          <trace_chain>
+            <hop order="1" refdes="FB15" kind="series_passive" in_pin="2" out_pin="1" in_net="N27434731" out_net="VDD_LTE_3V3" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+          </trace_chain>
+        </pin>
+        <pin number="40" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="41" name="VDD_LTE_3V3" net="N27434731" default_state="power" endpoint_kind="power" voltage_mv="3300" page_index="28" page_name="33.Mini-PCIE (4G/LORA)">
+          <trace_chain>
+            <hop order="1" refdes="FB15" kind="series_passive" in_pin="2" out_pin="1" in_net="N27434731" out_net="VDD_LTE_3V3" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+          </trace_chain>
+        </pin>
+        <pin number="42" name="LTE_LED_WWAN#" net="LTE_LED_WWAN#" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_C3" endpoint_refdes="U16" endpoint_pin="GPIO4_C3_D" endpoint_net="GPIO4_C3" voltage_mv="3300" page_index="28" page_name="33.Mini-PCIE (4G/LORA)">
+          <trace_chain>
+            <hop order="1" refdes="U46" kind="level_shifter" part_ref="txs0108e" in_pin="B2" out_pin="A2" in_net="LTE_LED_WWAN#" out_net="GPIO4_C3" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="43" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="44" name="PCIE_USIM_PRESE" net="PCIE_USIM_PRESE" default_state="connected" endpoint_kind="other" endpoint_refdes="J24" endpoint_pin="SW" endpoint_net="PCIE_USIM_PRESE" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="45" name="GPIO2_C0_3V3" net="N27434779" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_C0" endpoint_refdes="U16" endpoint_pin="GPIO2_C0_D" endpoint_net="GPIO2_C0" voltage_mv="3300" page_index="28" page_name="33.Mini-PCIE (4G/LORA)">
+          <trace_chain>
+            <hop order="1" refdes="R413" kind="series_passive" in_pin="2" out_pin="1" in_net="N27434779" out_net="GPIO2_C0_3V3" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+            <hop order="2" refdes="R405" kind="series_passive" in_pin="2" out_pin="1" in_net="GPIO2_C0_3V3" out_net="N28319805" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+            <hop order="3" refdes="U46" kind="level_shifter" part_ref="txs0108e" in_pin="B6" out_pin="A6" in_net="N28319805" out_net="GPIO2_C0" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="46" name="RESERVED_8" default_state="nc_by_default" endpoint_kind="nc" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="47" name="GPIO2_C1_3V3" net="GPIO2_C1_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_C1" endpoint_refdes="U16" endpoint_pin="GPIO2_C1_D" endpoint_net="GPIO2_C1" voltage_mv="3300" page_index="28" page_name="33.Mini-PCIE (4G/LORA)">
+          <trace_chain>
+            <hop order="1" refdes="R402" kind="series_passive" in_pin="2" out_pin="1" in_net="GPIO2_C1_3V3" out_net="N28319880" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+            <hop order="2" refdes="U46" kind="level_shifter" part_ref="txs0108e" in_pin="B7" out_pin="A7" in_net="N28319880" out_net="GPIO2_C1" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="48" name="NC_3" default_state="nc_by_default" endpoint_kind="nc" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="49" name="GPIO2_C2_3V3" net="GPIO2_C2_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_C2" endpoint_refdes="U16" endpoint_pin="GPIO2_C2_D" endpoint_net="GPIO2_C2" voltage_mv="3300" page_index="28" page_name="33.Mini-PCIE (4G/LORA)">
+          <trace_chain>
+            <hop order="1" refdes="R399" kind="series_passive" in_pin="2" out_pin="1" in_net="GPIO2_C2_3V3" out_net="N28319951" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+            <hop order="2" refdes="U46" kind="level_shifter" part_ref="txs0108e" in_pin="B8" out_pin="A8" in_net="N28319951" out_net="GPIO2_C2" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="50" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+        <pin number="51" name="GPIO2_C3_3V3" net="GPIO2_C3_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_C3" endpoint_refdes="U16" endpoint_pin="GPIO2_C3_D" endpoint_net="GPIO2_C3" voltage_mv="3300" page_index="28" page_name="33.Mini-PCIE (4G/LORA)">
+          <trace_chain>
+            <hop order="1" refdes="R375" kind="series_passive" in_pin="2" out_pin="1" in_net="GPIO2_C3_3V3" out_net="N28320533" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+            <hop order="2" refdes="U43" kind="level_shifter" part_ref="txs0108e" in_pin="B2" out_pin="A2" in_net="N28320533" out_net="GPIO2_C3" page_index="23" page_name="28.KEY/RPI-40P/DEBUG" />
+          </trace_chain>
+        </pin>
+        <pin number="52" name="VDD_LTE_3V3" net="VDD_LTE_3V3" default_state="power" endpoint_kind="power" voltage_mv="3300" page_index="28" page_name="33.Mini-PCIE (4G/LORA)" />
+      </pins>
+    </connector>
+  </connectors>
+</schematic>

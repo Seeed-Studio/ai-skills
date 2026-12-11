@@ -2,34 +2,107 @@
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
            elementFormDefault="qualified">
 
-  <xs:include schemaLocation="common-types.xsd"/>
+  <xs:include schemaLocation="common.xsd"/>
 
   <xs:element name="soc">
     <xs:complexType>
       <xs:sequence>
-        <xs:element name="name" type="NonEmptyStringType"/>
-        <xs:element name="sources" type="SourcesType" minOccurs="0"/>
-        <xs:element name="scope" type="ScopeType" minOccurs="0"/>
-        <xs:element name="depends_on" type="DependsOnType" minOccurs="0"/>
+        <xs:element name="sources" type="SourcesType"/>
         <xs:element name="controllers">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="controller" minOccurs="0" maxOccurs="unbounded">
+              <xs:element name="controller" minOccurs="1" maxOccurs="unbounded">
                 <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="branches" minOccurs="0">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="branch" minOccurs="1" maxOccurs="2">
+                            <xs:complexType>
+                              <xs:attribute name="name" type="BranchNameType" use="required"/>
+                              <xs:attribute name="dt_label" type="DtLabelType" use="optional"/>
+                              <xs:attribute name="compatible" type="NonEmptyStringType" use="optional"/>
+                              <xs:attribute name="default_pinctrl" type="NonEmptyStringType" use="optional"/>
+                              <xs:attribute name="state" type="DtbInitStateType" use="optional"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
                   <xs:attribute name="id" type="KebabIdType" use="required"/>
                   <xs:attribute name="type" type="InterfaceType" use="required"/>
                   <xs:attribute name="mmio" type="NonEmptyStringType" use="required"/>
-                  <xs:attribute name="compatible" type="xs:string" use="optional"/>
-                  <xs:attribute name="bus_hint" type="xs:string" use="optional"/>
-                  <xs:attribute name="max_freq_hz" type="xs:string" use="optional"/>
-                  <xs:attribute name="dma" type="xs:string" use="optional"/>
-                  <xs:attribute name="irq" type="xs:string" use="optional"/>
-                  <xs:attribute name="dt_label" type="xs:string" use="optional"/>
-                  <xs:attribute name="dt_label_edge" type="xs:string" use="optional"/>
-                  <xs:attribute name="dt_label_overrides" type="DtLabelOverridesAttrType" use="optional"/>
-                  <xs:attribute name="dt_binding_notes" type="xs:string" use="optional"/>
-                  <xs:attribute name="default_pinctrl" type="xs:string" use="optional"/>
-                  <xs:attribute name="notes" type="xs:string" use="optional"/>
+                  <xs:attribute name="compatible" type="NonEmptyStringType" use="optional"/>
+                  <xs:attribute name="dt_label" type="DtLabelType" use="required"/>
+                  <xs:attribute name="bus_hint" type="NonEmptyStringType" use="optional"/>
+                  <xs:attribute name="max_freq_hz" type="FreqHzType" use="optional"/>
+                  <xs:attribute name="dma" type="NonEmptyStringType" use="optional"/>
+                  <xs:attribute name="irq" type="NonEmptyStringType" use="optional"/>
+                  <xs:attribute name="default_pinctrl" type="NonEmptyStringType" use="optional"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="internal_modules">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="internal_module" minOccurs="1" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="companion_nodes" minOccurs="0">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="companion" minOccurs="1" maxOccurs="unbounded">
+                            <xs:complexType>
+                              <xs:attribute name="dt_label" type="DtLabelType" use="required"/>
+                              <xs:attribute name="mmio" type="NonEmptyStringType" use="optional"/>
+                              <xs:attribute name="role" type="NonEmptyStringType" use="required"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="branches">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="branch" minOccurs="1" maxOccurs="2">
+                            <xs:complexType>
+                              <xs:sequence>
+                                <xs:element name="opp_table" minOccurs="0">
+                                  <xs:complexType>
+                                    <xs:sequence>
+                                      <xs:element name="opp" minOccurs="1" maxOccurs="unbounded">
+                                        <xs:complexType>
+                                          <xs:attribute name="freq_hz" type="FreqHzType" use="required"/>
+                                          <xs:attribute name="volt_uv" type="PositiveIntType" use="optional"/>
+                                          <xs:attribute name="volt_min_uv" type="PositiveIntType" use="optional"/>
+                                          <xs:attribute name="volt_max_uv" type="PositiveIntType" use="optional"/>
+                                          <xs:attribute name="suspend" type="xs:boolean" use="optional"/>
+                                        </xs:complexType>
+                                      </xs:element>
+                                    </xs:sequence>
+                                    <xs:attribute name="id" type="NonEmptyStringType" use="required"/>
+                                    <xs:attribute name="compatible" type="NonEmptyStringType" use="optional"/>
+                                  </xs:complexType>
+                                </xs:element>
+                              </xs:sequence>
+                              <xs:attribute name="name" type="BranchNameType" use="required"/>
+                              <xs:attribute name="dt_label" type="DtLabelType" use="optional"/>
+                              <xs:attribute name="compatible" type="NonEmptyStringType" use="optional"/>
+                              <xs:attribute name="state" type="DtbInitStateType" use="optional"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="id" type="KebabIdType" use="required"/>
+                  <xs:attribute name="interface" type="InterfaceType" use="required"/>
+                  <xs:attribute name="mmio" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="compatible" type="NonEmptyStringType" use="optional"/>
+                  <xs:attribute name="dt_label" type="DtLabelType" use="required"/>
                 </xs:complexType>
               </xs:element>
             </xs:sequence>
@@ -43,19 +116,32 @@
                   <xs:sequence>
                     <xs:element name="stage" minOccurs="1" maxOccurs="unbounded">
                       <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="branches" minOccurs="0">
+                            <xs:complexType>
+                              <xs:sequence>
+                                <xs:element name="branch" minOccurs="1" maxOccurs="2">
+                                  <xs:complexType>
+                                    <xs:attribute name="name" type="BranchNameType" use="required"/>
+                                    <xs:attribute name="dt_label" type="DtLabelType" use="required"/>
+                                    <xs:attribute name="default_pinctrl" type="NonEmptyStringType" use="optional"/>
+                                  </xs:complexType>
+                                </xs:element>
+                              </xs:sequence>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
                         <xs:attribute name="role" type="NonEmptyStringType" use="required"/>
-                        <xs:attribute name="dt_label" type="xs:string" use="optional"/>
-                        <xs:attribute name="dt_label_edge" type="xs:string" use="optional"/>
-                        <xs:attribute name="dt_label_overrides" type="DtLabelOverridesAttrType" use="optional"/>
-                        <xs:attribute name="ports_hint" type="xs:string" use="optional"/>
-                        <xs:attribute name="default_pinctrl" type="xs:string" use="optional"/>
+                        <xs:attribute name="dt_label" type="DtLabelType" use="required"/>
+                        <xs:attribute name="default_pinctrl" type="NonEmptyStringType" use="optional"/>
+                        <xs:attribute name="ports_hint" type="NonEmptyStringType" use="optional"/>
                       </xs:complexType>
                     </xs:element>
                   </xs:sequence>
                   <xs:attribute name="id" type="KebabIdType" use="required"/>
                   <xs:attribute name="interface" type="InterfaceType" use="required"/>
                   <xs:attribute name="head_controller_ref" type="KebabIdType" use="required"/>
-                  <xs:attribute name="branch" type="xs:string" use="optional"/>
+                  <xs:attribute name="branch" type="BranchNameType" use="optional"/>
                 </xs:complexType>
               </xs:element>
             </xs:sequence>
@@ -64,24 +150,23 @@
         <xs:element name="pads">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="pad" minOccurs="0" maxOccurs="unbounded">
+              <xs:element name="pad" minOccurs="1" maxOccurs="unbounded">
                 <xs:complexType>
                   <xs:sequence>
                     <xs:element name="alt" minOccurs="0" maxOccurs="unbounded">
                       <xs:complexType>
                         <xs:attribute name="fn" type="NonEmptyStringType" use="required"/>
-                        <xs:attribute name="controller_ref" type="KebabIdType" use="optional"/>
-                        <xs:attribute name="interface" type="InterfaceType" use="optional"/>
-                        <xs:attribute name="signal" type="xs:string" use="optional"/>
-                        <xs:attribute name="mux_group" type="xs:string" use="optional"/>
-                        <xs:attribute name="dt_pinctrl" type="xs:string" use="optional"/>
+                        <xs:attribute name="controller_ref" type="KebabIdType" use="required"/>
+                        <xs:attribute name="interface" type="InterfaceType" use="required"/>
+                        <xs:attribute name="signal" type="NonEmptyStringType" use="required"/>
+                        <xs:attribute name="mux_group" type="NonEmptyStringType" use="optional"/>
+                        <xs:attribute name="dt_pinctrl" type="DtLabelType" use="optional"/>
                       </xs:complexType>
                     </xs:element>
                   </xs:sequence>
-                  <xs:attribute name="name" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="name" type="SocPadNameType" use="required"/>
                   <xs:attribute name="power_domain" type="NonEmptyStringType" use="required"/>
-                  <xs:attribute name="default_fn" type="xs:string" use="optional"/>
-                  <xs:attribute name="notes" type="xs:string" use="optional"/>
+                  <xs:attribute name="default_fn" type="NonEmptyStringType" use="required"/>
                 </xs:complexType>
               </xs:element>
             </xs:sequence>
@@ -90,14 +175,16 @@
         <xs:element name="boot_and_wdt" minOccurs="0">
           <xs:complexType>
             <xs:attribute name="boot_soc" type="BootSocType" use="required"/>
-            <xs:attribute name="internal_watchdog" type="xs:string" use="optional"/>
-            <xs:attribute name="spl_loader" type="xs:string" use="optional"/>
-            <xs:attribute name="notes" type="xs:string" use="optional"/>
+            <xs:attribute name="internal_watchdog" type="KebabIdType" use="optional"/>
+            <xs:attribute name="wdt_mmio" type="NonEmptyStringType" use="optional"/>
+            <xs:attribute name="wdt_dt_label" type="DtLabelType" use="optional"/>
           </xs:complexType>
         </xs:element>
       </xs:sequence>
       <xs:attribute name="id" type="KebabIdType" use="required"/>
-      <xs:attribute name="schema_version" type="NonEmptyStringType" use="required"/>
+      <xs:attribute name="schema_version" type="SchemaVersionType" use="required"/>
+      <xs:attribute name="name" type="NonEmptyStringType" use="required"/>
+      <xs:attribute name="boot_soc" type="BootSocType" use="required"/>
     </xs:complexType>
   </xs:element>
 

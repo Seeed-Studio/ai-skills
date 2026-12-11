@@ -1,0 +1,1688 @@
+<?xml version='1.0' encoding='utf-8'?>
+<board id="recomputer-rk3576-devkit" revision="v1.0" schema_version="2.0.0" commercial_name="reComputer RK3576 DevKit" vendor="seeed" soc_ref="rk3576">
+  <sources>
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3576-devkit-v1.0.sch.xml" locator="schematic-analyzer (U7); IO domains on p.3 (10.RK3576-DDR PHY)" />
+    <source kind="schematic" path_or_url="hardware/reComputer-rk3576-devkit/recomputer rk3576_v1.0_sch_20260825.xml" locator="cadence schematic project" />
+    <source kind="schematic" path_or_url="hardware/reComputer-rk3576-devkit/netlist" locator="Allegro netlist" />
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3576-devkit-v1.0.sch.xml" locator="page 28 (35.IIC TO IO/40PIN-CM5) connector J3 (j3-40pin); traversed U5, U22" />
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3576-devkit-v1.0.sch.xml" locator="page 30 (37.LED&amp;FAN) connector J9 (j9-fan); traversed U29, Q27" />
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3576-devkit-v1.0.sch.xml" locator="page 13 (20.Power-Ext Discrete/RTC IC) connector J8 (j8-rtc-bat)" />
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3576-devkit-v1.0.sch.xml" locator="page 28 (35.IIC TO IO/40PIN-CM5) connector J22 (j22-dc12v-aux)" />
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3576-devkit-v1.0.sch.xml" locator="page 25 (32.RJ45*2) connector J5 (j5-poe-power)" />
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3576-devkit-v1.0.sch.xml" locator="page 20 (27.CAM MIPI CSI0&amp;CSI1 RX&amp;DSI) connector J10 (j10-csi0); traversed U21, U5" />
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3576-devkit-v1.0.sch.xml" locator="page 20 (27.CAM MIPI CSI0&amp;CSI1 RX&amp;DSI) connector J6 (j6-csi1); traversed U5" />
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3576-devkit-v1.0.sch.xml" locator="page 20 (27.CAM MIPI CSI0&amp;CSI1 RX&amp;DSI) connector J7 (j7-dsi); traversed U5" />
+    <source kind="schematic" path_or_url="schematics/recomputer-rk3576-devkit-v1.0.sch.xml" locator="page 31 (38.Mini PICe) connector J21 (j21-mpcie); traversed U21, U37, U5, U22" />
+    <source kind="dts" path_or_url="linux-rockchip/arch/arm64/boot/dts/rockchip/rk3576-recomputer-rk3576-devkit.dts" locator="vendor board DTS" />
+    <source kind="dts" path_or_url="linux-rockchip/arch/arm64/boot/dts/rockchip/rk3576-linux.dtsi" locator="vendor board DTS" />
+    <source kind="dts" path_or_url="linux-rockchip/arch/arm64/boot/dts/rockchip/rk3576-rk806.dtsi" locator="vendor board DTS" />
+    <source kind="dts" path_or_url="linux-rockchip/arch/arm64/boot/dts/rockchip/recomputer-rk3576-devkit-cam.dtsi" locator="vendor board DTS" />
+    <source kind="dts" path_or_url="armbian-build/patch/kernel/archive/rockchip64-7.4/dt/rk3576-recomputer-devkit.dts" locator="edge board DTS" />
+    <source kind="armbian_conf" path_or_url="armbian-build/config/boards/recomputer-rk3576-devkit.conf" locator="Armbian board configuration" />
+    <source kind="armbian_conf" path_or_url="armbian-build/config/sources/families/rk35xx.conf" locator="Armbian family configuration" />
+    <source kind="boot_script" path_or_url="armbian-build/config/bootscripts/boot-seeed-rk35xx.cmd" locator="U-Boot bootscript" />
+  </sources>
+  <aliases>
+    <alias>rk3576-recomputer-devkit</alias>
+    <alias>reComputer RK3576 DevKit</alias>
+    <alias>Seeed Studio ReComputer RK3576 Dev Kit</alias>
+  </aliases>
+  <branches>
+    <branch name="vendor" kernel_series="6.1-vendor-rk35xx" fdt_file="rockchip/rk3576-recomputer-rk3576-devkit.dtb" root_compatible="seeed,recomputer rk3576 devkit" boot_overlay_delivery="bootscr_extlinux" builtin_overlay_dir="/boot/dtb/rockchip/overlay" user_overlay_dir="/boot/overlay-user" env_file="/boot/armbianEnv.txt" builtin_env_key="overlays" user_env_key="user_overlays" builtin_prefix_rule="try_prefix_in_order_then_full_name" helper_cmd="armbian-add-overlay" requires_headers_for_includes="false" uboot_env_location="not_configured">
+      <overlay_prefixes>
+        <prefix>recomputer-rk3576-devkit</prefix>
+        <prefix>rk3576</prefix>
+      </overlay_prefixes>
+      <default_overlays />
+      <boot_order>
+        <item>sd</item>
+        <item>nvme</item>
+        <item>usb</item>
+        <item>pxe</item>
+        <item>dhcp</item>
+      </boot_order>
+      <available_overlays>
+        <overlay name="recomputer-rk3576-devkit-40pin-can0" short_name="40pin-can0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3576-devkit-40pin-can0.dts">
+          <target_connectors>
+            <connector_ref ref="j3-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>can</interface>
+          </interfaces>
+          <target_labels>
+            <label>can0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3576-devkit-40pin-can1" short_name="40pin-can1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3576-devkit-40pin-can1.dts">
+          <target_connectors>
+            <connector_ref ref="j3-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>can</interface>
+          </interfaces>
+          <target_labels>
+            <label>can1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3576-devkit-40pin-i2c3" short_name="40pin-i2c3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3576-devkit-40pin-i2c3.dts">
+          <target_connectors>
+            <connector_ref ref="j3-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3576-devkit-40pin-pwm2-ch6" short_name="40pin-pwm2-ch6" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3576-devkit-40pin-pwm2-ch6.dts">
+          <target_connectors>
+            <connector_ref ref="j3-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm2_8ch_6</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3576-devkit-40pin-uart3" short_name="40pin-uart3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3576-devkit-40pin-uart3.dts">
+          <target_connectors>
+            <connector_ref ref="j3-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3576-devkit-40pin-uart5" short_name="40pin-uart5" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3576-devkit-40pin-uart5.dts">
+          <target_connectors>
+            <connector_ref ref="j3-40pin" />
+            <connector_ref ref="j21-mpcie" />
+          </target_connectors>
+          <interfaces>
+            <interface>spi</interface>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>spi3</label>
+            <label>uart5</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3576-devkit-cam0-rpi-v2" short_name="cam0-rpi-v2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3576-devkit-cam0-rpi-v2.dts">
+          <target_connectors>
+            <connector_ref ref="j10-csi0" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>mipi_csi</interface>
+          </interfaces>
+          <target_labels>
+            <label>cam0_pwr</label>
+            <label>clk_cam_24m</label>
+            <label>i2c7</label>
+            <label>imx219_0</label>
+            <label>dw9817_0</label>
+            <label>imx708_0</label>
+            <label>csi2_dcphy0</label>
+            <label>mipi0_csi2</label>
+            <label>rkcif_mipi_lvds</label>
+            <label>rkcif_mipi_lvds_sditf</label>
+            <label>rkisp_vir0</label>
+            <label>rkcif</label>
+            <label>rkcif_mmu</label>
+            <label>rkisp</label>
+            <label>rkisp_mmu</label>
+            <label>rkvpss</label>
+            <label>rkvpss_mmu</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3576-devkit-cam0-rpi-v3" short_name="cam0-rpi-v3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3576-devkit-cam0-rpi-v3.dts">
+          <target_connectors>
+            <connector_ref ref="j10-csi0" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>mipi_csi</interface>
+          </interfaces>
+          <target_labels>
+            <label>cam0_pwr</label>
+            <label>clk_cam_24m</label>
+            <label>i2c7</label>
+            <label>imx219_0</label>
+            <label>dw9817_0</label>
+            <label>imx708_0</label>
+            <label>csi2_dcphy0</label>
+            <label>mipi0_csi2</label>
+            <label>rkcif_mipi_lvds</label>
+            <label>rkcif_mipi_lvds_sditf</label>
+            <label>rkisp_vir0</label>
+            <label>rkcif</label>
+            <label>rkcif_mmu</label>
+            <label>rkisp</label>
+            <label>rkisp_mmu</label>
+            <label>rkvpss</label>
+            <label>rkvpss_mmu</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3576-devkit-cam1-rpi-v2" short_name="cam1-rpi-v2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3576-devkit-cam1-rpi-v2.dts">
+          <target_connectors>
+            <connector_ref ref="j6-csi1" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>mipi_csi</interface>
+          </interfaces>
+          <target_labels>
+            <label>cam1_pwr</label>
+            <label>clk_cam_24m_1</label>
+            <label>i2c2</label>
+            <label>imx219_1</label>
+            <label>dw9817_1</label>
+            <label>imx708_1</label>
+            <label>csi2_dphy0</label>
+            <label>mipi1_csi2</label>
+            <label>rkcif_mipi_lvds1</label>
+            <label>rkcif_mipi_lvds1_sditf</label>
+            <label>rkisp_vir1</label>
+            <label>rkcif</label>
+            <label>rkcif_mmu</label>
+            <label>rkisp</label>
+            <label>rkisp_mmu</label>
+            <label>rkvpss</label>
+            <label>rkvpss_mmu</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3576-devkit-cam1-rpi-v3" short_name="cam1-rpi-v3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3576-devkit-cam1-rpi-v3.dts">
+          <target_connectors>
+            <connector_ref ref="j6-csi1" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>mipi_csi</interface>
+          </interfaces>
+          <target_labels>
+            <label>cam1_pwr</label>
+            <label>clk_cam_24m_1</label>
+            <label>i2c2</label>
+            <label>imx219_1</label>
+            <label>dw9817_1</label>
+            <label>imx708_1</label>
+            <label>csi2_dphy0</label>
+            <label>mipi1_csi2</label>
+            <label>rkcif_mipi_lvds1</label>
+            <label>rkcif_mipi_lvds1_sditf</label>
+            <label>rkisp_vir1</label>
+            <label>rkcif</label>
+            <label>rkcif_mmu</label>
+            <label>rkisp</label>
+            <label>rkisp_mmu</label>
+            <label>rkvpss</label>
+            <label>rkvpss_mmu</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3576-devkit-dp-4k" short_name="dp-4k" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3576-devkit-dp-4k.dts">
+          <target_connectors>
+            <connector_ref ref="j17-usbc-otg" />
+            <connector_ref ref="j12-hdmi-tx" />
+          </target_connectors>
+          <interfaces>
+            <interface>display</interface>
+            <interface>dp</interface>
+            <interface>hdmi</interface>
+          </interfaces>
+          <target_labels>
+            <label>hdmi_in_vp0</label>
+            <label>hdmi_in_vp1</label>
+            <label>hdmi_in_vp2</label>
+            <label>hdmi_in_vopl</label>
+            <label>route_hdmi</label>
+            <label>dp0_in_vp0</label>
+            <label>dp0_in_vp1</label>
+            <label>dp0_in_vp2</label>
+            <label>route_dp0</label>
+            <label>vp0</label>
+            <label>vp1</label>
+            <label>vop</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3576-devkit-halow-wifi" short_name="halow-wifi" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3576-devkit-halow-wifi.dts">
+          <target_connectors>
+            <connector_ref ref="j3-40pin" />
+            <connector_ref ref="j10-csi0" />
+            <connector_ref ref="j21-mpcie" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>spi</interface>
+          </interfaces>
+          <target_labels>
+            <label>spi3</label>
+            <label>gpio_xten</label>
+          </target_labels>
+        </overlay>
+        <overlay name="recomputer-rk3576-devkit-raspi-7inch-touchscreen" short_name="raspi-7inch-touchscreen" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/recomputer-rk3576-devkit-raspi-7inch-touchscreen.dts">
+          <target_connectors>
+            <connector_ref ref="j7-dsi" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>mipi_dsi</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c0</label>
+            <label>dsi</label>
+            <label>vp2</label>
+            <label>dsi_in_vopl</label>
+            <label>dsi_in_vp2</label>
+            <label>dsi_in_vp1</label>
+            <label>dsi_in_vp0</label>
+            <label>route_dsi</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-can0-m2" short_name="can0-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-can0-m2.dts">
+          <target_connectors>
+            <connector_ref ref="j3-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>can</interface>
+          </interfaces>
+          <target_labels>
+            <label>can0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-can1-m1" short_name="can1-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-can1-m1.dts">
+          <target_connectors>
+            <connector_ref ref="j3-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>can</interface>
+          </interfaces>
+          <target_labels>
+            <label>can1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-can1-m2" short_name="can1-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-can1-m2.dts">
+          <target_connectors>
+            <connector_ref ref="j3-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>can</interface>
+          </interfaces>
+          <target_labels>
+            <label>can1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-i2c0-m1" short_name="i2c0-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-i2c0-m1.dts">
+          <target_connectors>
+            <connector_ref ref="j7-dsi" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-i2c1-m0" short_name="i2c1-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-i2c1-m0.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-i2c2-m0" short_name="i2c2-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-i2c2-m0.dts">
+          <target_connectors>
+            <connector_ref ref="j6-csi1" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c2</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-i2c3-m0" short_name="i2c3-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-i2c3-m0.dts">
+          <target_connectors>
+            <connector_ref ref="j3-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-i2c3-m1" short_name="i2c3-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-i2c3-m1.dts">
+          <target_connectors>
+            <connector_ref ref="j3-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-i2c4-m1-pullup" short_name="i2c4-m1-pullup" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-i2c4-m1-pullup.dts">
+          <target_connectors>
+            <connector_ref ref="j3-40pin" />
+            <connector_ref ref="j21-mpcie" />
+            <connector_ref ref="j4-audio-jack" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c4</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-i2c4-m3" short_name="i2c4-m3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-i2c4-m3.dts">
+          <target_connectors>
+            <connector_ref ref="j3-40pin" />
+            <connector_ref ref="j21-mpcie" />
+            <connector_ref ref="j4-audio-jack" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c4</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-i2c5-m3" short_name="i2c5-m3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-i2c5-m3.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c5</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-i2c6-m0" short_name="i2c6-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-i2c6-m0.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c6</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-i2c7-m1-pullup" short_name="i2c7-m1-pullup" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-i2c7-m1-pullup.dts">
+          <target_connectors>
+            <connector_ref ref="j10-csi0" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c7</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-i2c7-m1" short_name="i2c7-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-i2c7-m1.dts">
+          <target_connectors>
+            <connector_ref ref="j10-csi0" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c7</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-i2c8-m2-pullup" short_name="i2c8-m2-pullup" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-i2c8-m2-pullup.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c8</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-i2c8-m2" short_name="i2c8-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-i2c8-m2.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c8</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-pwm0-ch0-m0" short_name="pwm0-ch0-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-pwm0-ch0-m0.dts">
+          <target_connectors>
+            <connector_ref ref="j9-fan" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm0_2ch_0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-pwm1-ch0-m2" short_name="pwm1-ch0-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-pwm1-ch0-m2.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm1_6ch_0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-pwm1-ch0-m3" short_name="pwm1-ch0-m3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-pwm1-ch0-m3.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm1_6ch_0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-pwm1-ch1-m2" short_name="pwm1-ch1-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-pwm1-ch1-m2.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm1_6ch_1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-pwm1-ch2-m2" short_name="pwm1-ch2-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-pwm1-ch2-m2.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm1_6ch_2</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-pwm1-ch3-m2" short_name="pwm1-ch3-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-pwm1-ch3-m2.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm1_6ch_3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-pwm1-ch4-m2" short_name="pwm1-ch4-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-pwm1-ch4-m2.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm1_6ch_4</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-pwm2-ch0-m2" short_name="pwm2-ch0-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-pwm2-ch0-m2.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm2_8ch_0</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-pwm2-ch1-m2" short_name="pwm2-ch1-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-pwm2-ch1-m2.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm2_8ch_1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-pwm2-ch2-m1" short_name="pwm2-ch2-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-pwm2-ch2-m1.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm2_8ch_2</label>
+            <label>i2c6</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-pwm2-ch3-m1" short_name="pwm2-ch3-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-pwm2-ch3-m1.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm2_8ch_3</label>
+            <label>i2c6</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-pwm2-ch6-m2" short_name="pwm2-ch6-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-pwm2-ch6-m2.dts">
+          <target_connectors>
+            <connector_ref ref="j3-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm2_8ch_6</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-pwm2-ch7-m2" short_name="pwm2-ch7-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-pwm2-ch7-m2.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>pwm</interface>
+          </interfaces>
+          <target_labels>
+            <label>pwm2_8ch_7</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-raspi-7inch-touchscreen-i2c6-m3" short_name="raspi-7inch-touchscreen-i2c6-m3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-raspi-7inch-touchscreen-i2c6-m3.dts">
+          <target_connectors>
+            <connector_ref ref="j7-dsi" />
+          </target_connectors>
+          <interfaces>
+            <interface>i2c</interface>
+            <interface>mipi_dsi</interface>
+          </interfaces>
+          <target_labels>
+            <label>i2c6</label>
+            <label>dsi</label>
+            <label>vp2</label>
+            <label>dsi_in_vopl</label>
+            <label>dsi_in_vp2</label>
+            <label>dsi_in_vp1</label>
+            <label>dsi_in_vp0</label>
+            <label>route_dsi</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-spi1-m1-spidev" short_name="spi1-m1-spidev" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-spi1-m1-spidev.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>spi</interface>
+          </interfaces>
+          <target_labels>
+            <label>spi1</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-spi3-m0-spidev" short_name="spi3-m0-spidev" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-spi3-m0-spidev.dts">
+          <target_connectors>
+            <connector_ref ref="j3-40pin" />
+            <connector_ref ref="j21-mpcie" />
+          </target_connectors>
+          <interfaces>
+            <interface>spi</interface>
+          </interfaces>
+          <target_labels>
+            <label>spi3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-spi4-m0-cs1-spidev" short_name="spi4-m0-cs1-spidev" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-spi4-m0-cs1-spidev.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>spi</interface>
+          </interfaces>
+          <target_labels>
+            <label>spi4</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-uart10-m2" short_name="uart10-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-uart10-m2.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart10</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-uart11-m1" short_name="uart11-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-uart11-m1.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart11</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-uart2-m1" short_name="uart2-m1" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-uart2-m1.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart2</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-uart2-m2" short_name="uart2-m2" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-uart2-m2.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart2</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-uart3-m0" short_name="uart3-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-uart3-m0.dts">
+          <target_connectors>
+            <connector_ref ref="j3-40pin" />
+          </target_connectors>
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart3</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-uart6-m0" short_name="uart6-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-uart6-m0.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart6</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-uart6-m3" short_name="uart6-m3" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-uart6-m3.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart6</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-uart7-m0" short_name="uart7-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-uart7-m0.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart7</label>
+          </target_labels>
+        </overlay>
+        <overlay name="rk3576-uart9-m0" short_name="uart9-m0" dt_source="linux-rockchip/arch/arm64/boot/dts/rockchip/overlay/rk3576-uart9-m0.dts">
+          <target_connectors />
+          <interfaces>
+            <interface>uart</interface>
+          </interfaces>
+          <target_labels>
+            <label>uart9</label>
+          </target_labels>
+        </overlay>
+      </available_overlays>
+    </branch>
+    <branch name="edge" kernel_series="7.x-edge-rockchip64" fdt_file="rockchip/rk3576-recomputer-devkit.dtb" root_compatible="seeed,recomputer-rk3576-devkit" boot_overlay_delivery="bootscr_extlinux" builtin_overlay_dir="/boot/dtb/rockchip/overlay" user_overlay_dir="/boot/overlay-user" env_file="/boot/armbianEnv.txt" builtin_env_key="overlays" user_env_key="user_overlays" builtin_prefix_rule="try_prefix_in_order_then_full_name" helper_cmd="armbian-add-overlay" requires_headers_for_includes="false" uboot_env_location="SPI-NOR (/dev/mtd0 offset 0xc00000, size 0x20000)">
+      <overlay_prefixes>
+        <prefix>recomputer-rk3576-devkit</prefix>
+        <prefix>rockchip-rk3576</prefix>
+      </overlay_prefixes>
+      <default_overlays />
+      <boot_order>
+        <item>mmc0</item>
+        <item>nvme</item>
+        <item>usb</item>
+        <item>pxe</item>
+        <item>dhcp</item>
+      </boot_order>
+      <available_overlays />
+    </branch>
+  </branches>
+  <connectors>
+    <connector id="j3-40pin" class="pin_header" label="40-Pin GPIO Header" silkscreen="J3" pin_count="40" pitch_mm="2.54" nominal_mv="3300">
+      <interfaces>
+        <interface>gpio</interface>
+        <interface>i2c</interface>
+        <interface>spi</interface>
+        <interface>uart</interface>
+        <interface>can</interface>
+        <interface>pwm</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="vsys-3v3-exp" />
+        <ref_item ref="vcc5v0-sys-s5" />
+      </power_rail_refs>
+      <controller_refs>
+        <controller_item ref="i2c3" />
+        <controller_item ref="i2c4" />
+        <controller_item ref="spi3" />
+        <controller_item ref="uart0" />
+        <controller_item ref="uart3" />
+        <controller_item ref="uart5" />
+        <controller_item ref="can0" />
+        <controller_item ref="can1" />
+        <controller_item ref="pwm2-ch6" />
+      </controller_refs>
+      <pins>
+        <pin number="1" name="VSYS_3V3_EXP" net="VSYS_3V3_EXP" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+        <pin number="2" name="VCC5V0_DEVICE_S0" net="VCC5V0_DEVICE_S0" default_state="power" endpoint_kind="power" voltage_mv="5000" />
+        <pin number="3" name="I2C3_SDA_M0" net="I2C3_SDA_M0" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_B4" voltage_mv="3300" />
+        <pin number="4" name="VCC5V0_DEVICE_S0" net="VCC5V0_DEVICE_S0" default_state="power" endpoint_kind="power" voltage_mv="5000" />
+        <pin number="5" name="I2C3_SCL_M0" net="I2C3_SCL_M0" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_B5" voltage_mv="3300" />
+        <pin number="6" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="7" name="I2C3_INT_GPIO3C6_3V3" net="I2C3_INT_GPIO3C6_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_C6" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U5" />
+          </part_refs>
+        </pin>
+        <pin number="8" name="UART0_TX_M0_DEBUG" net="UART0_TX_M0_DEBUG" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_D4" voltage_mv="3300" />
+        <pin number="9" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="10" name="UART0_RX_M0_DEBUG" net="UART0_RX_M0_DEBUG" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_D5" voltage_mv="3300" />
+        <pin number="11" name="CAN0_RX_M2" net="CAN0_RX_M2" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_A6" voltage_mv="3300" />
+        <pin number="12" name="UART3_TX_M1_3V3" net="UART3_TX_M1_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_A0" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U22" />
+          </part_refs>
+        </pin>
+        <pin number="13" name="CAN0_TX_M2" net="CAN0_TX_M2" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_A4" voltage_mv="3300" />
+        <pin number="14" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="15" name="GPIO2_B5_3V3" net="GPIO2_B5_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_B5" voltage_mv="3300" />
+        <pin number="16" name="UART3_RX_M1_3V3" net="UART3_RX_M1_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_A1" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U22" />
+          </part_refs>
+        </pin>
+        <pin number="17" name="VSYS_3V3_EXP" net="VSYS_3V3_EXP" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+        <pin number="18" name="GPIO0_C6_3V3" net="GPIO0_C6_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C6" voltage_mv="3300" />
+        <pin number="19" name="UART5_CTSN/SPI_MOSI" net="UART5_CTSN/SPI_MOSI" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_D6" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U22" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio3-d6" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="20" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="21" name="UART5_TX/SPI_MISO" net="UART5_TX/SPI_MISO" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_D5" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U22" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio3-d5" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="22" name="GPIO2_B0_3V3" net="GPIO2_B0_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO2_B0" voltage_mv="3300" />
+        <pin number="23" name="UART5_RX/SPI_CLK" net="UART5_RX/SPI_CLK" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_D4" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U22" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio3-d4" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="24" name="UART5_RTSN/SPI_CSN1" net="UART5_RTSN/SPI_CSN1" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_D7" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U22" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio3-d7" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="25" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="26" name="GPIO0_C7_3V3" net="GPIO0_C7_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C7" voltage_mv="3300" />
+        <pin number="27" name="I2C4_SDA_M3_3V3" net="I2C4_SDA_M3_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_B7" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U5" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio3-b7" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="28" name="I2C4_SCL_M3_3V3" net="I2C4_SCL_M3_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_C0" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U5" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio3-c0" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="29" name="GPIO3_C1_3V3" net="GPIO3_C1_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_C1" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U22" />
+          </part_refs>
+        </pin>
+        <pin number="30" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="31" name="GPIO3_C4_3V3" net="GPIO3_C4_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_C4" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U22" />
+          </part_refs>
+        </pin>
+        <pin number="32" name="GPIO0_D3_3V3" net="GPIO0_D3_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_D3" voltage_mv="3300" />
+        <pin number="33" name="PWM2_CH6_M0" net="PWM2_CH6_M0" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_A7" voltage_mv="3300" />
+        <pin number="34" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="35" name="GPIO0_C4_3V3" net="GPIO0_C4_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C4" voltage_mv="3300" />
+        <pin number="36" name="GPIO4_C7_3V3" net="GPIO4_C7_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO4_C7" voltage_mv="3300" />
+        <pin number="37" name="GPIO0_C5_3V3" net="GPIO0_C5_3V3" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C5" voltage_mv="3300" />
+        <pin number="38" name="CAN1_RX_M3" net="N39666244" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_A3" voltage_mv="3300" />
+        <pin number="39" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="40" name="CAN1_TX_M3" net="N39666259" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_A2" voltage_mv="3300" />
+      </pins>
+    </connector>
+    <connector id="j9-fan" class="pin_header" label="Cooling Fan Header" silkscreen="J9" pin_count="4" pitch_mm="1.25" nominal_mv="5000">
+      <interfaces>
+        <interface>fan</interface>
+        <interface>pwm</interface>
+      </interfaces>
+      <controller_refs>
+        <controller_item ref="pwm0-ch0" />
+        <controller_item ref="gpio3" />
+      </controller_refs>
+      <pins>
+        <pin number="1" name="FAN_PWM_Q*" net="FAN_PWM_Q*" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_B0" voltage_mv="5000">
+          <part_refs>
+            <part_ref_item ref="sn74lvc1t45" ic_ref="U29" />
+          </part_refs>
+        </pin>
+        <pin number="2" name="FAN_TACH_CON" net="FAN_TACH_CON" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_C5" voltage_mv="5000" isolator_ref="Q27" isolator_kind="open_drain_nmos" />
+        <pin number="3" name="VCC5V0_DEVICE_S0" net="VCC5V0_DEVICE_S0" default_state="power" endpoint_kind="power" voltage_mv="5000" />
+        <pin number="4" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+      </pins>
+    </connector>
+    <connector id="j8-rtc-bat" class="pin_header" label="RTC Battery Header" silkscreen="J8" pin_count="2" pitch_mm="1.25" nominal_mv="3000">
+      <interfaces>
+        <interface>rtc</interface>
+      </interfaces>
+      <pins>
+        <pin number="1" name="VDD_RTC" net="N39347026" default_state="power" endpoint_kind="power" voltage_mv="3000" />
+        <pin number="2" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+      </pins>
+    </connector>
+    <connector id="j22-dc12v-aux" class="pin_header" label="12V Auxiliary Power Header" silkscreen="J22" pin_count="4" pitch_mm="1.25" nominal_mv="12000">
+      <interfaces />
+      <pins>
+        <pin number="1" name="VCC12V_DCIN" net="VCC12V_DCIN" default_state="power" endpoint_kind="power" voltage_mv="12000" />
+        <pin number="2" name="VCC12V_DCIN" net="VCC12V_DCIN" default_state="power" endpoint_kind="power" voltage_mv="12000" />
+        <pin number="3" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="4" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+      </pins>
+    </connector>
+    <connector id="j5-poe-power" class="pin_header" label="PoE Power Header" silkscreen="J5" pin_count="8" pitch_mm="2.54" nominal_mv="12000">
+      <interfaces>
+        <interface>ethernet</interface>
+      </interfaces>
+      <pins>
+        <pin number="1" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="2" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="3" name="POE_12V" net="POE_12V" default_state="power" endpoint_kind="power" voltage_mv="12000" />
+        <pin number="4" name="POE_12V" net="POE_12V" default_state="power" endpoint_kind="power" voltage_mv="12000" />
+        <pin number="5" name="5" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="6" name="6" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="7" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="8" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+      </pins>
+    </connector>
+    <connector id="j10-csi0" class="fpc_ribbon" label="MIPI CSI0 Camera Connector" silkscreen="J10" pin_count="22" pitch_mm="0.5" nominal_mv="3300">
+      <interfaces>
+        <interface>mipi_csi</interface>
+        <interface>i2c</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="vsys-3v3-exp" />
+      </power_rail_refs>
+      <pipeline_refs>
+        <pipeline_ref_item ref="csi0-dphy0-pipeline" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="csi2-dphy0" />
+        <controller_item ref="i2c7" />
+      </controller_refs>
+      <fpc_meta lanes="4-lane" i2c_controller_ref="i2c7" clock_ref="clk-cam-24m" />
+      <control_signals>
+        <signal name="CSI0_IO1" role="pwdn" active_state="high" expander_ref="occ-ioexp-pca9535" expander_line="0" />
+        <signal name="CSI0_IO2" role="reset" active_state="high" soc_pad="GPIO3_C7" />
+      </control_signals>
+      <pins>
+        <pin number="1" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="2" name="MIPI_DPHY_CSI0_RX_D0N" net="MIPI_DPHY_CSI0_RX_D0N" default_state="connected" endpoint_kind="other" />
+        <pin number="3" name="MIPI_DPHY_CSI0_RX_D0P" net="MIPI_DPHY_CSI0_RX_D0P" default_state="connected" endpoint_kind="other" />
+        <pin number="4" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="5" name="MIPI_DPHY_CSI0_RX_D1N" net="MIPI_DPHY_CSI0_RX_D1N" default_state="connected" endpoint_kind="other" />
+        <pin number="6" name="MIPI_DPHY_CSI0_RX_D1P" net="MIPI_DPHY_CSI0_RX_D1P" default_state="connected" endpoint_kind="other" />
+        <pin number="7" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="8" name="MIPI_DPHY_CSI0_RX_CLKN" net="MIPI_DPHY_CSI0_RX_CLKN" default_state="connected" endpoint_kind="other" />
+        <pin number="9" name="MIPI_DPHY_CSI0_RX_CLKP" net="MIPI_DPHY_CSI0_RX_CLKP" default_state="connected" endpoint_kind="other" />
+        <pin number="10" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="11" name="MIPI_DPHY_CSI0_RX_D2N" net="MIPI_DPHY_CSI0_RX_D2N" default_state="connected" endpoint_kind="other" />
+        <pin number="12" name="MIPI_DPHY_CSI0_RX_D2P" net="MIPI_DPHY_CSI0_RX_D2P" default_state="connected" endpoint_kind="other" />
+        <pin number="13" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="14" name="MIPI_DPHY_CSI0_RX_D3N" net="MIPI_DPHY_CSI0_RX_D3N" default_state="connected" endpoint_kind="other" />
+        <pin number="15" name="MIPI_DPHY_CSI0_RX_D3P" net="MIPI_DPHY_CSI0_RX_D3P" default_state="connected" endpoint_kind="other" />
+        <pin number="16" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="17" name="CSI0_IO1" net="N39348139" default_state="connected" endpoint_kind="io_expander" expander_ref="occ-ioexp-pca9535" expander_line="0" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="pca9535" ic_ref="U21" />
+          </part_refs>
+        </pin>
+        <pin number="18" name="MIPI_DPHY_CSI0_IO2" net="N39348143" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_C7" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U5" />
+          </part_refs>
+        </pin>
+        <pin number="19" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="20" name="I2C7_SCL_M1_SENSOR" net="N40358975" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_A0" voltage_mv="3300" />
+        <pin number="21" name="I2C7_SDA_M1_SENSOR" net="N40358978" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_A1" voltage_mv="3300" />
+        <pin number="22" name="VSYS_3V3_EXP" net="VSYS_3V3_EXP" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+      </pins>
+    </connector>
+    <connector id="j6-csi1" class="fpc_ribbon" label="MIPI CSI1 Camera Connector" silkscreen="J6" pin_count="22" pitch_mm="0.5" nominal_mv="3300">
+      <interfaces>
+        <interface>mipi_csi</interface>
+        <interface>i2c</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="vsys-3v3-exp" />
+      </power_rail_refs>
+      <pipeline_refs>
+        <pipeline_ref_item ref="csi1-dphy1-pipeline" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="csi2-dphy1" />
+        <controller_item ref="i2c2" />
+      </controller_refs>
+      <fpc_meta lanes="4-lane" i2c_controller_ref="i2c2" clock_ref="clk-cam-24m-1" />
+      <control_signals>
+        <signal name="CSI1_IO1" role="pwdn" active_state="high" soc_pad="GPIO1_D1" />
+        <signal name="CSI1_IO2" role="reset" active_state="high" soc_pad="GPIO1_D0" />
+      </control_signals>
+      <pins>
+        <pin number="1" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="2" name="MIPI_DPHY_CSI1_RX_D0N" net="MIPI_DPHY_CSI1_RX_D0N" default_state="connected" endpoint_kind="other" />
+        <pin number="3" name="MIPI_DPHY_CSI1_RX_D0P" net="MIPI_DPHY_CSI1_RX_D0P" default_state="connected" endpoint_kind="other" />
+        <pin number="4" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="5" name="MIPI_DPHY_CSI1_RX_D1N" net="MIPI_DPHY_CSI1_RX_D1N" default_state="connected" endpoint_kind="other" />
+        <pin number="6" name="MIPI_DPHY_CSI1_RX_D1P" net="MIPI_DPHY_CSI1_RX_D1P" default_state="connected" endpoint_kind="other" />
+        <pin number="7" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="8" name="MIPI_DPHY_CSI1_RX_CLKN" net="MIPI_DPHY_CSI1_RX_CLKN" default_state="connected" endpoint_kind="other" />
+        <pin number="9" name="MIPI_DPHY_CSI1_RX_CLKP" net="MIPI_DPHY_CSI1_RX_CLKP" default_state="connected" endpoint_kind="other" />
+        <pin number="10" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="11" name="MIPI_DPHY_CSI1_RX_D2N" net="MIPI_DPHY_CSI1_RX_D2N" default_state="connected" endpoint_kind="other" />
+        <pin number="12" name="MIPI_DPHY_CSI1_RX_D2P" net="MIPI_DPHY_CSI1_RX_D2P" default_state="connected" endpoint_kind="other" />
+        <pin number="13" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="14" name="MIPI_DPHY_CSI1_RX_D3N" net="MIPI_DPHY_CSI1_RX_D3N" default_state="connected" endpoint_kind="other" />
+        <pin number="15" name="MIPI_DPHY_CSI1_RX_D3P" net="MIPI_DPHY_CSI1_RX_D3P" default_state="connected" endpoint_kind="other" />
+        <pin number="16" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="17" name="MIPI_DPHY_CSI1_IO1" net="N39627085" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_D1" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U5" />
+          </part_refs>
+        </pin>
+        <pin number="18" name="MIPI_DPHY_CSI1_IO2" net="N39627099" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_D0" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U5" />
+          </part_refs>
+        </pin>
+        <pin number="19" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="20" name="I2C2_SCL_M0_CC_RTC" net="N40359035" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_B7" voltage_mv="3300" />
+        <pin number="21" name="I2C2_SDA_M0_CC_RTC" net="N40359038" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C0" voltage_mv="3300" />
+        <pin number="22" name="VSYS_3V3_EXP" net="VSYS_3V3_EXP" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+      </pins>
+    </connector>
+    <connector id="j7-dsi" class="fpc_ribbon" label="MIPI DSI Display Connector" silkscreen="J7" pin_count="22" pitch_mm="0.5" nominal_mv="3300">
+      <interfaces>
+        <interface>mipi_dsi</interface>
+        <interface>i2c</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="vsys-3v3-exp" />
+      </power_rail_refs>
+      <pipeline_refs>
+        <pipeline_ref_item ref="dsi0-vop2-pipeline" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="dsi0" />
+        <controller_item ref="i2c0" />
+      </controller_refs>
+      <fpc_meta lanes="4-lane" i2c_controller_ref="i2c0" />
+      <pins>
+        <pin number="1" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="2" name="MIPI_DPHY_DSI_TX_D0N" net="MIPI_DPHY_DSI_TX_D0N" default_state="connected" endpoint_kind="other" />
+        <pin number="3" name="MIPI_DPHY_DSI_TX_D0P" net="MIPI_DPHY_DSI_TX_D0P" default_state="connected" endpoint_kind="other" />
+        <pin number="4" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="5" name="MIPI_DPHY_DSI_TX_D1N" net="MIPI_DPHY_DSI_TX_D1N" default_state="connected" endpoint_kind="other" />
+        <pin number="6" name="MIPI_DPHY_DSI_TX_D1P" net="MIPI_DPHY_DSI_TX_D1P" default_state="connected" endpoint_kind="other" />
+        <pin number="7" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="8" name="MIPI_DPHY_DSI_TX_CLKN" net="MIPI_DPHY_DSI_TX_CLKN" default_state="connected" endpoint_kind="other" />
+        <pin number="9" name="MIPI_DPHY_DSI_TX_CLKP" net="MIPI_DPHY_DSI_TX_CLKP" default_state="connected" endpoint_kind="other" />
+        <pin number="10" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="11" name="MIPI_DPHY_DSI_TX_D2N" net="MIPI_DPHY_DSI_TX_D2N" default_state="connected" endpoint_kind="other" />
+        <pin number="12" name="MIPI_DPHY_DSI_TX_D2P" net="MIPI_DPHY_DSI_TX_D2P" default_state="connected" endpoint_kind="other" />
+        <pin number="13" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="14" name="MIPI_DPHY_DSI_TX_D3N" net="MIPI_DPHY_DSI_TX_D3N" default_state="connected" endpoint_kind="other" />
+        <pin number="15" name="MIPI_DPHY_DSI_TX_D3P" net="MIPI_DPHY_DSI_TX_D3P" default_state="connected" endpoint_kind="other" />
+        <pin number="16" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="17" name="MIPI_DPHY_DSI_IO1" net="N40286354" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_D3" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U5" />
+          </part_refs>
+        </pin>
+        <pin number="18" name="MIPI_DPHY_DSI_IO2" net="N40286359" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO1_D2" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U5" />
+          </part_refs>
+        </pin>
+        <pin number="19" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="20" name="I2C0_SCL_M1_TP" net="N40358909" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C1" voltage_mv="3300" />
+        <pin number="21" name="I2C0_SDA_M1_TP" net="N40358912" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_C2" voltage_mv="3300" />
+        <pin number="22" name="VSYS_3V3_EXP" net="VSYS_3V3_EXP" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+      </pins>
+    </connector>
+    <connector id="j20-m2-nvme" class="expansion_slot" label="M.2 Key M PCIe Gen2/Gen3 NVMe Slot" silkscreen="J20" nominal_mv="3300" form_factor="M.2 Key M 2280" max_capability="PCIe Gen2/3 x1">
+      <interfaces>
+        <interface>pcie</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="vcc3v3-pcie" />
+      </power_rail_refs>
+      <pipeline_refs>
+        <pipeline_ref_item ref="pcie0-combphy0-pipeline" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="pcie0" />
+      </controller_refs>
+      <slot_meta>
+        <bus interface="pcie" controller_ref="pcie0" lanes="x1" />
+      </slot_meta>
+    </connector>
+    <connector id="j21-mpcie" class="expansion_slot" label="Mini PCIe / HaLow / LoRaWAN / LTE Slot" silkscreen="J21" pin_count="52" nominal_mv="3300" sim_slot="true" form_factor="Full-size Mini PCIe" max_capability="USB 2.0 + SPI3 + I2C4">
+      <interfaces>
+        <interface>usb</interface>
+        <interface>spi</interface>
+        <interface>i2c</interface>
+        <interface>gpio</interface>
+      </interfaces>
+      <prerequisite_refs>
+        <ref_item ref="bridge-mpcie-i2c" />
+      </prerequisite_refs>
+      <controller_refs>
+        <controller_item ref="spi3" />
+        <controller_item ref="i2c4" />
+        <controller_item ref="usb1" />
+      </controller_refs>
+      <slot_meta>
+        <bus interface="usb" controller_ref="usb1" />
+        <bus interface="spi" controller_ref="spi3" />
+        <bus interface="i2c" controller_ref="i2c4" />
+      </slot_meta>
+      <pins>
+        <pin number="1" name="WAKE#" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="2" name="VDD_LTE_3V3" net="VDD_LTE_3V3" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+        <pin number="3" name="RESERVED_1" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="4" name="GND" net="USIM_GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="5" name="RESERVED_2" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="6" name="NC_1" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="7" name="RESERVED_3" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="8" name="USIM_VDD" net="USIM_VDD" default_state="power" endpoint_kind="power" voltage_mv="1800" />
+        <pin number="9" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="10" name="USIM_DATA" net="USIM_DATA" default_state="connected" endpoint_kind="other" />
+        <pin number="11" name="UART_RX" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="12" name="USIM_CLK" net="USIM_CLK" default_state="connected" endpoint_kind="other" />
+        <pin number="13" name="UART_TX" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="14" name="USIM_RST" net="USIM_RST" default_state="connected" endpoint_kind="other" />
+        <pin number="15" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="16" name="RESERVED_6" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="17" name="RI" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="18" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="19" name="RESERVED_4" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="20" name="W_DISABLE#" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="21" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="22" name="LTE_RESET" net="N21339355" default_state="connected" endpoint_kind="io_expander" expander_ref="occ-ioexp-pca9535" expander_line="4" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="pca9535" ic_ref="U21" />
+          </part_refs>
+        </pin>
+        <pin number="23" name="UART_CTS" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="24" name="VDD_LTE_3V3" net="N41277789" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+        <pin number="25" name="LORAWAN_SX1262_CS" net="LORAWAN_SX1262_CS" default_state="connected" endpoint_kind="io_expander" expander_ref="occ-ioexp-pca9535" expander_line="7" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="pca9535" ic_ref="U21" />
+          </part_refs>
+        </pin>
+        <pin number="26" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="27" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="28" name="NC_2" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="29" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="30" name="MINIPCIE_I2C_SCL" net="N41275562" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_C0" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="tca9801" ic_ref="U37" />
+            <part_ref_item ref="txs0108e" ic_ref="U5" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio3-c0" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="31" name="DTR" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="32" name="MINIPCIE_I2C_SDA" net="N41275569" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_B7" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="tca9801" ic_ref="U37" />
+            <part_ref_item ref="txs0108e" ic_ref="U5" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio3-b7" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="33" name="RESERVED_5" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="34" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="35" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="36" name="USBHUB_HOST3_DM" net="N21150802" default_state="connected" endpoint_kind="other" />
+        <pin number="37" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="38" name="USBHUB_HOST3_DP" net="N21150807" default_state="connected" endpoint_kind="other" />
+        <pin number="39" name="VDD_LTE_3V3" net="N21150816" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+        <pin number="40" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="41" name="VDD_LTE_3V3" net="N21150816" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+        <pin number="42" name="LTE_LED_WWAN#" net="LTE_LED_WWAN#" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO0_D0" voltage_mv="3300" />
+        <pin number="43" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="44" name="PCIE_USIM_PRESE" net="PCIE_USIM_PRESE" default_state="connected" endpoint_kind="other" />
+        <pin number="45" name="UART5_RX/SPI_CLK" net="N41275359" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_D4" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U22" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio3-d4" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="46" name="RESERVED_8" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="47" name="UART5_TX/SPI_MISO" net="N41380382" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_D5" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U22" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio3-d5" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="48" name="NC_3" default_state="nc_by_default" endpoint_kind="nc" />
+        <pin number="49" name="UART5_CTSN/SPI_MOSI" net="N41380436" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_D6" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U22" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio3-d6" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="50" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
+        <pin number="51" name="UART5_RTSN/SPI_CSN1" net="N41380462" default_state="connected" endpoint_kind="soc_pad" soc_pad="GPIO3_D7" voltage_mv="3300">
+          <part_refs>
+            <part_ref_item ref="txs0108e" ic_ref="U22" />
+          </part_refs>
+          <conflict_group_refs>
+            <ref_item ref="cg-gpio3-d7" />
+          </conflict_group_refs>
+        </pin>
+        <pin number="52" name="VDD_LTE_3V3" net="VDD_LTE_3V3" default_state="power" endpoint_kind="power" voltage_mv="3300" />
+      </pins>
+    </connector>
+    <connector id="j18-microsd" class="expansion_slot" label="microSD Card Slot" silkscreen="J18" nominal_mv="3300" form_factor="microSD">
+      <interfaces>
+        <interface>storage</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="sdmmc-pwr" />
+        <ref_item ref="vccio-sd-s0" />
+      </power_rail_refs>
+      <controller_refs>
+        <controller_item ref="sdmmc0" />
+      </controller_refs>
+    </connector>
+    <connector id="j17-usbc-otg" class="standard_port" label="USB-C OTG + DisplayPort Port" silkscreen="J17" nominal_mv="5000">
+      <interfaces>
+        <interface>usb</interface>
+        <interface>dp</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="vcc5v0-otg" />
+      </power_rail_refs>
+      <pipeline_refs>
+        <pipeline_ref_item ref="usb0-usbdp-pipeline" />
+        <pipeline_ref_item ref="dp0-usbdp-pipeline" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="usb0" />
+        <controller_item ref="dp0" />
+      </controller_refs>
+    </connector>
+    <connector id="j16-usb3-stack" class="standard_port" label="USB 3.0 Dual Type-A Stack" silkscreen="J16" nominal_mv="5000">
+      <interfaces>
+        <interface>usb</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="vcc5v0-usb30-host" />
+      </power_rail_refs>
+      <pipeline_refs>
+        <pipeline_ref_item ref="usb1-combphy1-pipeline" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="usb1" />
+      </controller_refs>
+    </connector>
+    <connector id="j15-usb2-stack" class="standard_port" label="USB 2.0 Dual Type-A Stack" silkscreen="J15" nominal_mv="5000">
+      <interfaces>
+        <interface>usb</interface>
+      </interfaces>
+      <power_rail_refs>
+        <ref_item ref="vcc5v0-host" />
+      </power_rail_refs>
+      <controller_refs>
+        <controller_item ref="usb1" />
+      </controller_refs>
+    </connector>
+    <connector id="j12-hdmi-tx" class="standard_port" label="HDMI TX Port" silkscreen="J12" nominal_mv="5000">
+      <interfaces>
+        <interface>hdmi</interface>
+        <interface>audio</interface>
+      </interfaces>
+      <pipeline_refs>
+        <pipeline_ref_item ref="hdmi0-vop2-pipeline" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="hdmi0" />
+        <controller_item ref="sai6" />
+      </controller_refs>
+    </connector>
+    <connector id="j13-gbe0" class="standard_port" label="Gigabit Ethernet Port 0 (eth0)" silkscreen="J13" nominal_mv="3300">
+      <interfaces>
+        <interface>ethernet</interface>
+      </interfaces>
+      <pipeline_refs>
+        <pipeline_ref_item ref="gmac0-rgmii-pipeline" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="gmac0" />
+      </controller_refs>
+    </connector>
+    <connector id="j13-gbe1" class="standard_port" label="Gigabit Ethernet Port 1 (eth1)" silkscreen="J13" nominal_mv="3300">
+      <interfaces>
+        <interface>ethernet</interface>
+      </interfaces>
+      <pipeline_refs>
+        <pipeline_ref_item ref="gmac1-rgmii-pipeline" />
+      </pipeline_refs>
+      <controller_refs>
+        <controller_item ref="gmac1" />
+      </controller_refs>
+    </connector>
+    <connector id="j4-audio-jack" class="standard_port" label="3.5mm Audio Codec Jack" silkscreen="J4" nominal_mv="3300">
+      <interfaces>
+        <interface>audio</interface>
+        <interface>i2s</interface>
+      </interfaces>
+      <controller_refs>
+        <controller_item ref="sai1" />
+        <controller_item ref="i2c4" />
+      </controller_refs>
+    </connector>
+  </connectors>
+  <internal_modules>
+    <module id="gpu" soc_module_ref="gpu" interface="gpu">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;gpu" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;gpu" />
+      </branches>
+      <supply_rail_refs>
+        <rail_ref_item ref="vdd-gpu-s0" supply_name="mali-supply" />
+      </supply_rail_refs>
+    </module>
+    <module id="rknpu" soc_module_ref="rknpu" interface="npu">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;rknpu" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;rknn_core_0" />
+      </branches>
+      <supply_rail_refs>
+        <rail_ref_item ref="vdd-npu-s0" supply_name="rknpu-supply" />
+      </supply_rail_refs>
+    </module>
+    <module id="vop" soc_module_ref="vop" interface="display">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vop" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vop" />
+      </branches>
+      <supply_rail_refs>
+        <rail_ref_item ref="vdd-logic-s0" supply_name="vop-supply" />
+      </supply_rail_refs>
+    </module>
+    <module id="rkvdec" soc_module_ref="rkvdec" interface="video_codec">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;rkvdec" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </module>
+    <module id="rkvenc0" soc_module_ref="rkvenc0" interface="video_codec">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;rkvenc0" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </module>
+    <module id="rkvenc1" soc_module_ref="rkvenc1" interface="video_codec">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;rkvenc1" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </module>
+    <module id="rga2-core0" soc_module_ref="rga2-core0" interface="rga">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;rga2_core0" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </module>
+    <module id="rga2-core1" soc_module_ref="rga2-core1" interface="rga">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;rga2_core1" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </module>
+  </internal_modules>
+  <onboard_occupied>
+    <item id="occ-pmic-rk806" controller_ref="i2c1" interface="i2c" address="0x23" device="RK806S-5 PMIC" init_role="power_rail">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;rk806" />
+        <branch name="edge" state="okay_by_default" />
+      </branches>
+    </item>
+    <item id="occ-ioexp-pca9535" controller_ref="i2c4" interface="i2c" address="0x21" device="PCA9535RGER IO Expander" init_role="io_expander" power_rail_ref="vsys-3v3-exp">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;gpio_xten" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;gpio_xten" />
+      </branches>
+    </item>
+    <item id="occ-eeprom-at24c256" controller_ref="i2c4" interface="i2c" address="0x57" device="AT24C256C EEPROM" init_role="other">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;eeprom" />
+        <branch name="edge" state="okay_by_default" />
+      </branches>
+    </item>
+    <item id="occ-rtc-pcf8563" controller_ref="i2c4" interface="i2c" address="0x51" device="PCF8563T RTC" init_role="other">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;pcf8563" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;pcf8563" />
+      </branches>
+    </item>
+    <item id="occ-pd-aw35615" controller_ref="i2c4" interface="i2c" address="0x22" device="AW35615QNR USB-C PD" init_role="typec_pd_mux">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;usbc0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;usbc0" />
+      </branches>
+    </item>
+    <item id="occ-codec-es8311" controller_ref="i2c4" interface="i2c" address="0x18" device="ES8311 Audio Codec" init_role="other">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;es8311" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;es8311" />
+      </branches>
+    </item>
+    <item id="occ-wifi-fcs960k" controller_ref="sdio" interface="sdio" device="FCS960KAAMD WiFi6/BT5.4" init_role="power_sequence">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;sdio" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;sdio" />
+      </branches>
+    </item>
+  </onboard_occupied>
+  <onboard_controls>
+    <control id="ctrl-user-led" kind="led" label="User Heartbeat LED" controller_ref="i2c4" gpio_or_node="gpio_xten line 9">
+      <branches>
+        <branch name="vendor" state="okay_by_default" />
+        <branch name="edge" state="okay_by_default" />
+      </branches>
+    </control>
+    <control id="ctrl-recovery-key" kind="key" label="Recovery / MASKROM ADC Key" controller_ref="saradc" gpio_or_node="SARADC_VIN1">
+      <branches>
+        <branch name="vendor" state="okay_by_default" />
+        <branch name="edge" state="okay_by_default" />
+      </branches>
+    </control>
+    <control id="ctrl-pwm-fan" kind="fan" label="4-Pin PWM Cooling Fan" controller_ref="pwm0-ch0">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;fan0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;fan" />
+      </branches>
+    </control>
+  </onboard_controls>
+  <slot_allocations>
+    <allocation pool="combphy0" slot="combphy0_ps" owner_target_ref="j20-m2-nvme" owner_dt_label="&amp;pcie0" status="occupied" />
+    <allocation pool="combphy1" slot="combphy1_psu" owner_target_ref="j16-usb3-stack" owner_dt_label="&amp;usb_drd1_dwc3" status="occupied" />
+    <allocation pool="usbdp_phy" slot="usbdp_phy_u3_dp" owner_target_ref="j17-usbc-otg" owner_dt_label="&amp;usbdp_phy" status="occupied" />
+    <allocation pool="spi3" slot="spi3_m1" owner_target_ref="j21-mpcie" status="shared" />
+  </slot_allocations>
+  <power_rails>
+    <rail id="vdd-cpu-big-s0" category="dvfs" domain="VDD_CPU_BIG_S0" pmic_ref="occ-pmic-rk806" min_mv="550" max_mv="950" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vdd_cpu_big_s0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vdd_cpu_big_s0" />
+      </branches>
+    </rail>
+    <rail id="vdd-cpu-lit-s0" category="dvfs" domain="VDD_CPU_LIT_S0" pmic_ref="occ-pmic-rk806" min_mv="550" max_mv="950" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vdd_cpu_lit_s0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vdd_cpu_lit_s0" />
+      </branches>
+    </rail>
+    <rail id="vdd-gpu-s0" category="dvfs" domain="VDD_GPU_S0" pmic_ref="occ-pmic-rk806" min_mv="550" max_mv="900" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vdd_gpu_s0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vdd_gpu_s0" />
+      </branches>
+    </rail>
+    <rail id="vdd-npu-s0" category="dvfs" domain="VDD_NPU_S0" pmic_ref="occ-pmic-rk806" min_mv="550" max_mv="950">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vdd_npu_s0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vdd_npu_s0" />
+      </branches>
+    </rail>
+    <rail id="vdd-logic-s0" category="dvfs" domain="VDD_LOGIC_S0" pmic_ref="occ-pmic-rk806" min_mv="550" max_mv="800" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vdd_log_mem_s0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vdd_logic_s0" />
+      </branches>
+    </rail>
+    <rail id="vcc-sys" category="peripheral_switched" nominal_mv="5000" min_mv="5000" max_mv="5000" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vcc_sys" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vcc5v0_sys_s5" />
+      </branches>
+    </rail>
+    <rail id="vcc-3v3-s3" category="peripheral_switched" pmic_ref="occ-pmic-rk806" nominal_mv="3300" min_mv="3300" max_mv="3300" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vcc_3v3_s3" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vcc_3v3_s3" />
+      </branches>
+    </rail>
+    <rail id="vcc-3v3-s0" category="peripheral_switched" nominal_mv="3300" min_mv="3300" max_mv="3300" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vcc_3v3_s0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vcc_3v3_s0" />
+      </branches>
+    </rail>
+    <rail id="vcc-1v8-s3" category="peripheral_switched" pmic_ref="occ-pmic-rk806" nominal_mv="1800" min_mv="1800" max_mv="1800" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vcc_1v8_s3" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vcc_1v8_s3" />
+      </branches>
+    </rail>
+    <rail id="vsys-3v3-exp" category="peripheral_switched" nominal_mv="3300" min_mv="3300" max_mv="3300" enable_gpio="&amp;gpio2 RK_PA7 GPIO_ACTIVE_HIGH" active_state="high" always_on="true" init_role="power_rail">
+      <shared_targets>
+        <ref_item ref="j3-40pin" />
+        <ref_item ref="j10-csi0" />
+        <ref_item ref="j6-csi1" />
+        <ref_item ref="j7-dsi" />
+      </shared_targets>
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;gpio_exp_3v3_en" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vsys_3v3_exp" />
+      </branches>
+    </rail>
+    <rail id="vcc3v3-pcie" category="peripheral_switched" nominal_mv="3300" min_mv="3300" max_mv="3300" enable_gpio="&amp;gpio0 RK_PB5 GPIO_ACTIVE_HIGH" active_state="high" always_on="true" init_role="power_rail">
+      <shared_targets>
+        <ref_item ref="j20-m2-nvme" />
+      </shared_targets>
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vcc3v3_pcie" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vcc3v3_pcie" />
+      </branches>
+    </rail>
+    <rail id="sdmmc-pwr" category="peripheral_switched" nominal_mv="3300" min_mv="3300" max_mv="3300" enable_gpio="&amp;gpio0 RK_PB6 GPIO_ACTIVE_HIGH" active_state="high" always_on="true" init_role="power_rail">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;sdmmc_pwr" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vcc3v3_sd_s0" />
+      </branches>
+    </rail>
+    <rail id="vccio-sd-s0" category="peripheral_switched" pmic_ref="occ-pmic-rk806" min_mv="1800" max_mv="3300" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vccio_sd_s0" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vccio_sd_s0" />
+      </branches>
+    </rail>
+    <rail id="vcc5v0-host" category="peripheral_switched" nominal_mv="5000" min_mv="5000" max_mv="5000" enable_gpio="&amp;gpio_xten 2 GPIO_ACTIVE_HIGH" active_state="high" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vcc5v0_host" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vcc5v0_host" />
+      </branches>
+    </rail>
+    <rail id="vcc5v0-otg" category="peripheral_switched" nominal_mv="5000" min_mv="5000" max_mv="5000" enable_gpio="&amp;gpio2 RK_PB6 GPIO_ACTIVE_HIGH" active_state="high">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vcc5v0_otg" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vcc5v0_otg" />
+      </branches>
+    </rail>
+    <rail id="vcc5v0-usb30-host" category="peripheral_switched" nominal_mv="5000" min_mv="5000" max_mv="5000" enable_gpio="&amp;gpio_xten 1 GPIO_ACTIVE_HIGH" active_state="high" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vcc5v0_usb30_host" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vcc5v0_usb30_host" />
+      </branches>
+    </rail>
+    <rail id="vcc5v0-sys-s5" category="peripheral_switched" nominal_mv="5000" min_mv="5000" max_mv="5000" always_on="true">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;vcc_sys" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;vcc5v0_device_s0" />
+      </branches>
+    </rail>
+  </power_rails>
+  <board_clocks>
+    <clock id="clk-cam-24m" kind="clock" freq_hz="24000000" init_role="clock_buffer">
+      <branches>
+        <branch name="vendor" state="disabled_by_default" dt_label="&amp;clk_cam_24m" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </clock>
+    <clock id="clk-cam-24m-1" kind="clock" freq_hz="24000000" init_role="clock_buffer">
+      <branches>
+        <branch name="vendor" state="disabled_by_default" dt_label="&amp;clk_cam_24m_1" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </clock>
+    <clock id="es8311-sound" kind="sound" freq_hz="12288000" init_role="other" controller_ref="sai1">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;es8311_sound" />
+        <branch name="edge" state="okay_by_default" dt_label="&amp;es8311_sound" />
+      </branches>
+    </clock>
+  </board_clocks>
+  <board_bridges>
+    <bridge id="bridge-mpcie-i2c" init_role="bus_buffer_mux" device="TI TCA9801" part_ref="tca9801" controller_ref="i2c4">
+      <branches>
+        <branch name="vendor" state="hardware_transparent" />
+        <branch name="edge" state="hardware_transparent" />
+      </branches>
+    </bridge>
+    <bridge id="bridge-usbhub-reset" init_role="reset_hog" device="GL852G USB 2.0 Hub Reset Hog" controller_ref="gpio0" gpio_or_control="GPIO0_C3">
+      <branches>
+        <branch name="vendor" state="okay_by_default" dt_label="&amp;usb_hub_reset_hog" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </bridge>
+  </board_bridges>
+  <conflict_groups>
+    <conflict_group id="cg-gpio3-b7" signal="GPIO3_B7">
+      <members>
+        <member connector_ref="j3-40pin" pin="27" signal="I2C4_SDA_M3_3V3" net="I2C4_SDA_M3_3V3" />
+        <member connector_ref="j21-mpcie" pin="32" signal="MINIPCIE_I2C_SDA" net="N41275569" />
+      </members>
+    </conflict_group>
+    <conflict_group id="cg-gpio3-c0" signal="GPIO3_C0">
+      <members>
+        <member connector_ref="j3-40pin" pin="28" signal="I2C4_SCL_M3_3V3" net="I2C4_SCL_M3_3V3" />
+        <member connector_ref="j21-mpcie" pin="30" signal="MINIPCIE_I2C_SCL" net="N41275562" />
+      </members>
+    </conflict_group>
+    <conflict_group id="cg-gpio3-d4" signal="GPIO3_D4">
+      <members>
+        <member connector_ref="j3-40pin" pin="23" signal="UART5_RX/SPI_CLK" net="UART5_RX/SPI_CLK" />
+        <member connector_ref="j21-mpcie" pin="45" signal="UART5_RX/SPI_CLK" net="N41275359" />
+      </members>
+    </conflict_group>
+    <conflict_group id="cg-gpio3-d5" signal="GPIO3_D5">
+      <members>
+        <member connector_ref="j3-40pin" pin="21" signal="UART5_TX/SPI_MISO" net="UART5_TX/SPI_MISO" />
+        <member connector_ref="j21-mpcie" pin="47" signal="UART5_TX/SPI_MISO" net="N41380382" />
+      </members>
+    </conflict_group>
+    <conflict_group id="cg-gpio3-d6" signal="GPIO3_D6">
+      <members>
+        <member connector_ref="j3-40pin" pin="19" signal="UART5_CTSN/SPI_MOSI" net="UART5_CTSN/SPI_MOSI" />
+        <member connector_ref="j21-mpcie" pin="49" signal="UART5_CTSN/SPI_MOSI" net="N41380436" />
+      </members>
+    </conflict_group>
+    <conflict_group id="cg-gpio3-d7" signal="GPIO3_D7">
+      <members>
+        <member connector_ref="j3-40pin" pin="24" signal="UART5_RTSN/SPI_CSN1" net="UART5_RTSN/SPI_CSN1" />
+        <member connector_ref="j21-mpcie" pin="51" signal="UART5_RTSN/SPI_CSN1" net="N41380462" />
+      </members>
+    </conflict_group>
+  </conflict_groups>
+  <system_traits>
+    <boot_soc>rk3576</boot_soc>
+    <boardfamily>rk35xx</boardfamily>
+    <identity_eeprom present="true" i2c_controller_ref="i2c4" address="0x57" board_code="00A0" magic_hex="726b3335787830304130" />
+    <hw_id method="saradc" channel_or_gpios="SARADC_VIN2 (ch2)" />
+    <boot_media_topology spi_nor_present="true">
+      <uboot_env_location>
+        <branch name="vendor" value="not_configured" />
+        <branch name="edge" value="SPI-NOR (/dev/mtd0 offset 0xc00000, size 0x20000)" />
+      </uboot_env_location>
+      <boot_order>
+        <branch name="vendor">
+          <item>sd</item>
+          <item>nvme</item>
+          <item>usb</item>
+          <item>pxe</item>
+          <item>dhcp</item>
+        </branch>
+        <branch name="edge">
+          <item>mmc0</item>
+          <item>nvme</item>
+          <item>usb</item>
+          <item>pxe</item>
+          <item>dhcp</item>
+        </branch>
+      </boot_order>
+      <storage_controllers>
+        <item>SD (sdmmc0)</item>
+        <item>SPI-NOR (fspi0)</item>
+        <item>NVMe (pcie0 M.2 Key M)</item>
+      </storage_controllers>
+    </boot_media_topology>
+    <watchdog topology="soc_internal" device="rockchip,rk3576-wdt" mmio="2ace0000" reset_persists_across_reboot="false">
+      <branches>
+        <branch name="vendor" state="disabled_by_default" dt_label="&amp;wdt" />
+        <branch name="edge" state="absent" />
+      </branches>
+    </watchdog>
+    <power_and_suspend default_allow_suspend="false">
+      <switched_rail_refs>
+        <ref_item ref="sdmmc-pwr" />
+        <ref_item ref="vcc-1v8-s3" />
+        <ref_item ref="vcc-3v3-s0" />
+        <ref_item ref="vcc-3v3-s3" />
+        <ref_item ref="vcc-sys" />
+        <ref_item ref="vcc3v3-pcie" />
+        <ref_item ref="vcc5v0-host" />
+        <ref_item ref="vcc5v0-otg" />
+        <ref_item ref="vcc5v0-sys-s5" />
+        <ref_item ref="vcc5v0-usb30-host" />
+        <ref_item ref="vccio-sd-s0" />
+        <ref_item ref="vsys-3v3-exp" />
+      </switched_rail_refs>
+    </power_and_suspend>
+    <recovery_controls maskrom_trigger="Hold Recovery key (SARADC_VIN1) while powering on or short MASKROM pads" recovery_trigger="Hold Recovery key (SARADC_VIN1) during boot for Loader/DFU mode" reset_trigger="On-board Reset button" />
+    <dkms_packages>
+      <item>aic8800-sdio-dkms (via radxa-aic8800 extension)</item>
+      <item>camera-engine-rkaiq-rk3576</item>
+      <item>usbdevice-gadget-rk</item>
+      <item>fcs960k-aic-bluez</item>
+    </dkms_packages>
+  </system_traits>
+</board>

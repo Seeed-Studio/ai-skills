@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<part id="txs0108e" schema_version="2.0.0" part_number="TXS0108ERGYR" part_kind="level_shifter">
+  <datasheet pdf_file="txs0108e.pdf" title="TXS0108E 8-Bit Bi-Directional, Level-Shifting, Voltage Translator for Open-Drain and Push-Pull Applications"/>
+  <electrical_limits vcca_min_mv="1400" vcca_max_mv="3600" vccb_min_mv="1650" vccb_max_mv="5500" operating_vcca_mv="1800" operating_vccb_mv="3300" max_push_pull_kbps="70000" max_open_drain_kbps="1200" direction="auto_bidir">
+    <operating_points>
+      <operating_point vcca_mv="1800" vccb_mv="3300" max_push_pull_kbps="70000" max_open_drain_kbps="800"/>
+      <operating_point vcca_mv="1800" vccb_mv="5000" max_push_pull_kbps="70000" max_open_drain_kbps="1000"/>
+      <operating_point vcca_mv="3300" vccb_mv="5000" max_push_pull_kbps="110000" max_open_drain_kbps="1200"/>
+    </operating_points>
+    <citations>
+      <citation attribute="vcca_min_mv" pdf_file="txs0108e.pdf" page="1">
+        <quote>1.4V to 3.6V on A port and 1.65V to 5.5V on B port</quote>
+      </citation>
+      <citation attribute="vcca_max_mv" pdf_file="txs0108e.pdf" page="1">
+        <quote>1.4V to 3.6V on A port and 1.65V to 5.5V on B port</quote>
+      </citation>
+      <citation attribute="vccb_min_mv" pdf_file="txs0108e.pdf" page="1">
+        <quote>1.4V to 3.6V on A port and 1.65V to 5.5V on B port</quote>
+      </citation>
+      <citation attribute="vccb_max_mv" pdf_file="txs0108e.pdf" page="1">
+        <quote>1.4V to 3.6V on A port and 1.65V to 5.5V on B port</quote>
+      </citation>
+      <citation attribute="max_open_drain_kbps" pdf_file="txs0108e.pdf" page="1">
+        <quote>110Mbps (push pull)
+–
+1.2Mbps (open drain)</quote>
+      </citation>
+      <citation attribute="max_push_pull_kbps" pdf_file="txs0108e.pdf" page="8">
+        <quote>5.7 Timing Requirements: VCCA = 1.8V ± 0.15V
+over recommended operating free-air temperature range, VCCA = 1.8V ± 0.15V (unless otherwise noted)
+VCC B = 1.8V
+± 0.15V
+VCC B = 2.5V
+± 0.2V
+VCC B= 3.3V
+± 0.3V
+VCC B= 5V
+± 0.5V
+UNIT
+MIN
+MAX
+MIN
+MAX
+MIN
+MAX
+MIN
+MAX
+Data rate
+Push-pull
+45
+65
+70
+70
+Mbps
+Open-drain
+0.8
+0.8
+0.8
+1</quote>
+      </citation>
+    </citations>
+  </electrical_limits>
+  <pin_pairs>
+    <pin_pair side_a="A1" side_b="B1" direction="auto_bidir" vcc_a_pin="VCCA" vcc_b_pin="VCCB"/>
+    <pin_pair side_a="A2" side_b="B2" direction="auto_bidir" vcc_a_pin="VCCA" vcc_b_pin="VCCB"/>
+    <pin_pair side_a="A3" side_b="B3" direction="auto_bidir" vcc_a_pin="VCCA" vcc_b_pin="VCCB"/>
+    <pin_pair side_a="A4" side_b="B4" direction="auto_bidir" vcc_a_pin="VCCA" vcc_b_pin="VCCB"/>
+    <pin_pair side_a="A5" side_b="B5" direction="auto_bidir" vcc_a_pin="VCCA" vcc_b_pin="VCCB"/>
+    <pin_pair side_a="A6" side_b="B6" direction="auto_bidir" vcc_a_pin="VCCA" vcc_b_pin="VCCB"/>
+    <pin_pair side_a="A7" side_b="B7" direction="auto_bidir" vcc_a_pin="VCCA" vcc_b_pin="VCCB"/>
+    <pin_pair side_a="A8" side_b="B8" direction="auto_bidir" vcc_a_pin="VCCA" vcc_b_pin="VCCB"/>
+  </pin_pairs>
+</part>

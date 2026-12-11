@@ -2,106 +2,227 @@
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
            elementFormDefault="qualified">
 
-  <xs:include schemaLocation="common-types.xsd"/>
-
-  <xs:simpleType name="HwIdMethodType">
-    <xs:restriction base="xs:string">
-      <xs:enumeration value="none"/>
-      <xs:enumeration value="saradc"/>
-      <xs:enumeration value="gpio_strap"/>
-    </xs:restriction>
-  </xs:simpleType>
-
-  <xs:simpleType name="WatchdogTopologyType">
-    <xs:restriction base="xs:string">
-      <xs:enumeration value="soc_internal"/>
-      <xs:enumeration value="external_i2c_rtc_wdt"/>
-      <xs:enumeration value="external_gpio_wdt"/>
-      <xs:enumeration value="external_i2c_pcf8563t"/>
-    </xs:restriction>
-  </xs:simpleType>
-
-  <xs:simpleType name="InitRoleType">
-    <xs:restriction base="xs:string">
-      <xs:enumeration value="power_rail"/>
-      <xs:enumeration value="io_expander"/>
-      <xs:enumeration value="bus_buffer_mux"/>
-      <xs:enumeration value="level_shifter"/>
-      <xs:enumeration value="reset_hog"/>
-      <xs:enumeration value="typec_pd_mux"/>
-      <xs:enumeration value="clock_buffer"/>
-      <xs:enumeration value="power_sequence"/>
-      <xs:enumeration value="phy_reset"/>
-      <xs:enumeration value="other"/>
-    </xs:restriction>
-  </xs:simpleType>
-
-  <xs:simpleType name="SlotStatusType">
-    <xs:restriction base="xs:string">
-      <xs:enumeration value="occupied"/>
-      <xs:enumeration value="free"/>
-      <xs:enumeration value="shared"/>
-    </xs:restriction>
-  </xs:simpleType>
-
-  <xs:simpleType name="PowerRailCategoryType">
-    <xs:restriction base="xs:string">
-      <xs:enumeration value="dvfs"/>
-      <xs:enumeration value="peripheral_switched"/>
-    </xs:restriction>
-  </xs:simpleType>
-
-  <xs:simpleType name="BoardClockKindType">
-    <xs:restriction base="xs:string">
-      <xs:enumeration value="clock"/>
-      <xs:enumeration value="sound"/>
-      <xs:enumeration value="other"/>
-    </xs:restriction>
-  </xs:simpleType>
-
-  <xs:simpleType name="ControlKindType">
-    <xs:restriction base="xs:string">
-      <xs:enumeration value="led"/>
-      <xs:enumeration value="key"/>
-      <xs:enumeration value="dip_switch"/>
-      <xs:enumeration value="fan"/>
-      <xs:enumeration value="other"/>
-    </xs:restriction>
-  </xs:simpleType>
+  <xs:include schemaLocation="common.xsd"/>
 
   <xs:element name="board">
     <xs:complexType>
       <xs:sequence>
-        <xs:element name="sources" type="SourcesType" minOccurs="0"/>
-        <xs:element name="scope" type="ScopeType" minOccurs="0"/>
-        <xs:element name="depends_on" type="DependsOnType" minOccurs="0"/>
-        <xs:element name="identity">
+        <xs:element name="sources" type="SourcesType"/>
+        <xs:element name="aliases" minOccurs="0">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="commercial_name" type="NonEmptyStringType"/>
-              <xs:element name="vendor" type="KebabIdType"/>
-              <xs:element name="soc_ref" type="KebabIdType"/>
-              <xs:element name="aliases" minOccurs="0">
+              <xs:element name="alias" type="NonEmptyStringType" minOccurs="1" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="branches">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="branch" minOccurs="1" maxOccurs="2">
                 <xs:complexType>
                   <xs:sequence>
-                    <xs:element name="alias" type="NonEmptyStringType" minOccurs="0" maxOccurs="unbounded"/>
-                  </xs:sequence>
-                </xs:complexType>
-              </xs:element>
-              <xs:element name="differentiator" type="NonEmptyStringType" minOccurs="0"/>
-              <xs:element name="not_applicable_to" minOccurs="0">
-                <xs:complexType>
-                  <xs:sequence>
-                    <xs:element name="board" minOccurs="1" maxOccurs="unbounded">
+                    <xs:element name="overlay_prefixes">
                       <xs:complexType>
-                        <xs:simpleContent>
-                          <xs:extension base="NonEmptyStringType">
-                            <xs:attribute name="reason" type="xs:string" use="optional"/>
-                          </xs:extension>
-                        </xs:simpleContent>
+                        <xs:sequence>
+                          <xs:element name="prefix" type="NonEmptyStringType" minOccurs="0" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="default_overlays">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="overlay_name" type="NonEmptyStringType" minOccurs="0" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="boot_order" type="StringListType"/>
+                    <xs:element name="available_overlays">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="overlay" minOccurs="0" maxOccurs="unbounded">
+                            <xs:complexType>
+                              <xs:sequence>
+                                <xs:element name="target_connectors">
+                                  <xs:complexType>
+                                    <xs:sequence>
+                                      <xs:element name="connector_ref" type="RefItemType" minOccurs="0" maxOccurs="unbounded"/>
+                                    </xs:sequence>
+                                  </xs:complexType>
+                                </xs:element>
+                                <xs:element name="interfaces" type="InterfaceListType"/>
+                                <xs:element name="target_labels" minOccurs="0">
+                                  <xs:complexType>
+                                    <xs:sequence>
+                                      <xs:element name="label" type="NonEmptyStringType" minOccurs="0" maxOccurs="unbounded"/>
+                                    </xs:sequence>
+                                  </xs:complexType>
+                                </xs:element>
+                              </xs:sequence>
+                              <xs:attribute name="name" type="NonEmptyStringType" use="required"/>
+                              <xs:attribute name="short_name" type="NonEmptyStringType" use="required"/>
+                              <xs:attribute name="dt_source" type="NonEmptyStringType" use="required"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
                       </xs:complexType>
                     </xs:element>
                   </xs:sequence>
+                  <xs:attribute name="name" type="BranchNameType" use="required"/>
+                  <xs:attribute name="kernel_series" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="fdt_file" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="root_compatible" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="boot_overlay_delivery" type="BootOverlayDeliveryType" use="required"/>
+                  <xs:attribute name="builtin_overlay_dir" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="user_overlay_dir" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="env_file" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="builtin_env_key" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="user_env_key" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="builtin_prefix_rule" type="BuiltinPrefixRuleType" use="required"/>
+                  <xs:attribute name="helper_cmd" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="requires_headers_for_includes" type="xs:boolean" use="required"/>
+                  <xs:attribute name="uboot_env_location" type="NonEmptyStringType" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="connectors">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="connector" minOccurs="1" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="interfaces" type="InterfaceListType"/>
+                    <xs:element name="prerequisite_refs" type="RefListType" minOccurs="0"/>
+                    <xs:element name="power_rail_refs" type="RefListType" minOccurs="0"/>
+                    <xs:element name="pipeline_refs" type="PipelineRefListType" minOccurs="0"/>
+                    <xs:element name="controller_refs" type="ControllerRefListType" minOccurs="0"/>
+                    <xs:element name="fpc_meta" minOccurs="0">
+                      <xs:complexType>
+                        <xs:attribute name="lanes" type="NonEmptyStringType" use="optional"/>
+                        <xs:attribute name="i2c_controller_ref" type="KebabIdType" use="optional"/>
+                        <xs:attribute name="clock_ref" type="KebabIdType" use="optional"/>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="slot_meta" minOccurs="0">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="bus" minOccurs="0" maxOccurs="unbounded">
+                            <xs:complexType>
+                              <xs:attribute name="interface" type="InterfaceType" use="required"/>
+                              <xs:attribute name="controller_ref" type="KebabIdType" use="required"/>
+                              <xs:attribute name="lanes" type="NonEmptyStringType" use="optional"/>
+                              <xs:attribute name="clock_ref" type="KebabIdType" use="optional"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="dip_switches" minOccurs="0">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="switch" minOccurs="1" maxOccurs="unbounded">
+                            <xs:complexType>
+                              <xs:attribute name="ref" type="NonEmptyStringType" use="required"/>
+                              <xs:attribute name="state" type="NonEmptyStringType" use="required"/>
+                              <xs:attribute name="effect" type="NonEmptyStringType" use="required"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="control_signals" type="ControlSignalsType" minOccurs="0"/>
+                    <xs:element name="pins" minOccurs="0">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="pin" minOccurs="1" maxOccurs="unbounded">
+                            <xs:complexType>
+                              <xs:sequence>
+                                <xs:element name="part_refs" minOccurs="0">
+                                  <xs:complexType>
+                                    <xs:sequence>
+                                      <xs:element name="part_ref_item" minOccurs="1" maxOccurs="unbounded">
+                                        <xs:complexType>
+                                          <xs:attribute name="ref" type="KebabIdType" use="required"/>
+                                          <xs:attribute name="ic_ref" type="NonEmptyStringType" use="optional"/>
+                                        </xs:complexType>
+                                      </xs:element>
+                                    </xs:sequence>
+                                  </xs:complexType>
+                                </xs:element>
+                                <xs:element name="conflict_group_refs" type="RefListType" minOccurs="0"/>
+                              </xs:sequence>
+                              <xs:attribute name="number" type="PositiveIntType" use="required"/>
+                              <xs:attribute name="name" type="NonEmptyStringType" use="required"/>
+                              <xs:attribute name="net" type="NonEmptyStringType" use="optional"/>
+                              <xs:attribute name="default_state" type="PinDefaultStateType" use="required"/>
+                              <xs:attribute name="endpoint_kind" type="EndpointKindType" use="required"/>
+                              <xs:attribute name="soc_pad" type="SocPadNameType" use="optional"/>
+                              <xs:attribute name="expander_ref" type="KebabIdType" use="optional"/>
+                              <xs:attribute name="expander_line" type="NonEmptyStringType" use="optional"/>
+                              <xs:attribute name="voltage_mv" type="VoltageMvType" use="optional"/>
+                              <xs:attribute name="isolator_ref" type="NonEmptyStringType" use="optional"/>
+                              <xs:attribute name="isolator_kind" type="IsolatorKindType" use="optional"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="id" type="KebabIdType" use="required"/>
+                  <xs:attribute name="class" type="ConnectorClassType" use="required"/>
+                  <xs:attribute name="label" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="silkscreen" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="pin_count" type="PositiveIntType" use="optional"/>
+                  <xs:attribute name="pitch_mm" type="NonEmptyStringType" use="optional"/>
+                  <xs:attribute name="nominal_mv" type="VoltageMvType" use="optional"/>
+                  <xs:attribute name="sim_slot" type="xs:boolean" use="optional"/>
+                  <xs:attribute name="form_factor" type="NonEmptyStringType" use="optional"/>
+                  <xs:attribute name="max_capability" type="NonEmptyStringType" use="optional"/>
+                  <xs:attribute name="shared_with" type="NonEmptyStringType" use="optional"/>
+                  <xs:attribute name="default_pinctrl" type="NonEmptyStringType" use="optional"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="internal_modules">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="module" minOccurs="1" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="branches">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="branch" minOccurs="1" maxOccurs="2">
+                            <xs:complexType>
+                              <xs:attribute name="name" type="BranchNameType" use="required"/>
+                              <xs:attribute name="state" type="DtbInitStateType" use="required"/>
+                              <xs:attribute name="dt_label" type="DtLabelType" use="optional"/>
+                              <xs:attribute name="compatible" type="NonEmptyStringType" use="optional"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="supply_rail_refs" minOccurs="0">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="rail_ref_item" minOccurs="0" maxOccurs="unbounded">
+                            <xs:complexType>
+                              <xs:attribute name="ref" type="KebabIdType" use="required"/>
+                              <xs:attribute name="supply_name" type="NonEmptyStringType" use="required"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="sources" type="SourcesType" minOccurs="0"/>
+                  </xs:sequence>
+                  <xs:attribute name="id" type="KebabIdType" use="required"/>
+                  <xs:attribute name="soc_module_ref" type="KebabIdType" use="required"/>
+                  <xs:attribute name="interface" type="InterfaceType" use="required"/>
                 </xs:complexType>
               </xs:element>
             </xs:sequence>
@@ -112,23 +233,30 @@
             <xs:sequence>
               <xs:element name="item" minOccurs="0" maxOccurs="unbounded">
                 <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="depends_on_refs" type="RefListType" minOccurs="0"/>
+                    <xs:element name="branches" minOccurs="0">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="branch" minOccurs="1" maxOccurs="2">
+                            <xs:complexType>
+                              <xs:attribute name="name" type="BranchNameType" use="required"/>
+                              <xs:attribute name="state" type="DtbInitStateType" use="required"/>
+                              <xs:attribute name="dt_label" type="DtLabelType" use="optional"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
                   <xs:attribute name="id" type="KebabIdType" use="required"/>
-                  <xs:attribute name="controller_ref" type="KebabIdType" use="optional"/>
+                  <xs:attribute name="controller_ref" type="KebabIdType" use="required"/>
                   <xs:attribute name="interface" type="InterfaceType" use="required"/>
-                  <xs:attribute name="address" type="xs:string" use="optional"/>
+                  <xs:attribute name="address" type="NonEmptyStringType" use="optional"/>
                   <xs:attribute name="device" type="NonEmptyStringType" use="required"/>
-                  <xs:attribute name="reason" type="NonEmptyStringType" use="required"/>
-                  <xs:attribute name="dt_label" type="xs:string" use="optional"/>
-                  <xs:attribute name="dt_label_edge" type="xs:string" use="optional"/>
-                  <xs:attribute name="dt_label_overrides" type="DtLabelOverridesAttrType" use="optional"/>
-                  <xs:attribute name="init_role" type="InitRoleType" use="optional"/>
+                  <xs:attribute name="init_role" type="InitRoleType" use="required"/>
                   <xs:attribute name="power_rail_ref" type="KebabIdType" use="optional"/>
-                  <xs:attribute name="depends_on_refs" type="KebabIdListType" use="optional"/>
-                  <xs:attribute name="required_configs" type="xs:string" use="optional"/>
-                  <xs:attribute name="hardware_condition" type="xs:string" use="optional"/>
-                  <xs:attribute name="dtb_state" type="DtbStateAttrType" use="optional"/>
-                  <xs:attribute name="gpio_or_control" type="xs:string" use="optional"/>
-                  <xs:attribute name="notes" type="xs:string" use="optional"/>
+                  <xs:attribute name="gpio_or_control" type="NonEmptyStringType" use="optional"/>
                 </xs:complexType>
               </xs:element>
             </xs:sequence>
@@ -139,13 +267,27 @@
             <xs:sequence>
               <xs:element name="control" minOccurs="0" maxOccurs="unbounded">
                 <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="branches" minOccurs="0">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="branch" minOccurs="1" maxOccurs="2">
+                            <xs:complexType>
+                              <xs:attribute name="name" type="BranchNameType" use="required"/>
+                              <xs:attribute name="state" type="DtbInitStateType" use="required"/>
+                              <xs:attribute name="dt_label" type="DtLabelType" use="optional"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
                   <xs:attribute name="id" type="KebabIdType" use="required"/>
                   <xs:attribute name="kind" type="ControlKindType" use="required"/>
                   <xs:attribute name="label" type="NonEmptyStringType" use="required"/>
                   <xs:attribute name="controller_ref" type="KebabIdType" use="optional"/>
-                  <xs:attribute name="gpio_or_node" type="xs:string" use="optional"/>
-                  <xs:attribute name="active_state" type="xs:string" use="optional"/>
-                  <xs:attribute name="notes" type="xs:string" use="optional"/>
+                  <xs:attribute name="gpio_or_node" type="NonEmptyStringType" use="optional"/>
+                  <xs:attribute name="active_state" type="NonEmptyStringType" use="optional"/>
                 </xs:complexType>
               </xs:element>
             </xs:sequence>
@@ -158,42 +300,51 @@
                 <xs:complexType>
                   <xs:attribute name="pool" type="NonEmptyStringType" use="required"/>
                   <xs:attribute name="slot" type="NonEmptyStringType" use="required"/>
-                  <xs:attribute name="owner_connector_ref" type="KebabIdType" use="optional"/>
-                  <xs:attribute name="owner_dt_label" type="xs:string" use="optional"/>
+                  <xs:attribute name="owner_target_ref" type="KebabIdType" use="optional"/>
+                  <xs:attribute name="owner_dt_label" type="DtLabelType" use="optional"/>
                   <xs:attribute name="status" type="SlotStatusType" use="required"/>
-                  <xs:attribute name="notes" type="xs:string" use="optional"/>
                 </xs:complexType>
               </xs:element>
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="power_rails" minOccurs="0">
+        <xs:element name="power_rails">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="rail" minOccurs="0" maxOccurs="unbounded">
+              <xs:element name="rail" minOccurs="1" maxOccurs="unbounded">
                 <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="depends_on_refs" type="RefListType" minOccurs="0"/>
+                    <xs:element name="shared_targets" type="RefListType" minOccurs="0"/>
+                    <xs:element name="branches" minOccurs="0">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="branch" minOccurs="1" maxOccurs="2">
+                            <xs:complexType>
+                              <xs:attribute name="name" type="BranchNameType" use="required"/>
+                              <xs:attribute name="state" type="DtbInitStateType" use="required"/>
+                              <xs:attribute name="dt_label" type="DtLabelType" use="optional"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="sources" type="SourcesType" minOccurs="0"/>
+                  </xs:sequence>
                   <xs:attribute name="id" type="KebabIdType" use="required"/>
                   <xs:attribute name="category" type="PowerRailCategoryType" use="required"/>
-                  <xs:attribute name="dt_label" type="xs:string" use="optional"/>
-                  <xs:attribute name="dt_label_edge" type="xs:string" use="optional"/>
-                  <xs:attribute name="dt_label_overrides" type="DtLabelOverridesAttrType" use="optional"/>
-                  <xs:attribute name="domain" type="xs:string" use="optional"/>
+                  <xs:attribute name="domain" type="NonEmptyStringType" use="optional"/>
                   <xs:attribute name="pmic_ref" type="KebabIdType" use="optional"/>
-                  <xs:attribute name="voltage" type="xs:string" use="optional"/>
-                  <xs:attribute name="voltage_range_mv" type="xs:string" use="optional"/>
-                  <xs:attribute name="enable_gpio" type="xs:string" use="optional"/>
-                  <xs:attribute name="active_state" type="xs:string" use="optional"/>
-                  <xs:attribute name="suspend_policy" type="xs:string" use="optional"/>
-                  <xs:attribute name="shared_connectors" type="xs:string" use="optional"/>
+                  <xs:attribute name="nominal_mv" type="VoltageMvType" use="optional"/>
+                  <xs:attribute name="min_mv" type="VoltageMvType" use="optional"/>
+                  <xs:attribute name="max_mv" type="VoltageMvType" use="optional"/>
+                  <xs:attribute name="enable_gpio" type="NonEmptyStringType" use="optional"/>
+                  <xs:attribute name="active_state" type="ControlActiveStateType" use="optional"/>
+                  <xs:attribute name="always_on" type="xs:boolean" use="optional"/>
+                  <xs:attribute name="suspend_policy" type="NonEmptyStringType" use="optional"/>
                   <xs:attribute name="init_role" type="InitRoleType" use="optional"/>
                   <xs:attribute name="controller_ref" type="KebabIdType" use="optional"/>
                   <xs:attribute name="power_rail_ref" type="KebabIdType" use="optional"/>
-                  <xs:attribute name="depends_on_refs" type="KebabIdListType" use="optional"/>
-                  <xs:attribute name="required_configs" type="xs:string" use="optional"/>
-                  <xs:attribute name="hardware_condition" type="xs:string" use="optional"/>
-                  <xs:attribute name="dtb_state" type="DtbStateAttrType" use="optional"/>
-                  <xs:attribute name="gpio_or_control" type="xs:string" use="optional"/>
-                  <xs:attribute name="notes" type="xs:string" use="optional"/>
                 </xs:complexType>
               </xs:element>
             </xs:sequence>
@@ -204,21 +355,29 @@
             <xs:sequence>
               <xs:element name="clock" minOccurs="0" maxOccurs="unbounded">
                 <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="depends_on_refs" type="RefListType" minOccurs="0"/>
+                    <xs:element name="branches" minOccurs="0">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="branch" minOccurs="1" maxOccurs="2">
+                            <xs:complexType>
+                              <xs:attribute name="name" type="BranchNameType" use="required"/>
+                              <xs:attribute name="state" type="DtbInitStateType" use="required"/>
+                              <xs:attribute name="dt_label" type="DtLabelType" use="optional"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
                   <xs:attribute name="id" type="KebabIdType" use="required"/>
                   <xs:attribute name="kind" type="BoardClockKindType" use="required"/>
-                  <xs:attribute name="dt_label" type="xs:string" use="optional"/>
-                  <xs:attribute name="dt_label_edge" type="xs:string" use="optional"/>
-                  <xs:attribute name="dt_label_overrides" type="DtLabelOverridesAttrType" use="optional"/>
-                  <xs:attribute name="freq_hz" type="xs:string" use="optional"/>
+                  <xs:attribute name="freq_hz" type="FreqHzType" use="required"/>
                   <xs:attribute name="init_role" type="InitRoleType" use="optional"/>
                   <xs:attribute name="controller_ref" type="KebabIdType" use="optional"/>
                   <xs:attribute name="power_rail_ref" type="KebabIdType" use="optional"/>
-                  <xs:attribute name="depends_on_refs" type="KebabIdListType" use="optional"/>
-                  <xs:attribute name="required_configs" type="xs:string" use="optional"/>
-                  <xs:attribute name="hardware_condition" type="xs:string" use="optional"/>
-                  <xs:attribute name="dtb_state" type="DtbStateAttrType" use="optional"/>
-                  <xs:attribute name="gpio_or_control" type="xs:string" use="optional"/>
-                  <xs:attribute name="notes" type="xs:string" use="optional"/>
+                  <xs:attribute name="gpio_or_control" type="NonEmptyStringType" use="optional"/>
                 </xs:complexType>
               </xs:element>
             </xs:sequence>
@@ -229,20 +388,59 @@
             <xs:sequence>
               <xs:element name="bridge" minOccurs="0" maxOccurs="unbounded">
                 <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="depends_on_refs" type="RefListType" minOccurs="0"/>
+                    <xs:element name="branches" minOccurs="0">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="branch" minOccurs="1" maxOccurs="2">
+                            <xs:complexType>
+                              <xs:attribute name="name" type="BranchNameType" use="required"/>
+                              <xs:attribute name="state" type="DtbInitStateType" use="required"/>
+                              <xs:attribute name="dt_label" type="DtLabelType" use="optional"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
                   <xs:attribute name="id" type="KebabIdType" use="required"/>
                   <xs:attribute name="init_role" type="InitRoleType" use="required"/>
                   <xs:attribute name="device" type="NonEmptyStringType" use="required"/>
+                  <xs:attribute name="part_ref" type="KebabIdType" use="optional"/>
                   <xs:attribute name="controller_ref" type="KebabIdType" use="optional"/>
-                  <xs:attribute name="dt_label" type="xs:string" use="optional"/>
-                  <xs:attribute name="dt_label_edge" type="xs:string" use="optional"/>
-                  <xs:attribute name="dt_label_overrides" type="DtLabelOverridesAttrType" use="optional"/>
                   <xs:attribute name="power_rail_ref" type="KebabIdType" use="optional"/>
-                  <xs:attribute name="depends_on_refs" type="KebabIdListType" use="optional"/>
-                  <xs:attribute name="required_configs" type="xs:string" use="optional"/>
-                  <xs:attribute name="hardware_condition" type="xs:string" use="optional"/>
-                  <xs:attribute name="dtb_state" type="DtbStateAttrType" use="optional"/>
-                  <xs:attribute name="gpio_or_control" type="xs:string" use="optional"/>
-                  <xs:attribute name="notes" type="xs:string" use="optional"/>
+                  <xs:attribute name="hardware_condition" type="NonEmptyStringType" use="optional"/>
+                  <xs:attribute name="gpio_or_control" type="NonEmptyStringType" use="optional"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="conflict_groups" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="conflict_group" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="members">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="member" minOccurs="1" maxOccurs="unbounded">
+                            <xs:complexType>
+                              <xs:attribute name="connector_ref" type="KebabIdType" use="required"/>
+                              <xs:attribute name="pin" type="PositiveIntType" use="optional"/>
+                              <xs:attribute name="signal" type="NonEmptyStringType" use="optional"/>
+                              <xs:attribute name="net" type="NonEmptyStringType" use="optional"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="id" type="KebabIdType" use="required"/>
+                  <xs:attribute name="net" type="NonEmptyStringType" use="optional"/>
+                  <xs:attribute name="signal" type="NonEmptyStringType" use="optional"/>
                 </xs:complexType>
               </xs:element>
             </xs:sequence>
@@ -256,55 +454,80 @@
               <xs:element name="identity_eeprom">
                 <xs:complexType>
                   <xs:attribute name="present" type="xs:boolean" use="required"/>
-                  <xs:attribute name="i2c_controller" type="xs:string" use="optional"/>
-                  <xs:attribute name="bus_hint" type="xs:integer" use="optional"/>
-                  <xs:attribute name="address" type="xs:string" use="optional"/>
-                  <xs:attribute name="magic_hex" type="xs:string" use="optional"/>
-                  <xs:attribute name="board_code" type="xs:string" use="optional"/>
+                  <xs:attribute name="i2c_controller_ref" type="KebabIdType" use="optional"/>
+                  <xs:attribute name="address" type="NonEmptyStringType" use="optional"/>
+                  <xs:attribute name="magic_hex" type="HexStringType" use="optional"/>
+                  <xs:attribute name="board_code" type="NonEmptyStringType" use="optional"/>
                 </xs:complexType>
               </xs:element>
               <xs:element name="hw_id">
                 <xs:complexType>
                   <xs:attribute name="method" type="HwIdMethodType" use="required"/>
-                  <xs:attribute name="channel_or_gpios" type="xs:string" use="optional"/>
+                  <xs:attribute name="channel_or_gpios" type="NonEmptyStringType" use="optional"/>
                 </xs:complexType>
               </xs:element>
               <xs:element name="boot_media_topology">
                 <xs:complexType>
                   <xs:sequence>
-                    <xs:element name="boot_order_vendor" type="StringListType"/>
-                    <xs:element name="boot_order_edge" type="StringListType"/>
+                    <xs:element name="uboot_env_location">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="branch" minOccurs="1" maxOccurs="2">
+                            <xs:complexType>
+                              <xs:attribute name="name" type="BranchNameType" use="required"/>
+                              <xs:attribute name="value" type="NonEmptyStringType" use="required"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="boot_order">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="branch" minOccurs="1" maxOccurs="2">
+                            <xs:complexType>
+                              <xs:sequence>
+                                <xs:element name="item" type="NonEmptyStringType" minOccurs="0" maxOccurs="unbounded"/>
+                              </xs:sequence>
+                              <xs:attribute name="name" type="BranchNameType" use="required"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
                     <xs:element name="storage_controllers" type="StringListType"/>
                   </xs:sequence>
                   <xs:attribute name="spi_nor_present" type="xs:boolean" use="required"/>
-                  <xs:attribute name="uboot_env_location" type="NonEmptyStringType" use="required"/>
-                </xs:complexType>
-              </xs:element>
-              <xs:element name="dtb_and_overlays">
-                <xs:complexType>
-                  <xs:sequence>
-                    <xs:element name="default_overlays_vendor" type="StringListType"/>
-                  </xs:sequence>
-                  <xs:attribute name="vendor_fdt" type="NonEmptyStringType" use="required"/>
-                  <xs:attribute name="edge_fdt" type="NonEmptyStringType" use="required"/>
-                  <xs:attribute name="overlay_prefix" type="NonEmptyStringType" use="required"/>
                 </xs:complexType>
               </xs:element>
               <xs:element name="watchdog">
                 <xs:complexType>
                   <xs:sequence>
-                    <xs:element name="required_systemd_knobs" type="StringListType"/>
+                    <xs:element name="branches" minOccurs="0">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="branch" minOccurs="1" maxOccurs="2">
+                            <xs:complexType>
+                              <xs:attribute name="name" type="BranchNameType" use="required"/>
+                              <xs:attribute name="state" type="DtbInitStateType" use="required"/>
+                              <xs:attribute name="dt_label" type="DtLabelType" use="optional"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
                   </xs:sequence>
                   <xs:attribute name="topology" type="WatchdogTopologyType" use="required"/>
-                  <xs:attribute name="device" type="xs:string" use="optional"/>
+                  <xs:attribute name="device" type="NonEmptyStringType" use="optional"/>
+                  <xs:attribute name="mmio" type="NonEmptyStringType" use="optional"/>
                   <xs:attribute name="reset_persists_across_reboot" type="xs:boolean" use="required"/>
-                  <xs:attribute name="i2c_bus_and_addr" type="xs:string" use="optional"/>
+                  <xs:attribute name="i2c_bus_and_addr" type="NonEmptyStringType" use="optional"/>
                 </xs:complexType>
               </xs:element>
               <xs:element name="power_and_suspend">
                 <xs:complexType>
                   <xs:sequence>
-                    <xs:element name="switched_peripheral_rails" type="StringListType"/>
+                    <xs:element name="switched_rail_refs" type="RefListType"/>
                   </xs:sequence>
                   <xs:attribute name="default_allow_suspend" type="xs:boolean" use="required"/>
                 </xs:complexType>
@@ -313,23 +536,20 @@
                 <xs:complexType>
                   <xs:attribute name="maskrom_trigger" type="NonEmptyStringType" use="required"/>
                   <xs:attribute name="recovery_trigger" type="NonEmptyStringType" use="required"/>
-                  <xs:attribute name="reset_trigger" type="xs:string" use="optional"/>
+                  <xs:attribute name="reset_trigger" type="NonEmptyStringType" use="optional"/>
                 </xs:complexType>
               </xs:element>
-              <xs:element name="dkms_requirements">
-                <xs:complexType>
-                  <xs:sequence>
-                    <xs:element name="packages" type="StringListType"/>
-                  </xs:sequence>
-                  <xs:attribute name="install_headers_required" type="xs:boolean" use="required"/>
-                </xs:complexType>
-              </xs:element>
+              <xs:element name="dkms_packages" type="StringListType"/>
             </xs:sequence>
           </xs:complexType>
         </xs:element>
       </xs:sequence>
       <xs:attribute name="id" type="KebabIdType" use="required"/>
-      <xs:attribute name="schema_version" type="NonEmptyStringType" use="required"/>
+      <xs:attribute name="revision" type="NonEmptyStringType" use="required"/>
+      <xs:attribute name="schema_version" type="SchemaVersionType" use="required"/>
+      <xs:attribute name="commercial_name" type="NonEmptyStringType" use="required"/>
+      <xs:attribute name="vendor" type="KebabIdType" use="required"/>
+      <xs:attribute name="soc_ref" type="KebabIdType" use="required"/>
     </xs:complexType>
   </xs:element>
 
