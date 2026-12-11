@@ -47,10 +47,10 @@ Boards built on the same Rockchip SoC still route different I2C expanders, level
 Start broad only once to discover target IDs, then narrow by target and interface so payloads stay focused:
 
 ```bash
-python3 -I -S <skill-dir>/scripts/cli.py lookup --board <board> --revision <rev> --fields summary
-python3 -I -S <skill-dir>/scripts/cli.py lookup --board <board> --revision <rev> --target <target-id> --interface <iface> --fields pins
-python3 -I -S <skill-dir>/scripts/cli.py lookup --board <board> --revision <rev> --target <target-id> --fields power
-python3 -I -S <skill-dir>/scripts/cli.py lookup --board <board> --revision <rev> --fields occupied
+python3 <skill-dir>/scripts/cli.py lookup --board <board> --revision <rev> --fields summary
+python3 <skill-dir>/scripts/cli.py lookup --board <board> --revision <rev> --target <target-id> --interface <iface> --fields pins
+python3 <skill-dir>/scripts/cli.py lookup --board <board> --revision <rev> --target <target-id> --fields power
+python3 <skill-dir>/scripts/cli.py lookup --board <board> --revision <rev> --fields occupied
 ```
 
 ## Electrical Physics and Level-Shifter Limits (`part_limits`)

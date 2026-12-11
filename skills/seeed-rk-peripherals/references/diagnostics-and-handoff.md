@@ -66,7 +66,7 @@ When a peripheral fails (NACKs, `0x00`/`0xFF` reads, `EBUSY`, missing `/dev/*`, 
 
 ## Interpreting `probe.py` and `cli.py reconcile --probe`
 
-Run `scripts/probe.py` directly on the board (via `ssh <board> 'python3 -I -S -' < <skill-dir>/scripts/probe.py > /tmp/probe.json`) and reconcile it against `catalog.json` via `cli.py reconcile --probe /tmp/probe.json` (or `cli.py probe --reconcile` on the target). `probe.py` uses `shell=False` over its strict command whitelist (`uname`, `dpkg-query`, `findmnt`, `lsmod`) after checking `/proc/device-tree/compatible`:
+Run `scripts/probe.py` directly on the board (via `ssh <board> 'python3 -' < <skill-dir>/scripts/probe.py > /tmp/probe.json`) and reconcile it against `catalog.json` via `cli.py reconcile --probe /tmp/probe.json` (or `cli.py probe --reconcile` on the target). `probe.py` uses `shell=False` over its strict command whitelist (`uname`, `dpkg-query`, `findmnt`, `lsmod`) after checking `/proc/device-tree/compatible`:
 
 - **`HOST_MISMATCH` (`status == "host_mismatch"`):** `/proc/device-tree/compatible` lacked `rockchip` or `seeed` (run on a PC or unsupported host). Zero probe commands ran; re-run on the actual Seeed Rockchip board.
 - **Tri-state field wrappers (`{value, state, source}`):** Always check `state` (`observed`, `not_present`, `permission_denied`, `tool_missing`, `unknown`) before treating a missing `value` as hardware absence. For instance, `nvmem_devices` in `permission_denied` or unmapped state emits a gap in `gaps[]` rather than a hard failure.

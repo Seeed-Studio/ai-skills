@@ -64,7 +64,7 @@ Check `branch_context.available_overlays` first; if a prebuilt camera `.dtbo` ma
 Rockchip SoC compute and multimedia engines (`gpu`, `npu`, `video_codec`, `rga`, `display`) appear as first-class targets (`target_kind: "internal_module"`):
 
 ```bash
-python3 -I -S <skill-dir>/scripts/cli.py lookup --board <board> --revision <rev> \
+python3 <skill-dir>/scripts/cli.py lookup --board <board> --revision <rev> \
   [--branch <vendor|edge>] --target-kind internal_module [--target <id>] --fields modules
 ```
 

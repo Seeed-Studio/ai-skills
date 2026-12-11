@@ -17,14 +17,14 @@ description: |
 
 ## Querying Hardware Facts and Probing Live Boards
 
-Check [references/SUPPORT.md](references/SUPPORT.md) or run `cli.py lookup` from the skill directory (`python3 -I -S <skill-dir>/scripts/cli.py ...`):
+Check [references/SUPPORT.md](references/SUPPORT.md) or run `cli.py lookup` from the skill directory (`python3 <skill-dir>/scripts/cli.py ...`):
 
 ```bash
 # Discover valid targets (connectors + internal_modules) and interfaces on a board
-python3 -I -S <skill-dir>/scripts/cli.py lookup --board <board> --fields summary
+python3 <skill-dir>/scripts/cli.py lookup --board <board> --fields summary
 
 # Narrow to a connector, SoC internal module, or slice within budget
-python3 -I -S <skill-dir>/scripts/cli.py lookup --board <board> --revision <rev> \
+python3 <skill-dir>/scripts/cli.py lookup --board <board> --revision <rev> \
   [--branch <vendor|edge>] [--target <id>] [--target-kind <connector|internal_module>] \
   [--interface <iface>] --fields <summary|pins|dt|power|system-traits|occupied|modules|all>
 ```
@@ -35,11 +35,11 @@ To ground host work against a live board without installing anything on the targ
 
 ```bash
 # Zero-install SSH probe from development host -> reconcile against catalog
-ssh <user>@<board> 'python3 -I -S -' < <skill-dir>/scripts/probe.py > /tmp/probe.json
-python3 -I -S <skill-dir>/scripts/cli.py reconcile --probe /tmp/probe.json
+ssh <user>@<board> 'python3 -' < <skill-dir>/scripts/probe.py > /tmp/probe.json
+python3 <skill-dir>/scripts/cli.py reconcile --probe /tmp/probe.json
 
 # Direct shorthand when running on the target board itself
-python3 -I -S <skill-dir>/scripts/cli.py probe --reconcile
+python3 <skill-dir>/scripts/cli.py probe --reconcile
 ```
 
 If `/proc/device-tree/compatible` is missing or not Rockchip/Seeed (e.g., run on a PC), `probe.py` exits `2` (`host_mismatch`) without executing host commands and `reconcile` blocks with `HOST_MISMATCH`. On a board, the snapshot captures `identity` (including `nvmem_devices`), `os_and_image` (including `kernel_config` readability), `boot_and_storage`, `devicetree_and_drivers` (`dt_symbols_present`, `loaded_modules`), `controller_nodes`, `internal_modules` (`devfreq`, `drm_accel`, `regulators`), and `packages.versions` (`libgpiod2` v1 vs `libgpiod3` v2). `cli.py reconcile --probe` diffs that snapshot against `catalog.json` and reports `mismatches[]`, `gaps[]`, `overlay_readiness`, `controller_bindings`, and `internal_module_runtime`.
