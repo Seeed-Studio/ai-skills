@@ -4,13 +4,12 @@ topic_id: serial-and-field-buses
 skill: seeed-rk-peripherals
 title: I2C, SPI, UART, and CAN Bus Bring-Up
 covers_journeys:
-  - UJ-1
   - UJ-15
 peripheral_queries:
-  - "--connector <id> --interface i2c --fields pins"
-  - "--connector <id> --interface spi --fields dt"
-  - "--connector <id> --interface uart --fields dt"
-  - "--connector <id> --interface can --fields dt"
+  - "--target <id> --interface i2c --fields pins"
+  - "--target <id> --interface spi --fields dt"
+  - "--target <id> --interface uart --fields dt"
+  - "--target <id> --interface can --fields dt"
 decision_axes:
   - branch_dt_label_and_debug_uart
   - prebuilt_vs_spidev_user_overlay
@@ -26,103 +25,41 @@ interfaces:
 
 # I2C, SPI, UART, and CAN Bus Bring-Up
 
-Use this guide to bring up I2C, SPI, UART, and CAN buses on Seeed Rockchip boards (`UJ-1`,
-`UJ-15`), preserve the debug console, resolve `vendor`/`edge` DT differences, synthesize
-`spidev` or bus `user_overlays`, and map MMIO controllers to live `/dev/*` nodes.
+Use this guide to bring up I2C, SPI, UART, and CAN/CAN-FD buses, keep the debug serial console intact (`UJ-15`), author `spidev` or controller `user_overlays`, and bind durable MMIO-anchored software interfaces.
 
-## 1. Scope, Branch Disambiguation, and Prerequisite Chain
+## Lock Branch Scope and Clear Prerequisites First
 
-1. Lock `(board, revision)` and query both `--fields pins` and `--fields dt` with
-   `--connector <conn> --interface <i2c|spi|uart|can>`.
-2. If `branch_disambiguation_required` is `true` and `--image` was omitted, ask or run
-   `cli.py probe` to lock `vendor` vs `edge` before giving DT labels or Kconfig checks.
-3. Inspect `board_resources.prerequisites` and `prerequisite_summary`:
-   - Confirm upstream switched power rails (`--fields power`), I2C buffers (`TCA9801`),
-     level shifters (`TXS0108E`), and physical DIP switches (`hardware_condition`) are set
-     to route the bus to the connector.
-   - Check `conflict_groups` (shared across connectors), `mux_group_conflicts` (mutually
-     exclusive pinmux groups on the same SoC controller), and `onboard_occupied` (never
-     collide with internal EEPROM/RTC/codec/PD devices).
+1. Run `lookup` with `--board <board> --revision <rev> --target <id> --interface <i2c|spi|uart|can>` for both `--fields pins` and `--fields dt`. If `branch_disambiguation_required` is `true`, lock `vendor` or `edge` (from user input or `cli.py probe`) before trusting DT labels or driver configs.
+2. Check `board_resources.prerequisites` and `prerequisite_summary`: switched power rails (`--fields power`), I2C buffers (`TCA9801`), level shifters (`TXS0108E`), and physical DIP switches (`hardware_condition`) must route signals cleanly before kernel probing can succeed.
+3. Clear `conflict_groups`, `mux_group_conflicts` (`m0` vs `m1` on the same controller), and `onboard_occupied` (never collide with internal EEPROM, RTC, codec, or PD devices).
 
-## 2. DT Enablement: `overlays=` Before `user_overlays=`
+## DT Enablement: `overlays=` vs. Custom Overlays
 
-1. **Check prebuilt `overlays=` first:** Inspect `image_dt_context.dt_overlay_contract.available_overlays`
-   in `lookup --fields dt`. If a matching `.dtbo` exists, enable it via `overlays=` in
-   `/boot/armbianEnv.txt`.
-2. **Custom `user_overlays=` (e.g., `spidev` or custom `mux_group`):**
-   - Run the `AD-15` check first: verify `boot_overlay_delivery != "signed_fit"`,
-     `dt_symbols_present == true`, and all required `kernel_configs` (`CONFIG_I2C_CHARDEV`,
-     `CONFIG_SPI_ROCKCHIP`, `CONFIG_SPI_SPIDEV`, `CONFIG_SERIAL_8250_DW`,
-     `CONFIG_CAN_ROCKCHIP` / `CONFIG_CAN_ROCKCHIP_CANFD`) are `y` or `m`.
-   - Use exact `dt_label_by_branch`, `dt_pinctrl_phandles`, and `dt_binding_notes` from
-     `lookup --fields dt` (do not guess `&spiN` or `&i2cN` pinctrl names).
-   - Install with `armbian-add-overlay`. Remember that `.dts` files using
-     `#include <dt-bindings/...>` require `cpp` and matching `linux-headers` on target.
+Check `branch_context.available_overlays` in `lookup --fields dt` first and use `overlays=` in `/boot/armbianEnv.txt` whenever a built-in `.dtbo` fits. When writing a custom overlay (`user_overlays=`), verify the runtime overlay gate first (`boot_overlay_delivery != "signed_fit"`, live `dt_symbols_present == true`, and target `/proc/config.gz` has the controller/chardev driver as `=y` or `=m`), then target the exact branch `dt_label` and `dt_pinctrl_phandles` from `lookup --fields dt`. Compile and install via `armbian-add-overlay`, keeping in mind `#include <dt-bindings/...>` needs `cpp` and `linux-headers` on target.
 
-## 3. Bus-Specific Engineering Rules
+## Bus-Specific Engineering Rules
 
 ### I2C
-- **Address & bus isolation:** Check `onboard_occupied` before connecting devices on shared
-  buses, and verify `active_path_constraints` (`TXS0108E` weak internal pull-ups or
-  `TCA9801` offset side). Excess bus capacitance or stacked external pull-ups can cause
-  NACKs or slow rising edges; drop clock speed or shorten leads if errors appear.
-- **Userspace access:** Verify `CONFIG_I2C_CHARDEV=y|m` and `/dev/i2c-N` creation.
+Check `onboard_occupied` addresses before wiring external slaves on shared buses, and inspect `part_limits` on `TXS0108E` or `TCA9801` buffers. Excess wire capacitance or stacked pull-ups produce NACKs or sluggish rising edges—lower `clock-frequency` or shorten wiring if waveforms round off. Ensure `CONFIG_I2C_CHARDEV` is `y`/`m` for `/dev/i2c-N`.
 
-### SPI (`spidev` Pattern)
-- Enabling an SPI controller node alone only creates the master; userspace `/dev/spidevB.C`
-  requires a child device node under the SPI controller in the overlay (for example,
-  `compatible = "rohm,dh2228fv"` or a kernel-supported `spidev` binding with `reg = <0>;`
-  and `spi-max-frequency = <...>;`), plus `pinctrl-0` combining bus pins and chip-select
-  phandles noted in `dt_binding_notes`.
-- Honor `active_path_constraints.max_freq_hz` when level shifters sit in the SPI path.
+### SPI (`spidev` Child-Node Pattern)
+Enabling `&spiN` (`status = "okay"`) only instantiates the kernel master controller; Linux will not create `/dev/spidevB.C` without a bound protocol child node. Add a child node inside your `.dts` overlay matching kernel `spidev` allowlists (e.g., `compatible = "rohm,dh2228fv"; reg = <0>; spi-max-frequency = <...>;`) along with a `pinctrl-0` combining the bus and CS phandles noted in `dt_binding_notes`. Cap `spi-max-frequency` to `part_limits` when a level shifter sits in the signal path, and confirm `CONFIG_SPI_ROCKCHIP` + `CONFIG_SPI_SPIDEV` in target kernel config.
 
-### UART & Debug Console Preservation (`UJ-15`)
-- **Never hijack the active console UART:** Check `dt_label_by_branch` (debug UARTs often
-  use `&fiq_debugger` on `vendor` vs `&uartN` on `edge`), `dt_discrepancies`, and
-  `cli.py probe` `boot_and_storage.cmdline` (`console=...`).
-- If a user needs bidirectional field communication while keeping the debug port usable:
-  select a non-console UART connector, or explicitly warn if disabling `fiq_debugger`
-  removes serial console access.
-- Match peer signaling levels (3.3 V TTL vs external RS-232/RS-485 transceiver) and verify
-  flow-control / RS-485 DE-RE direction timing against project response-time budgets.
+### UART and Debug Console Preservation (`UJ-15`)
+Never repurpose the active boot/debug console UART without warning the user. Debug consoles commonly bind to `&fiq_debugger` on `vendor` vs `&uartN` on `edge` (shown in `dt_label` and `dt_discrepancies`), and `probe` reports the active console in `boot_and_storage.cmdline` (`console=...`). When a design requires field serial communication while preserving debug access, choose a non-console UART connector—or warn clearly if reclaiming `fiq_debugger` drops serial console output. Verify voltage levels (3.3 V TTL vs external RS-232/RS-485 transceivers) and DE/RE turnaround timing for RS-485.
 
-### CAN / CAN-FD
-- Check `pins` and `active_path_constraints` to confirm whether the connector exposes raw
-  logic-level `CAN_TX`/`CAN_RX` (requiring an external CAN transceiver such as TJA1050/SN65HVD230
-  before connecting to a CAN bus!) or a transceiver-buffered bus.
-- Check `kernel_configs` across branches: `vendor` and `edge` can use different Kconfig
-  symbols (e.g., `CONFIG_CAN_ROCKCHIP` vs `CONFIG_CAN_ROCKCHIP_CANFD`).
+### CAN and CAN-FD
+Inspect `--fields pins` and `part_limits` carefully: many board headers expose raw 3.3 V logic-level `CAN_TX`/`CAN_RX` rather than differential CANH/CANL, which requires an external CAN transceiver (such as TJA1050 or SN65HVD230) before touching a live CAN bus. Check `/proc/config.gz` on target because `vendor` and `edge` kernels can split between `CONFIG_CAN_ROCKCHIP` and `CONFIG_CAN_ROCKCHIP_CANFD`.
 
-## 4. Dynamic `/dev/*` Resolution via MMIO Anchors (`AD-13`)
+## Resolving Live `/dev/*` Nodes via MMIO Anchors
 
-Bus numbers shift when overlays or kernel branches change. Always map the controller's
-`mmio` string from `lookup --fields dt` (`controllers[*].mmio`) to the live system node:
+Controller numbering shifts across boots and overlays, so resolve live device nodes from `controllers[*].mmio` (`lookup --fields dt`) against `probe` `controller_nodes` or target sysfs:
 
-- **I2C (`/dev/i2c-N`):** Match `probe` `controller_nodes.i2c` `sysfs_path` containing
-  `<mmio>` or check `readlink -f /sys/bus/i2c/devices/i2c-*/device` (or parent platform node).
-- **SPI (`/dev/spidevB.C`):** Match `probe` `controller_nodes.spi` or
-  `/sys/class/spi_master/spi*/device` containing `<mmio>` to find bus `B`, then check
-  `/sys/bus/spi/devices/spiB.C`.
-- **UART (`/dev/ttySN`):** Match `probe` `controller_nodes.tty` `device_path` or
-  `/sys/class/tty/ttyS*/device` containing `<mmio>`.
-- **CAN (`canN`):** Match `/sys/class/net/can*/device` containing `<mmio>`, then bring up
-  with `ip link set canN type can bitrate <bps>`.
+- **I2C (`/dev/i2c-N`):** Match `<mmio>` in `controller_nodes.i2c` `sysfs_path` or `readlink -f /sys/bus/i2c/devices/i2c-*/device`.
+- **SPI (`/dev/spidevB.C`):** Match `<mmio>` in `controller_nodes.spi` or `/sys/class/spi_master/spi*/device` to find bus `B`, then verify `/sys/bus/spi/devices/spiB.C`.
+- **UART (`/dev/ttySN`):** Match `<mmio>` in `controller_nodes.tty` `device_path` or `/sys/class/tty/ttyS*/device`.
+- **CAN (`canN`):** Match `<mmio>` in `/sys/class/net/can*/device`, then configure bitrate via `ip link set canN type can bitrate <bps>`.
 
-## 5. External Handshake Verification (`UJ-1`, `UJ-15`)
+## Handshake Verification and Application Design
 
-1. Verify physical idle levels and baud/clock rates (short loopback first if safe, then
-   real peer device).
-2. Confirm an attributable external response (I2C register read matching datasheet ID, SPI
-   MISO echo/ID, UART peer ACK within deadline, or CAN frame ACK) and verify the debug
-   console remains responsive.
-
-## 应用集成与持续负载
-
-Synthesize runnable userspace `i2c-dev` (`smbus2`/ioctl), `spidev`, `termios`/RS-485, and
-SocketCAN (`python-can`/netlink) code anchored to the resolved MMIO `/dev/*` nodes:
-
-- Bind `/dev/i2c-N`, `/dev/spidevB.C`, `/dev/ttySN`, or `canN` via `udev` `KERNELS=="<mmio>.*"`
-  symlinks or runtime sysfs discovery, and configure group permissions (`i2c`, `spi`, `dialout`).
-- Enforce `active_path_constraints.max_freq_hz` caps, preserve the active debug console UART
-  from `boot_and_storage.cmdline`, and build CRC/framing, non-blocking `poll`/`epoll`, and
-  timeout/disconnect recovery directly into the driver or application loop.
+Confirm idle logic levels and safe loopback/echo first, then verify an attributable external response (I2C ID register read, SPI MISO echo, UART peer reply within timeout, or CAN frame ACK) while ensuring the debug UART stays responsive. For production services (`smbus2`, `spidev`, `termios`, SocketCAN), install `udev` rules matching `KERNELS=="<mmio>.*"`, grant group membership (`i2c`, `spi`, `dialout`), honor `part_limits` speed caps, and build CRC checking, `poll`/`epoll`, and disconnect recovery into the loop.

@@ -2,23 +2,23 @@
 schema_version: "2.0.0"
 topic_id: media-and-mipi-bringup
 skill: seeed-rk-peripherals
-title: MIPI CSI, DSI, HDMI, DP, and Audio/I2S Bring-Up
+title: MIPI CSI/DSI, HDMI/DP, Audio/I2S, and SoC Multimedia Accelerators
 covers_journeys:
   - UJ-5
   - UJ-11
+  - UJ-16
 peripheral_queries:
-  - "--connector <id> --interface mipi_csi --fields dt"
-  - "--connector <id> --interface mipi_dsi --fields dt"
-  - "--connector <id> --interface hdmi --fields dt"
-  - "--connector <id> --interface dp --fields dt"
-  - "--connector <id> --interface i2s --fields dt"
+  - "--target <id> --interface mipi_csi --fields dt"
+  - "--target <id> --interface mipi_dsi --fields dt"
+  - "--target <id> --interface i2s --fields dt"
+  - "--target-kind internal_module --fields modules"
   - "--fields power"
 decision_axes:
   - scarce_vop2_vp_slots
   - multi_node_pipelines_and_endpoints
-  - rockchip_camera_module_and_simple_audio_card
+  - rockchip_camera_and_audio_dt_patterns
+  - internal_module_opp_and_rails
   - prerequisites_clocks_and_control_polarity
-  - branch_kconfig_differences
 interfaces:
   - mipi_csi
   - mipi_dsi
@@ -26,114 +26,52 @@ interfaces:
   - dp
   - i2s
   - audio
+  - gpu
+  - npu
+  - video_codec
+  - rga
+  - display
 ---
 
-# MIPI CSI, DSI, HDMI, DP, and Audio/I2S Bring-Up
+# MIPI CSI/DSI, HDMI/DP, Audio/I2S, and SoC Multimedia Accelerators
 
-Use this guide for MIPI CSI camera integration (including camera modules not in the catalog
-per `UJ-11`), MIPI DSI panels, HDMI TX/RX, DisplayPort Alt-Mode, and onboard or header
-I2S/SAI audio.
+Use this guide to bring up multi-stage camera, display, and audio pipelines (`UJ-11`), troubleshoot streaming drops (`UJ-5`), and tune SoC internal multimedia and accelerator blocks (`gpu`, `npu`, `video_codec`, `rga`, `display` — `UJ-16`).
 
-## 1. Multi-Node Pipelines, Scarce Slots, and Branch Checks
+## Multi-Stage Pipelines and Scarce VOP2 Video Ports
 
-Unlike flat serial buses, media and display interfaces rely on multi-stage SoC pipelines
-and scarce hardware blocks. Always query `lookup --connector <conn> --fields dt` (and
-`--fields pins` / `--fields power` as needed):
+Unlike a single SPI or UART bus, cameras and displays chain several SoC blocks (`sensor -> csi2_dphy -> mipi_csi2 -> rkcif -> rkisp`, or `vop2_vp -> dsi/hdmi/dp`) and compete for finite video port slots. Query `lookup --target <id> --fields dt`, `--fields power`, and `--fields occupied` before editing DT overlays:
 
-1. **Disambiguate branch (`vendor` vs `edge`):** Media drivers and Kconfigs differ sharply
-   between `vendor` (Rockchip `rkcif`/`rkisp`/`csi2_dphy`) and `edge` (mainline V4L2/PHY
-   symbols). Confirm `image` branch before writing overlays or checking `kernel_configs`.
-2. **Inspect `pipelines` (`stages` & `ports_hint`):** Every stage in the pipeline (e.g.,
-   `csi2_dphy -> mipi_csi2 -> rkcif -> rkisp`, or `vop2_vp -> dsi/hdmi/dp -> phy`) must be
-   enabled and linked via `port`/`endpoint` nodes.
-3. **Inspect `slot_allocations` (`vop2_vp`):** Display video ports (`vp0`..`vp3`) are a
-   scarce SoC pool. Check `owner_connector_ref` and `status` (`occupied`, `shared`, `free`)
-   before enabling DSI, HDMI, or DP Alt-Mode so two displays do not collide on the same VP.
-4. **Inspect `board_resources.prerequisites`, `board_clocks`, and `power_rails`:**
-   Camera and display connectors frequently depend on an I2C GPIO expander (`PCA9535` or
-   equivalent), a switched power rail (`cam*_pwr`), a board clock (`24 MHz` sensor XCLK
-   with branch-specific `dtb_state`), and `control_signals` (`reset`, `pwdn`, `hpd`).
-5. **Inspect `dt_discrepancies` and `conflict_groups`:** Check for swapped camera
-   reset/pwdn signals or shared companion I2C buses with headers before powering on.
+- **Trace `pipelines` end to end:** Every stage (`sensor`, `dphy`, `csi`, `cif`, `isp`, `vop`, `encoder`) plus companion `board_clocks` (`MCLK`/`XCLK`) and upstream power/reset prerequisites must agree and end up enabled (`status = "okay"`).
+- **Check `slot_allocations` (`vop2_vp`):** Verify which VOP2 video port serves the display target and whether `shared` or `shared_with` ties it to another port (such as Type-C DP Alt-Mode vs HDMI).
+- **Inspect `dt_discrepancies` and `conflict_groups`:** Catch swapped reset/power-down GPIO polarities or companion I2C buses shared with expansion headers before powering hardware.
 
-## 2. MIPI CSI Camera Bring-Up & Unarchived Module Adaptation (`UJ-11`)
+## MIPI CSI Cameras and Unarchived Sensor Adaptation (`UJ-11`)
 
-### Prebuilt Overlays First
-Check `image_dt_context.dt_overlay_contract.available_overlays` for prebuilt camera
-`.dtbo` entries (such as supported RPi camera overlays) and enable via `overlays=` when
-applicable.
+Check `branch_context.available_overlays` first; if a prebuilt camera `.dtbo` matches the sensor and board, enable it with `overlays=`. When adapting a camera sensor not in the catalog from a datasheet:
 
-### Adapting a Camera Module Not in the Catalog (`unverified`)
-When the user brings a new sensor datasheet not yet archived:
+1. **Verify FPC electrical compatibility:** Match data/clock lane count and order, companion I2C bus/address (`conflict_groups`, `onboard_occupied`), MCLK voltage, and power rails (`--fields pins` and `--fields power`). Verify `control_signals` (`reset`, `pwdn`, active polarity, `soc_pad` vs I2C expander) and upstream `board_resources.prerequisites`.
+2. **Check target kernel config (`/proc/config.gz`):** Confirm both the sensor driver (`CONFIG_VIDEO_<SENSOR>`) and the Rockchip capture pipeline (`CONFIG_VIDEO_ROCKCHIP_CIF`, `CONFIG_VIDEO_ROCKCHIP_ISP`, `CONFIG_PHY_ROCKCHIP_CSI2_DPHY` on `vendor`, or mainline equivalents on `edge`) are built (`=y`/`=m`). If a required driver is `n`, runtime overlays alone cannot create the device (`AD-15`).
+3. **Follow the Rockchip DT OF-graph pattern:** Attach the sensor node under the companion I2C `dt_label` (`clk`, `reset-gpios`, `pwdn-gpios`, `pinctrl-0`), populate `rockchip,camera-module-index`, `rockchip,camera-module-facing`, `rockchip,camera-module-name`, and `rockchip,camera-module-lens-name` when targeting the vendor ISP stack, and wire `port`/`endpoint` `remote-endpoint` links across every stage listed in `pipelines[*].stages`.
+4. **Verify link topology before tuning apps:** Inspect the live media graph with `media-ctl -p -d /dev/mediaN` and capture test frames with `v4l2-ctl --stream-mmap` or `gst-launch-1.0`. Treat an adapted sensor as unverified until physical capture succeeds.
 
-1. **Electrical & Pin Compatibility (`--fields pins` + datasheet):**
-   - Compare `fpc_spec.fpc_pins` signal order (MIPI data/clock lanes, lane count, GND,
-     companion I2C SDA/SCL, MCLK, power supply voltage) against the module's FPC pinout.
-   - Check `fpc_spec.control_signals` (`role`, `active_state`: `high`, `low`, or
-     `module_defined`, and `soc_pad` vs `expander_ref`). Verify reset/power-down polarities
-     against `dt_discrepancies` and the sensor datasheet.
-   - Trace `board_resources.prerequisites` to ensure the upstream I2C expander and
-     switched camera supply rail are enabled and within current limits.
-2. **Driver & Kconfig Check (`--fields dt`):**
-   - Check `kernel_configs` for the sensor driver (`CONFIG_VIDEO_<SENSOR>`) and Rockchip
-     capture stack (`CONFIG_VIDEO_ROCKCHIP_CIF`, `CONFIG_VIDEO_ROCKCHIP_ISP`,
-     `CONFIG_PHY_ROCKCHIP_CSI2_DPHY` on `vendor`, or mainline equivalents on `edge`).
-   - If the sensor driver or required pipeline Kconfig is `n`, block runtime
-     `user_overlays=` (`AD-15`) and hand off via `handoff.json`.
-3. **Rockchip Camera DT Overlay Pattern:**
-   - Place the sensor node under the companion I2C `dt_label` (`i2c_controller_ref`),
-     binding `clocks` (board XCLK `dt_label`), `power`/`reset-gpios`/`pwdn-gpios`
-     matching `control_signals`, and `pinctrl-0`.
-   - Include Rockchip vendor sensor metadata properties when targeting the vendor ISP
-     pipeline:
-     - `rockchip,camera-module-index`
-     - `rockchip,camera-module-facing` (`"back"` / `"front"`)
-     - `rockchip,camera-module-name`
-     - `rockchip,camera-module-lens-name`
-   - Wire the OF graph `port`/`endpoint` chain matching `pipelines[*].stages[*].ports_hint`
-     (sensor `remote-endpoint` -> `csi2_dphy` input endpoint -> `mipi_csi2` -> `rkcif` ->
-     `rkisp`), and set `status = "okay"` on each required stage and `board_clocks` node.
-4. **Trial Capture & Honest State:**
-   - Keep `support_state` as `unverified` until physical test capture succeeds.
-   - Verify link topology (`media-ctl -p -d /dev/mediaN`), subdev format/exposure, and
-     capture a recognizable test frame (`v4l2-ctl --stream-mmap ...` or `gst-launch-1.0`).
+## Display and Audio (`ES8311` and Expansion I2S/SAI)
 
-## 3. Display Pipelines (MIPI DSI, HDMI TX/RX, DP Alt-Mode)
+- **MIPI DSI, HDMI, and DP Alt-Mode:** Verify panel power, reset, backlight, and HPD `control_signals`, check `slot_allocations` (`vop2_vp`) ownership, and confirm link detection with `/sys/class/drm/*/status`, `/sys/class/drm/*/modes`, and `aplay -l` (for HDMI/DP audio).
+- **Onboard codec (`ES8311` etc.) vs expansion I2S/SAI:** Never collide with `onboard_occupied` codec I2C addresses or headphone/PA GPIOs. On expansion headers, check `mux_group_conflicts` (do not mix `m0` and `m1` SAI groups), `dt_binding_notes` (`rockchip,sai-tx-route` or `CLK_SAI*_MCLKOUT_TO_IO`), and `TXS0108E` speed/capacitance `part_limits` at high sample rates. To verify raw I2S waveforms without an I2C codec, pair a `compatible = "linux,spdif-dit"` dummy codec node with a `compatible = "simple-audio-card"` node referencing the exact SAI `dt_label` and `dt_pinctrl_phandles`, then confirm `BCLK`/`LRCK`/`MCLK`/`SDO` on an analyzer or scope.
 
-- **MIPI DSI:** Verify panel power/reset/backlight `control_signals`, lane count, and
-  assigned `vop2_vp` slot in `slot_allocations`. Check whether the assigned VP is `shared`
-  with another display port (such as USB-C DP Alt-Mode).
-- **HDMI TX / RX & DP Alt-Mode:** Check `secondary_controller_refs` (e.g., Type-C DP Alt
-  coupling `usb` + `dp` + `audio`), `vop2_vp` slot ownership, and HPD (`control_signals`
-  `role="hpd"` / `role="det"`). Note `default_pinctrl` on wide fixed buses (HDMI/DP).
-- **Read-only status checks:** `grep -H . /sys/class/drm/*/status` and `cat /sys/class/drm/*/modes`;
-  for HDMI audio/DP audio, verify ALSA playback devices with `aplay -l`.
+## SoC Internal Accelerators and Multimedia Modules (`UJ-16`)
 
-## 4. Audio (`ES8311` Onboard Codec & Expansion I2S/SAI)
+Rockchip SoC compute and multimedia engines (`gpu`, `npu`, `video_codec`, `rga`, `display`) appear as first-class targets (`target_kind: "internal_module"`):
 
-1. **Onboard Codec (`ES8311` etc.):** Check `onboard_occupied` for the codec's I2C bus/address,
-   headphone detect, and PA enable controls; verify ALSA card naming via `aplay -l` / `arecord -l`.
-2. **Expansion Header I2S / SAI Bring-Up:**
-   - Query `lookup --connector <id> --interface i2s --fields dt`.
-   - Check `mux_group_conflicts` (do not mix `m0` and `m1` SAI pins) and `dt_binding_notes`
-     (such as `rockchip,sai-tx-route` or MCLK direction clocks like `CLK_SAI*_MCLKOUT_TO_IO`).
-   - Check `active_path_constraints` (`TXS0108E` capacitive/frequency limits on high bitrates).
-   - **Custom dummy/codec overlay pattern:** Check `CONFIG_SND_SIMPLE_CARD` and
-     `CONFIG_SND_SOC_SPDIF` in `kernel_configs`. When testing raw I2S output without an I2C
-     codec, pair a `compatible = "linux,spdif-dit"` dummy codec node with a
-     `compatible = "simple-audio-card"` sound node referencing the exact SAI `dt_label`
-     (e.g., `&saiN`) and `pinctrl_groups` `dt_pinctrl_phandles`, setting both SAI and
-     card `status = "okay"`.
-   - Verify BCLK/LRCK/MCLK/SDO waveforms with a logic analyzer or oscilloscope before
-     declaring external I/O `validated`.
+```bash
+python3 -I -S <skill-dir>/scripts/cli.py lookup --board <board> --revision <rev> \
+  [--branch <vendor|edge>] --target-kind internal_module [--target <id>] --fields modules
+```
 
-## 应用集成与持续负载
+`--fields modules` returns each module's branch-resolved `dt_label`, `default_status`, `opp_table` (frequencies and voltages), `normal_rates_hz`, `supply_rails`, `companion_nodes` (power domains, IOMMU, sub-cores), and prebuilt `available_overlays`. On a live board, `probe.py` collects `internal_modules.devfreq`, `drm_accel`, and `regulators`, and `cli.py reconcile --probe` compares runtime frequencies and enablement against the baseline (`internal_module_runtime`).
 
-Synthesize V4L2, GStreamer, OpenCV, DRM/KMS, and ALSA capture or playback pipelines directly
-from the verified `media-ctl` topology, V4L2/DRM/ALSA nodes, and `vop2_vp` slot constraints:
+When tuning GPU/NPU/VPU/RGA performance or enabling disabled blocks: check both DT `default_status` and `companion_nodes`, verify `opp_table` and `supply_rails` voltage limits before lowering or raising OPPs via DT overlays, monitor thermal throttling alongside active `devfreq` rates, and remember that proprietary userspace NPU/MPP runtimes may require `vendor` kernel drivers (`rknpu`, `mpp`) that behave differently on `edge`.
 
-- Implement format/resolution negotiation, MMAP/DMABUF ring-buffer sizing, A/V sync, and
-  frame-drop or overrun instrumentation in application code (scoping NPU/MPP hardware
-  acceleration separately when needed).
-- Monitor shared bus contention (`conflict_groups`), power rails, and DVFS thermal throttling
-  alongside userspace threads so continuous streaming remains deterministic under load.
+## Sustained-Streaming Integration
+
+Build V4L2, GStreamer, DRM/KMS, RKNN/MPP, and ALSA pipelines around verified `media-ctl` topologies, MMAP/DMABUF zero-copy buffers, frame-drop/overrun telemetry, and `vop2_vp`/DVFS thermal headroom so continuous media capture and inference hold deterministic latency under load (`UJ-5`).

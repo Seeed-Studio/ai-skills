@@ -20043,8 +20043,7 @@
               ],
               "related_topics": [
                 "references/diagnostics-and-handoff.md",
-                "references/highspeed-storage-and-net.md",
-                "references/selection-and-wiring.md"
+                "references/highspeed-storage-and-net.md"
               ],
               "prerequisite_refs": [],
               "prerequisite_ids": [
@@ -20276,7 +20275,10 @@
               "interfaces": [
                 "gpu"
               ],
-              "related_topics": [],
+              "related_topics": [
+                "references/diagnostics-and-handoff.md",
+                "references/media-and-mipi-bringup.md"
+              ],
               "mmio": "27800000.gpu",
               "compatible": {
                 "vendor": "arm,mali-bifrost",
@@ -20401,7 +20403,10 @@
               "interfaces": [
                 "npu"
               ],
-              "related_topics": [],
+              "related_topics": [
+                "references/diagnostics-and-handoff.md",
+                "references/media-and-mipi-bringup.md"
+              ],
               "mmio": "27700000.npu",
               "compatible": {
                 "vendor": "rockchip,rk3576-rknpu",
@@ -20539,7 +20544,10 @@
               "interfaces": [
                 "display"
               ],
-              "related_topics": [],
+              "related_topics": [
+                "references/diagnostics-and-handoff.md",
+                "references/media-and-mipi-bringup.md"
+              ],
               "mmio": "27d00000.vop",
               "compatible": {
                 "vendor": "rockchip,rk3576-vop",
@@ -20653,7 +20661,10 @@
               "interfaces": [
                 "video_codec"
               ],
-              "related_topics": [],
+              "related_topics": [
+                "references/diagnostics-and-handoff.md",
+                "references/media-and-mipi-bringup.md"
+              ],
               "mmio": "27b00100.rkvdec",
               "compatible": {
                 "vendor": "rockchip,rkv-decoder-rk3576",
@@ -20710,7 +20721,10 @@
               "interfaces": [
                 "video_codec"
               ],
-              "related_topics": [],
+              "related_topics": [
+                "references/diagnostics-and-handoff.md",
+                "references/media-and-mipi-bringup.md"
+              ],
               "mmio": "27a00000.rkvenc-core",
               "compatible": {
                 "vendor": "rockchip,rkv-encoder-rk3576-core",
@@ -20767,7 +20781,10 @@
               "interfaces": [
                 "video_codec"
               ],
-              "related_topics": [],
+              "related_topics": [
+                "references/diagnostics-and-handoff.md",
+                "references/media-and-mipi-bringup.md"
+              ],
               "mmio": "27a10000.rkvenc-core",
               "compatible": {
                 "vendor": "rockchip,rkv-encoder-rk3576-core",
@@ -20824,7 +20841,10 @@
               "interfaces": [
                 "rga"
               ],
-              "related_topics": [],
+              "related_topics": [
+                "references/diagnostics-and-handoff.md",
+                "references/media-and-mipi-bringup.md"
+              ],
               "mmio": "27920000.rga",
               "compatible": {
                 "vendor": "rockchip,rga2",
@@ -20881,7 +20901,10 @@
               "interfaces": [
                 "rga"
               ],
-              "related_topics": [],
+              "related_topics": [
+                "references/diagnostics-and-handoff.md",
+                "references/media-and-mipi-bringup.md"
+              ],
               "mmio": "27930000.rga",
               "compatible": {
                 "vendor": "rockchip,rga2",
@@ -30140,8 +30163,7 @@
               ],
               "related_topics": [
                 "references/diagnostics-and-handoff.md",
-                "references/highspeed-storage-and-net.md",
-                "references/selection-and-wiring.md"
+                "references/highspeed-storage-and-net.md"
               ],
               "prerequisite_refs": [],
               "prerequisite_ids": [
@@ -30456,7 +30478,10 @@
               "interfaces": [
                 "gpu"
               ],
-              "related_topics": [],
+              "related_topics": [
+                "references/diagnostics-and-handoff.md",
+                "references/media-and-mipi-bringup.md"
+              ],
               "mmio": "fb000000.gpu",
               "compatible": {
                 "vendor": "arm,mali-valhall",
@@ -30597,7 +30622,10 @@
               "interfaces": [
                 "npu"
               ],
-              "related_topics": [],
+              "related_topics": [
+                "references/diagnostics-and-handoff.md",
+                "references/media-and-mipi-bringup.md"
+              ],
               "mmio": "fdab0000.npu",
               "compatible": {
                 "vendor": "rockchip,rk3588-rknpu",
@@ -30735,7 +30763,10 @@
               "interfaces": [
                 "display"
               ],
-              "related_topics": [],
+              "related_topics": [
+                "references/diagnostics-and-handoff.md",
+                "references/media-and-mipi-bringup.md"
+              ],
               "mmio": "fdd90000.vop",
               "compatible": {
                 "vendor": "rockchip,rk3588-vop",
@@ -30819,7 +30850,10 @@
               "interfaces": [
                 "video_codec"
               ],
-              "related_topics": [],
+              "related_topics": [
+                "references/diagnostics-and-handoff.md",
+                "references/media-and-mipi-bringup.md"
+              ],
               "mmio": "fdc38000.rkvdec-core",
               "compatible": {
                 "vendor": "rockchip,rkv-decoder-v2",
@@ -30876,7 +30910,10 @@
               "interfaces": [
                 "video_codec"
               ],
-              "related_topics": [],
+              "related_topics": [
+                "references/diagnostics-and-handoff.md",
+                "references/media-and-mipi-bringup.md"
+              ],
               "mmio": "fdc48000.rkvdec-core",
               "compatible": {
                 "vendor": "rockchip,rkv-decoder-v2",
@@ -30933,7 +30970,10 @@
               "interfaces": [
                 "video_codec"
               ],
-              "related_topics": [],
+              "related_topics": [
+                "references/diagnostics-and-handoff.md",
+                "references/media-and-mipi-bringup.md"
+              ],
               "mmio": "fdbd0000.rkvenc-core",
               "compatible": {
                 "vendor": "rockchip,rkv-encoder-v2-core",
@@ -31003,7 +31043,10 @@
               "interfaces": [
                 "video_codec"
               ],
-              "related_topics": [],
+              "related_topics": [
+                "references/diagnostics-and-handoff.md",
+                "references/media-and-mipi-bringup.md"
+              ],
               "mmio": "fdbe0000.rkvenc-core",
               "compatible": {
                 "vendor": "rockchip,rkv-encoder-v2-core",
@@ -31073,7 +31116,10 @@
               "interfaces": [
                 "rga"
               ],
-              "related_topics": [],
+              "related_topics": [
+                "references/diagnostics-and-handoff.md",
+                "references/media-and-mipi-bringup.md"
+              ],
               "mmio": "fdb60000.rga",
               "compatible": {
                 "vendor": "rockchip,rga3_core0",
@@ -31129,7 +31175,10 @@
               "interfaces": [
                 "rga"
               ],
-              "related_topics": [],
+              "related_topics": [
+                "references/diagnostics-and-handoff.md",
+                "references/media-and-mipi-bringup.md"
+              ],
               "mmio": "fdb70000.rga",
               "compatible": {
                 "vendor": "rockchip,rga3_core1",
@@ -31185,7 +31234,10 @@
               "interfaces": [
                 "rga"
               ],
-              "related_topics": [],
+              "related_topics": [
+                "references/diagnostics-and-handoff.md",
+                "references/media-and-mipi-bringup.md"
+              ],
               "mmio": "fdb80000.rga",
               "compatible": {
                 "vendor": "rockchip,rga2_core0",
@@ -35547,6 +35599,10 @@
         "references/selection-and-wiring.md",
         "references/serial-and-field-buses.md"
       ],
+      "display": [
+        "references/diagnostics-and-handoff.md",
+        "references/media-and-mipi-bringup.md"
+      ],
       "dp": [
         "references/diagnostics-and-handoff.md",
         "references/media-and-mipi-bringup.md"
@@ -35564,6 +35620,10 @@
         "references/diagnostics-and-handoff.md",
         "references/gpio-pwm-and-controls.md",
         "references/selection-and-wiring.md"
+      ],
+      "gpu": [
+        "references/diagnostics-and-handoff.md",
+        "references/media-and-mipi-bringup.md"
       ],
       "hdmi": [
         "references/diagnostics-and-handoff.md",
@@ -35597,6 +35657,10 @@
         "references/media-and-mipi-bringup.md",
         "references/selection-and-wiring.md"
       ],
+      "npu": [
+        "references/diagnostics-and-handoff.md",
+        "references/media-and-mipi-bringup.md"
+      ],
       "pcie": [
         "references/diagnostics-and-handoff.md",
         "references/highspeed-storage-and-net.md",
@@ -35606,6 +35670,10 @@
         "references/diagnostics-and-handoff.md",
         "references/gpio-pwm-and-controls.md",
         "references/selection-and-wiring.md"
+      ],
+      "rga": [
+        "references/diagnostics-and-handoff.md",
+        "references/media-and-mipi-bringup.md"
       ],
       "rtc": [
         "references/diagnostics-and-handoff.md",
@@ -35623,8 +35691,7 @@
       ],
       "storage": [
         "references/diagnostics-and-handoff.md",
-        "references/highspeed-storage-and-net.md",
-        "references/selection-and-wiring.md"
+        "references/highspeed-storage-and-net.md"
       ],
       "uart": [
         "references/diagnostics-and-handoff.md",
@@ -35635,13 +35702,21 @@
         "references/diagnostics-and-handoff.md",
         "references/highspeed-storage-and-net.md",
         "references/selection-and-wiring.md"
+      ],
+      "video_codec": [
+        "references/diagnostics-and-handoff.md",
+        "references/media-and-mipi-bringup.md"
+      ],
+      "watchdog": [
+        "references/diagnostics-and-handoff.md",
+        "references/gpio-pwm-and-controls.md"
       ]
     },
     "topics": [
       {
         "path": "references/diagnostics-and-handoff.md",
         "topic_id": "diagnostics-and-handoff",
-        "title": "Four-Layer Evidence Triage, Read-Only Diagnostics, and System Handoff",
+        "title": "Layered Evidence Triage, Probe Reconciliation, and Build-Time Handoff",
         "interfaces": [
           "gpio",
           "pwm",
@@ -35664,13 +35739,19 @@
           "rtc",
           "led",
           "key",
-          "fan"
+          "fan",
+          "watchdog",
+          "gpu",
+          "npu",
+          "video_codec",
+          "rga",
+          "display"
         ]
       },
       {
         "path": "references/gpio-pwm-and-controls.md",
         "topic_id": "gpio-pwm-and-controls",
-        "title": "GPIO, I2C Expanders, PWM, SARADC, and Onboard Controls",
+        "title": "GPIO, I2C Expanders, PWM, SARADC, Controls, and Watchdog",
         "interfaces": [
           "gpio",
           "pwm",
@@ -35678,7 +35759,8 @@
           "fan",
           "led",
           "key",
-          "rtc"
+          "rtc",
+          "watchdog"
         ]
       },
       {
@@ -35696,14 +35778,19 @@
       {
         "path": "references/media-and-mipi-bringup.md",
         "topic_id": "media-and-mipi-bringup",
-        "title": "MIPI CSI, DSI, HDMI, DP, and Audio/I2S Bring-Up",
+        "title": "MIPI CSI/DSI, HDMI/DP, Audio/I2S, and SoC Multimedia Accelerators",
         "interfaces": [
           "mipi_csi",
           "mipi_dsi",
           "hdmi",
           "dp",
           "i2s",
-          "audio"
+          "audio",
+          "gpu",
+          "npu",
+          "video_codec",
+          "rga",
+          "display"
         ]
       },
       {
@@ -35724,8 +35811,7 @@
           "pcie",
           "usb",
           "sdio",
-          "ethernet",
-          "storage"
+          "ethernet"
         ]
       },
       {

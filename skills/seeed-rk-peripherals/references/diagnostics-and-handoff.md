@@ -2,22 +2,22 @@
 schema_version: "2.0.0"
 topic_id: diagnostics-and-handoff
 skill: seeed-rk-peripherals
-title: Four-Layer Evidence Triage, Read-Only Diagnostics, and System Handoff
+title: Layered Evidence Triage, Probe Reconciliation, and Build-Time Handoff
 covers_journeys:
-  - UJ-4
   - UJ-5
+  - UJ-16
 peripheral_queries:
   - "--fields dt"
   - "--fields occupied"
-  - "--fields verification"
   - "--fields system-traits"
-  - "probe"
+  - "--fields modules"
+  - "reconcile --probe <file>"
 decision_axes:
-  - four_layer_evidence
-  - probe_state_interpretation
+  - layered_evidence_triage
+  - probe_and_reconcile_interpretation
   - uboot_overlay_error_recovery
-  - ad15_runtime_vs_buildtime_gate
-  - handoff_json_contract
+  - frame_drop_and_concurrency_triage
+  - ad15_runtime_vs_buildtime_handoff
 interfaces:
   - gpio
   - pwm
@@ -41,166 +41,62 @@ interfaces:
   - led
   - key
   - fan
+  - watchdog
+  - gpu
+  - npu
+  - video_codec
+  - rga
+  - display
 ---
 
-# Four-Layer Evidence Triage, Read-Only Diagnostics, and System Handoff
+# Layered Evidence Triage, Probe Reconciliation, and Build-Time Handoff
 
-Use this guide to separate hardware, Device Tree, driver, and application issues using
-non-destructive checks, interpret `cli.py probe` and U-Boot overlay failures, enforce the
-`AD-15` runtime-vs-buildtime gate, and emit `.armbian/runs/<slug>/handoff.json`.
+Use this guide to isolate bring-up failures by layer without destructive writes, interpret `probe.py` and `cli.py reconcile --probe` results, recover from U-Boot overlay failures, debug sustained-load frame drops (`UJ-5`), and apply the `AD-15` build-time handoff boundary cleanly.
 
-## 1. Four-Layer Evidence Model and Honest Support States
+## Isolate Failures by Layer (Cheapest Falsifiable Check First)
 
-Classify every hardware claim across four evidence layers (`AD-4`):
+Keep evidence honest across four layers: (1) Schematic/Datasheet archive (`catalog.json`), (2) Armbian DT/Kconfig baseline, (3) Read-only target observation (`probe.py` / sysfs), and (4) Attributable external physical I/O (`i2cget`, `v4l2-ctl` frame, scope waveform). Never claim physical I/O works based solely on driver registration or archive docs.
 
-1. **Layer 1 — Schematic & Datasheet (`documented`):** Connector pinout, voltage domains,
-   level shifters, and upstream board bridges/rails from `assets/data/`.
-2. **Layer 2 — Build / DT / Kconfig Baseline:** SoC DT labels, pinctrl `mux_group`s,
-   prebuilt `overlays=`, and `kernel_configs` (`y`/`m`/`n`) from `lookup --fields dt`.
-3. **Layer 3 — Target Read-Only Snapshot:** Live `/proc/device-tree`, `/sys`, and
-   `cli.py probe` observations confirming what kernel/DTB actually booted.
-4. **Layer 4 — Physical External I/O (`validated`):** Attributable stimulus and external
-   response (sensor frame, bus ACK/echo, oscilloscope waveform) on the stated
-   `(board, revision, image, connector)`.
+When a peripheral fails (NACKs, `0x00`/`0xFF` reads, `EBUSY`, missing `/dev/*`, or dropped frames), isolate top-down instead of guessing:
 
-Support states: `validated`, `documented`, `stale_needs_retest` (upstream XML changed),
-`excluded`, `unverified`. Never upgrade `documented` or `unverified` to `validated` solely
-from `probe` or driver enumeration without Layer 4 external I/O observation.
+1. **Physical, power, and prerequisite layer:** Verify logic levels, `part_limits`, `conflict_groups`, switched power rails (`/sys/class/regulator/`), DIP switches (`hardware_condition`), and upstream reset hogs/expanders.
+2. **DT and overlay layer:** Confirm the expected DT node exists and reads `"okay"` under `/proc/device-tree/`, `pinctrl` does not collide (`mux_group_conflicts`), and U-Boot did not hit `overlay_error`.
+3. **Kernel driver and Kconfig layer:** Check `loaded_modules`, `zcat /proc/config.gz`, `/sys/bus/...`, `dmesg`, and IRQ/DMA counters.
+4. **Userspace and application layer:** Confirm MMIO-to-`/dev/*` binding, group permissions (`i2c`, `spi`, `dialout`, `video`, `audio`), `libgpiod` v1 vs v2 API match, timeouts, and ring buffering.
 
-## 2. Interpreting `cli.py probe` Snapshots
+## Interpreting `probe.py` and `cli.py reconcile --probe`
 
-`python3 scripts/cli.py probe --timeout 10` runs only on the Seeed RK target using a
-strict `shell=False` command whitelist (`uname`, `dpkg-query`, `findmnt`, `lsmod`):
+Run `scripts/probe.py` directly on the board (via `ssh <board> 'python3 -I -S -' < <skill-dir>/scripts/probe.py > /tmp/probe.json`) and reconcile it against `catalog.json` via `cli.py reconcile --probe /tmp/probe.json` (or `cli.py probe --reconcile` on the target). `probe.py` uses `shell=False` over its strict command whitelist (`uname`, `dpkg-query`, `findmnt`, `lsmod`) after checking `/proc/device-tree/compatible`:
 
-- **`status == "host_mismatch"`:** `/proc/device-tree/compatible` lacked `rockchip` or
-  `seeed`. You ran `probe` on a development host or unsupported platform; discard hardware
-  fields and run `probe` on the target device.
-- **Field wrapper `{value, state, source}`:**
-  - `observed`: value directly read from target sysfs/proc/command.
-  - `not_present`: sysfs node or file does not exist (e.g., disabled DT controller or
-    no `/boot/overlay-user/*.dtbo`).
-  - `permission_denied`: retry/check with appropriate user privileges (e.g., EEPROM nvmem).
-  - `tool_missing` / `unknown`: install missing diagnostic package or inspect `source`.
-- **Key fields to compare against `lookup --fields dt`:**
-  - `identity.compatible` & `identity.model`: note that `vendor` DTB compatible strings
-    can contain spaces while `edge` uses hyphens.
-  - `os_and_image.kernel_release` & `armbian_release.BRANCH`: locks `vendor` vs `edge`.
-  - `boot_and_storage.armbian_env`: shows active `fdtfile`, `overlay_prefix`, `overlays`,
-    and `user_overlays`.
-  - `devicetree_and_drivers.dt_symbols_present`: must be `true` for runtime `user_overlays`.
-  - `controller_nodes`: `i2c`, `spi`, `gpiochips`, `tty`, and `net` expose
-    `sysfs_path`/`device_path` MMIO mappings, while `video_media` lists
-    `/sys/class/video4linux` `{"node", "name"}` pairs (use `media-ctl -p` or sysfs for
-    full media graph/MMIO resolution).
+- **`HOST_MISMATCH` (`status == "host_mismatch"`):** `/proc/device-tree/compatible` lacked `rockchip` or `seeed` (run on a PC or unsupported host). Zero probe commands ran; re-run on the actual Seeed Rockchip board.
+- **Tri-state field wrappers (`{value, state, source}`):** Always check `state` (`observed`, `not_present`, `permission_denied`, `tool_missing`, `unknown`) before treating a missing `value` as hardware absence. For instance, `nvmem_devices` in `permission_denied` or unmapped state emits a gap in `gaps[]` rather than a hard failure.
+- **What `reconcile` reports:** Inspect `detected_branch` (`vendor` vs `edge`), `revision_disambiguation_required` (confirm PCB silkscreen when true), `overlay_readiness` (`dt_symbols_present`, `boot_overlay_delivery`, installed `user_overlays`), `controller_bindings` (live MMIO-to-`/dev/*` nodes), `internal_module_runtime` (`devfreq`, `drm_accel`, `regulators` matched against catalog `internal_modules` — `UJ-16`), `kernel_config_access`, `mismatches[]` (e.g., active `dt_discrepancies` or missing configured `user_overlays`), and `gaps[]` (unobserved fields plus minimal checks to close them).
 
-## 3. U-Boot `overlay_error` Automatic Fallback Triage
+## U-Boot `overlay_error` Automatic Rollback
 
-On Seeed RK Armbian (`bootscr_extlinux`), U-Boot merges `overlays=` and `user_overlays=`
-at boot via `fdt apply` (note `CONFIG_OF_OVERLAY=n`, so sysfs/configfs runtime DT patching
-is unavailable):
+On Seeed RK Armbian (`bootscr_extlinux`), `CONFIG_OF_OVERLAY=n` so U-Boot merges `overlays=` and `user_overlays=` before Linux boots:
 
-1. For each entry `<name>` in `overlays=`, `boot.cmd` tries `<prefix>-<name>.dtbo` for
-   each token in `overlay_prefix` in order, then falls back to `<name>.dtbo` in
-   `builtin_overlay_dir` (typically `/boot/dtb/rockchip/overlay`).
-2. For each entry in `user_overlays=`, it loads `/boot/overlay-user/<name>.dtbo`.
-3. **If any `fdt apply` fails**, the bootscript sets `overlay_error="true"` and reloads
-   the clean base DTB—meaning **all** overlays for that boot are skipped, not just the
-   broken one.
-4. **How to isolate `overlay_error`:**
-   - Check `/boot/armbianEnv.txt` (`overlays`, `user_overlays`, `overlay_prefix`) and
-     confirm the `.dtbo` files actually exist in `/boot/dtb/rockchip/overlay/` or
-     `/boot/overlay-user/`.
-   - Verify the target `.dtbo` was compiled against the booted branch (`vendor` vs `edge`
-     phandle mismatch is a frequent cause of `fdt apply` failure) and that
-     `dt_symbols_present` is `true` in the base DTB.
-   - Temporarily test one overlay at a time (or inspect serial boot log on the debug UART)
-     to identify which `.dtbo` triggered `overlay_error`.
+1. For each name in `overlays=`, `boot.cmd` probes `<prefix>-<name>.dtbo` across `overlay_prefix` tokens, then `<name>.dtbo` in `/boot/dtb/rockchip/overlay/`.
+2. For each name in `user_overlays=`, it loads `/boot/overlay-user/<name>.dtbo`.
+3. **All-or-nothing rollback:** If *any* single `fdt apply` fails (often due to a `vendor` vs `edge` phandle mismatch or missing `__symbols__`), U-Boot sets `overlay_error="true"` and reloads the clean base DTB—dropping **every** overlay for that boot, not only the bad one.
+4. **Isolation:** Inspect `/boot/armbianEnv.txt`, verify every `.dtbo` path exists and matches the booted branch, confirm `dt_symbols_present` is `true`, and enable overlays one by one (or check the serial console boot log) to catch the failing `.dtbo`.
 
-## 4. Deep Read-Only Subsystem Checks (`AD-8`)
+## Deep Read-Only Subsystem Checks & Frame-Drop Triage (`UJ-5`)
 
-When `cli.py probe` confirms basic boot identity but a subsystem still fails, run read-only
-subsystem tools on the target (keep read-only triage non-destructive; defer active bus or pin
-writes like `i2cset`, `gpioset`, or `fw_setenv` until hardware prerequisites and safety checks
-pass):
+Before running active output commands (`gpioset`, `i2cset`), run read-only checks matching the failing layer: `ls /proc/device-tree/__symbols__`, `tr '\0' '\n' < /proc/device-tree/<node>/status`, `zcat /proc/config.gz | grep <CONFIG>`, `gpioinfo`, `/sys/kernel/debug/pinctrl/*/pinmux-pins`, `/sys/class/regulator/regulator.*/{name,state,microvolts}`, `media-ctl -p`, `v4l2-ctl --list-devices`, `/sys/class/drm/*/status`, `lspci -vv`, `lsusb -t`, `ip -s link`, `/sys/class/devfreq/*/cur_freq`, and filtered `dmesg`.
 
-- **DT & kernel config:**
-  - `ls /proc/device-tree/__symbols__ | head` (confirm `__symbols__` present)
-  - `tr '\0' '\n' < /proc/device-tree/<node>/status` (confirm `"okay"`, not `"disabled"`)
-  - `zcat /proc/config.gz | grep -E 'CONFIG_...'` (verify driver is `=y` or `=m`)
-- **GPIO & Pinctrl:**
-  - `gpioinfo` (confirm chip label, line offset, and consumer; `"unused"` vs kernel driver)
-  - `/sys/kernel/debug/pinctrl/*/pinmux-pins` (read-only mux conflict check when debugfs mounted)
-- **Regulators & Clocks:**
-  - `grep -H . /sys/class/regulator/regulator.*/{name,state,microvolts}` (verify switched rail is enabled)
-- **Media / Camera / Display:**
-  - `media-ctl -p -d /dev/mediaN` and `v4l2-ctl --list-devices`
-  - `grep -H . /sys/class/drm/*/status` and `cat /sys/class/drm/*/modes`
-- **PCIe / USB / Network:**
-  - `lspci -vv` and `lsusb -t`
-  - `ip -s link` and `dmesg | grep -iE 'rockchip|pcie|usb|i2c|spi|sai|cif|isp|overlay'`
+When single-shot I/O succeeds but continuous capture or high-rate streaming drops frames (`UJ-5`), rule out electrical/bus bottlenecks (`TXS0108E` slew/capacitance, `conflict_groups`, shared USB/PCIe bandwidth, regulator droop under load) and compare driver error/IRQ/DMA counters (`ip -s link`, `/proc/interrupts`, `v4l2-ctl`, `dmesg`, CPU/DDR/NPU/GPU `devfreq` rates) against userspace receive counts before resizing ring buffers or pinning threads.
 
-## 5. Concurrency and Frame-Drop Triage (`UJ-5`)
+## `AD-15` Runtime vs. Build-Time Gate and Plain-Text Handoff Checklist
 
-When single-shot or low-rate tests pass but high-rate continuous capture/transfer drops frames:
+Never recommend runtime `overlays=`, `user_overlays=`, or `armbian-add-overlay` when **any** of these blockers holds:
 
-1. **Check physical & electrical margins first:** Verify `active_path_constraints` (e.g.,
-   `TXS0108E` slew/capacitive limits), `conflict_groups`, shared USB Hub/PCIe bandwidth,
-   and regulator voltage stability under load.
-2. **Check DT & driver counters:** Compare kernel/driver error counts (`ip -s link`,
-   `/proc/interrupts`, `dmesg` DMA/IRQ/overrun logs, `v4l2-ctl` dropped frames, CPU/DDR
-   DVFS frequency under `--fields power`) against application receive counts.
-3. **Escalate cleanly:** Once physical link, DT clocks/lanes, and driver IRQ/DMA delivery
-   are confirmed healthy, move application buffering, threading, and timeout tuning to the
-   E01 anchor below.
+1. `branch_context.boot_overlay_delivery == "signed_fit"` (overlays must be compiled into the FIT image).
+2. Live `dt_symbols_present == false` (base DTB cannot resolve phandle overlays at boot).
+3. Any required driver or prerequisite `CONFIG_*` symbol is `n` on the target kernel (`/proc/config.gz` or `/boot/config-$(uname -r)`).
 
-## 6. `AD-15` Runtime-vs-Buildtime Gate and `handoff.json` Contract
-
-Check `image_dt_context` (from `lookup --fields dt`) and `dt_symbols_present` (from `probe`),
-enforcing the `AD-15` gate on both prebuilt `overlays=` and custom `user_overlays=`:
-
-- **Do not use runtime `overlays=` / `user_overlays=` / `armbian-add-overlay`** whenever ANY of
-  these hold:
-  1. `dt_overlay_contract.boot_overlay_delivery == "signed_fit"` (overlays must be rebuilt
-     into the FIT image).
-  2. Base DTB lacks `__symbols__` (`dt_symbols_present == false`).
-  3. Any required kernel driver or prerequisite `required_configs` is `CONFIG_*=n`
-     (cannot be loaded dynamically without a kernel rebuild).
-- When a driver is `CONFIG_*=n` or runtime overlays are blocked, first evaluate whether a
-  userspace driver (`i2c-dev`, `spidev`, `libgpiod`, `libusb`) or an already-enabled
-  controller unblocks the task immediately; otherwise—or when preparing a verified setup for
-  reproducible firmware builds (`UJ-4`)—write `.armbian/runs/<slug>/handoff.json` for
-  `seeed-rk-system` using this exact schema:
-
-```json
-{
-  "target_identity": {
-    "board": "<board-id>",
-    "revision": "<revision>",
-    "base_image": "<image-id-or-branch-artifact>"
-  },
-  "verified_changes": {
-    "dt_overlays": ["<overlay-name-or-dts-path>"],
-    "kernel_configs": ["CONFIG_EXAMPLE=m"],
-    "udev_rules": ["/etc/udev/rules.d/99-example.rules"],
-    "packages": ["gpiod"]
-  },
-  "hardware_constraints_ref": {
-    "connectors": ["<connector-id>"],
-    "power_rails": ["<power-rail-id>"],
-    "reset_gpios": ["<controller-or-expander-line>"]
-  },
-  "verification_transaction": {
-    "stimulus": "<exact physical input or loopback condition>",
-    "command_or_entry": "<exact CLI/app entry to run on booted firmware>",
-    "expected_external_observation": "<measurable output confirming hardware I/O>"
-  }
-}
-```
-
-## 应用集成与持续负载
-
-Connect confirmed Layer 1–3 triage findings directly into application-level fixes (ring-buffer
-sizing, thread affinity, socket/serial timeout recovery, and shared-bus contention throttling)
-or reproducible `handoff.json` verification transactions. Use the hardware/DT/driver findings
-and verification transaction above as the concrete baseline for both active validation and
-`seeed-rk-system` image builds.
+First check whether an already-enabled controller or userspace driver (`i2c-dev`, `spidev`, `libgpiod`, `libusb`) solves the problem without a kernel or image rebuild. When a build-time change is genuinely required, give the user a concise **plain-text handoff checklist** directly in chat rather than writing a separate handoff artifact, covering:
+- **Target identity:** `board`, `revision`, and `branch` (`vendor` / `edge`).
+- **Build-time changes needed:** `.dts` / overlay path or base DT patch, required `CONFIG_*=y|m` options, packages, or `udev` rules.
+- **Hardware & prerequisite constraints:** involved connector/module IDs, switched rails, DIP switches (`hardware_condition`), and control/reset GPIOs.
+- **Verification transaction:** exact stimulus, command to run on the rebuilt image, and expected external physical observation.
