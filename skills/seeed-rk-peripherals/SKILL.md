@@ -25,12 +25,13 @@ Check [references/SUPPORT.md](references/SUPPORT.md) or run `cli.py lookup` from
 python3 <skill-dir>/scripts/cli.py lookup --board <board> --fields summary
 
 # Narrow to a connector, SoC internal module, or slice within budget
+# --fields takes ONE enum per call (no commas/spaces; pair --target <id> with --fields all on non-40-pin targets, or make a few narrow calls)
 python3 <skill-dir>/scripts/cli.py lookup --board <board> --revision <rev> \
   [--branch <vendor|edge>] [--target <id>] [--target-kind <connector|internal_module>] \
-  [--interface <iface>] --fields <summary|pins|dt|power|system-traits|occupied|modules|all>
+  [--interface <iface>] --fields <summary|pins|dt|power|system-traits|occupied|modules|all>  # single enum only
 ```
 
-Keep routine lookups compact by scoping with `--target`, `--interface`, and `--branch` rather than running board-wide `--fields all`. Pass **one** `--fields` value per call (do not pass comma- or space-separated lists; use `--target <id> --fields all` on non-40-pin targets or a few targeted calls instead of repeating already-returned queries). Inspect `_compacted_fields`, `gaps[]`, `conflicts[]`, `dt_discrepancies`, and `branch_disambiguation_required` in every response.
+Keep routine lookups compact by scoping with `--target`, `--interface`, and `--branch` rather than running board-wide `--fields all`, and avoid repeating queries already returned. Inspect `_compacted_fields`, `gaps[]`, `conflicts[]`, `dt_discrepancies`, and `branch_disambiguation_required` in every response.
 
 To ground host work against a live board without installing anything on the target, pipe `scripts/probe.py` over SSH and reconcile on the host, or run `cli.py probe --reconcile` directly on the board:
 
