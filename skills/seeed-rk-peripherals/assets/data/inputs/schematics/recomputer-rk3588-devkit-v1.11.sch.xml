@@ -196,10 +196,10 @@
     </connector>
     <connector id="j12-poe-in" refdes="J12" pin_count="6" page_index="32" page_name="37.RJ45*2&amp;HOLE">
       <pins>
-        <pin number="1" name="POE_IN_P1" net="POE_IN_P1" default_state="power" endpoint_kind="power" voltage_mv="48000" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
-        <pin number="2" name="POE_IN_P1" net="POE_IN_P1" default_state="power" endpoint_kind="power" voltage_mv="48000" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
-        <pin number="3" name="POE_IN_N1" net="POE_IN_N1" default_state="power" endpoint_kind="power" voltage_mv="48000" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
-        <pin number="4" name="POE_IN_N1" net="POE_IN_N1" default_state="power" endpoint_kind="power" voltage_mv="48000" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
+        <pin number="1" name="POE_IN_P1" net="POE_IN_P1" default_state="power" endpoint_kind="power" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
+        <pin number="2" name="POE_IN_P1" net="POE_IN_P1" default_state="power" endpoint_kind="power" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
+        <pin number="3" name="POE_IN_N1" net="POE_IN_N1" default_state="power" endpoint_kind="power" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
+        <pin number="4" name="POE_IN_N1" net="POE_IN_N1" default_state="power" endpoint_kind="power" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
         <pin number="5" name="5" default_state="nc_by_default" endpoint_kind="nc" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
         <pin number="6" name="6" default_state="nc_by_default" endpoint_kind="nc" page_index="32" page_name="37.RJ45*2&amp;HOLE" />
       </pins>

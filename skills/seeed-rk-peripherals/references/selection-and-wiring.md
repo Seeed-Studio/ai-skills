@@ -1,4 +1,5 @@
 ---
+schema_version: "2.0.0"
 topic_id: selection-and-wiring
 skill: seeed-rk-peripherals
 title: Cross-Interface Port Selection, Electrical Boundaries, and Wiring

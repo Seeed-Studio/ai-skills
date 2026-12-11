@@ -61,10 +61,9 @@ rather than assuming the current working directory is the skill root.
   ```bash
   python3 <skill-dir>/scripts/cli.py probe --timeout 10 --output /tmp/probe-snapshot.json
   ```
-  Note: `cli.py probe` imports sibling `scripts/_*.py` modules on the target. When inspecting
-  over SSH without copying `scripts/`, read `/proc/device-tree/compatible`,
-  `/etc/armbian-release`, `/boot/armbianEnv.txt`, `/proc/cmdline`,
-  `/proc/device-tree/__symbols__`, and `/sys/devices/platform/` directly.
+  Note: When inspecting over SSH without copying `scripts/`, read
+  `/proc/device-tree/compatible`, `/etc/armbian-release`, `/boot/armbianEnv.txt`,
+  `/proc/cmdline`, `/proc/device-tree/__symbols__`, and `/sys/devices/platform/` directly.
   - **Discard `status="host_mismatch"`:** `probe` ran on a development host or non-Seeed/Rockchip
     platform; never treat its output as live target data.
   - **Confirm identity and revision:** Match `identity.compatible` and
@@ -82,47 +81,43 @@ rather than assuming the current working directory is the skill root.
 ### 2. Query Verified Facts
 
 ```bash
-python3 <skill-dir>/scripts/cli.py lookup --board <board> --revision <rev> \
-  [--connector <conn>] [--interface <iface>] [--image <image-id>] --fields <field>
+python3 <skill-dir>/scripts/cli.py lookup --board <board> [--revision <rev>] \
+  [--branch <vendor|edge>] [--target <id>] [--target-kind <connector|internal_module>] \
+  [--interface <iface>] --fields <field>
 ```
 
 | `--fields` | Returns |
 | --- | --- |
-| `summary` | Connectors, `onboard_controls`, and `not_applicable_to` isolated siblings |
-| `pins` | Filtered pins, level shifters, `conflict_groups`, `dt_discrepancies`, `prerequisite_summary` |
-| `dt` | 4-layer DT enablement: `controllers`, `pipelines`, `slot_allocations`, pinctrl, `prerequisites`, `kernel_configs` |
-| `power` | DVFS rails and `switched_peripheral_rails` (budgets, `shared_connectors`, `suspend_policy`) |
+| `summary` | Unified `targets` (connectors + SoC internal modules), `onboard_controls`, `branches`, and `sibling_boards` |
+| `pins` | Filtered pins with `part_limits` and `functions`, `conflict_groups`, `dt_discrepancies`, `prerequisite_summary` |
+| `dt` | 4-layer DT enablement: `controllers`, `internal_modules`, `pipelines`, `slot_allocations`, pinctrl, `prerequisites`, `branch_context` |
+| `power` | `dvfs_rails` and `switched_peripheral_rails` with integer `_mv` voltages |
 | `occupied` | `onboard_occupied` addresses/lines, `onboard_controls`, and `board_bridges` |
-| `system-traits` | Boot media topology, watchdog, EEPROM, and `hw_id` traits |
-| `verification` | Recorded test transactions and verified baselines (if archived for the scope) |
+| `modules` | SoC `internal_modules` with branch `dt_label`, `default_status`, `opp_table`, `normal_rates_hz`, and `supply_rails` |
+| `system-traits` | Boot media topology, watchdog, EEPROM, `hw_id`, and `observation_status` traits |
+| `all` | Combined projection across all fields (avoid board-wide `--fields all` to stay within context budgets) |
 
-- **Discover valid arguments:** Find boards, revisions, and connectors in
-  `references/SUPPORT.md` or via `--soc <soc> --fields summary`. Pass `--image` as
-  `<board>-vendor` or `<board>-edge` (discover keys from `--fields dt` `image_dt_context`; bare
-  `vendor`/`edge` returns `not_found`; mark other branches unverified). Valid `--interface`
-  values: `gpio`, `pwm`, `adc`, `i2c`, `spi`, `uart`, `can`, `i2s`, `audio`, `mipi_csi`,
-  `mipi_dsi`, `hdmi`, `dp`, `pcie`, `usb`, `sdio`, `ethernet`, `storage`, `rtc`, `led`, `key`,
-  `fan`. Optional `--peripheral` / `--stack` IDs not in the catalog return
-  `support_state="unverified"` and bypass automatic voltage checks—verify logic voltage,
-  current draw, and protocol manually from the datasheet.
-- **Context hygiene:** Keep routine static loads compact (`<= 50 KB`; start with targeted
-  `--connector` and `--interface` queries `<= 15 KB`, avoiding board-wide `--fields all`),
-  adding targeted lookups when a task spans multiple interfaces or subsystems.
+- **Discover valid arguments:** Find boards, revisions, connectors, and internal modules in
+  `references/SUPPORT.md` or via `--soc <soc> --fields summary`. Pass `--branch` as `vendor` or
+  `edge` (`branch_disambiguation_required` is `true` when omitted). Valid `--interface` values:
+  `gpio`, `pwm`, `adc`, `i2c`, `spi`, `uart`, `can`, `i2s`, `audio`, `mipi_csi`, `mipi_dsi`,
+  `hdmi`, `dp`, `pcie`, `usb`, `sdio`, `ethernet`, `storage`, `rtc`, `led`, `key`, `fan`,
+  `watchdog`, `gpu`, `npu`, `video_codec`, `rga`, `display`.
+- **Context hygiene:** Keep routine static loads compact (`<= 40 KB` broad; `<= 15 KB` targeted
+  with `--target <id> --interface <iface>`, single `internal_module`, or narrow `--fields` slices
+  `power`/`system-traits`/`occupied`/`modules`).
 - **Always inspect response fields:**
-  - **Blocked or unmatched responses:** Stop actions in `block_actions` whenever non-empty
-    (`status="ambiguous_hard_block"`, `status="not_found"` for an isolated sibling or missing
-    revision, or `support_state="excluded"`). Report `ambiguous_candidates` and
-    `minimal_discriminating_check` on `ambiguous_hard_block`, `data.exclusions[*].reason` on
-    `support_state="excluded"`, and `minimal_discriminating_check` on unmatched `not_found`.
-  - **Compaction:** Check `data._compacted_fields` and `data._budget_notice`; if
-    `dt_binding_notes`, `connector_notes`, or `prerequisite_notes` were dropped, narrow with
-    `--connector`, `--interface`, and `--image`.
-  - **Branch disambiguation:** Without `--image`, `--fields dt` nests `image_dt_context` under
-    `<image-id>` keys; if `branch_disambiguation_required` is `true`, confirm `vendor` or `edge`
-    before giving branch-specific DT labels or Kconfigs.
+  - **Blocked or error responses:** Omitting `--board` (outside `--soc <soc> --fields summary`),
+    passing an unknown board/revision, or omitting `--revision` on a multi-revision board returns
+    `status="blocked"` (`BOARD_REQUIRED`, `REVISION_REQUIRED`, `UNKNOWN_BOARD`, `UNKNOWN_REVISION`,
+    `BOARD_SOC_MISMATCH`) with `block_actions`, `candidates`, and `disambiguation_check` (exit `2`).
+  - **Compaction, gaps, and conflicts:** Check `data._compacted_fields`, `data._budget_notice`,
+    `gaps[]`, and `conflicts[]`; narrow with `--target`, `--interface`, and `--branch` if needed.
+  - **Branch disambiguation:** Without `--branch`, branch-sensitive fields return `{"vendor": ...,
+    "edge": ...}` maps; confirm `vendor` or `edge` before giving branch-specific DT labels.
   - **Discrepancies & multi-port conflicts:** Inspect `dt_discrepancies` (`pins`/`dt`). Across
-    multi-peripheral designs, check `conflict_groups`, `mux_group_conflicts`, `slot_allocations`
-    (`vop2_vp`, `combphy`), `switched_peripheral_rails.shared_connectors`, and `onboard_occupied`.
+    multi-peripheral designs, check `conflict_groups`, `mux_group_conflicts`, `slot_allocations`,
+    `switched_peripheral_rails.shared_targets`, and `onboard_occupied`.
 
 ### 3. Synthesize and Solve by Task Type
 

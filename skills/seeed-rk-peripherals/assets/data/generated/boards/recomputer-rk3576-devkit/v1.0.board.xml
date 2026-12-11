@@ -736,6 +736,8 @@
         <interface>uart</interface>
         <interface>can</interface>
         <interface>pwm</interface>
+        <interface>audio</interface>
+        <interface>i2s</interface>
       </interfaces>
       <power_rail_refs>
         <ref_item ref="vsys-3v3-exp" />
@@ -1088,6 +1090,8 @@
         <interface>spi</interface>
         <interface>i2c</interface>
         <interface>gpio</interface>
+        <interface>pwm</interface>
+        <interface>uart</interface>
       </interfaces>
       <prerequisite_refs>
         <ref_item ref="bridge-mpcie-i2c" />

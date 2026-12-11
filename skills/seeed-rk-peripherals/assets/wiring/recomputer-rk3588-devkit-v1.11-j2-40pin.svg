@@ -1,136 +1,164 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="692" viewBox="0 0 760 692" font-family="monospace, sans-serif">
-  <rect x="0" y="0" width="760" height="692" fill="#ffffff"/>
-  <text x="16" y="28" font-size="15" font-weight="bold" fill="#212529">recomputer-rk3588-devkit (v1.11) — 40-Pin Expansion Header [j2-40pin]</text>
-  <text x="16" y="48" font-size="11" fill="#495057">Generated from pins.xml (pin_header · 40 pins)</text>
-  <circle cx="362" cy="76" r="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="1.5"/>
-  <text x="362" y="80" font-size="10" text-anchor="middle" fill="#212529">1</text>
-  <text x="344" y="80" font-size="11" text-anchor="end" fill="#212529">EXT_3V3 (3.3V)</text>
-  <circle cx="398" cy="76" r="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="1.5"/>
-  <text x="398" y="80" font-size="10" text-anchor="middle" fill="#212529">2</text>
-  <text x="416" y="80" font-size="11" text-anchor="start" fill="#212529">VCC_5V0 (5.0V)</text>
-  <circle cx="362" cy="104" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="362" y="108" font-size="10" text-anchor="middle" fill="#212529">3</text>
-  <text x="344" y="108" font-size="11" text-anchor="end" fill="#212529">I2C3_SDA_M1 (3.3V) [!]</text>
-  <circle cx="398" cy="104" r="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="1.5"/>
-  <text x="398" y="108" font-size="10" text-anchor="middle" fill="#212529">4</text>
-  <text x="416" y="108" font-size="11" text-anchor="start" fill="#212529">VCC_5V0 (5.0V)</text>
-  <circle cx="362" cy="132" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="362" y="136" font-size="10" text-anchor="middle" fill="#212529">5</text>
-  <text x="344" y="136" font-size="11" text-anchor="end" fill="#212529">I2C3_SCL_M1 (3.3V) [!]</text>
-  <circle cx="398" cy="132" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
-  <text x="398" y="136" font-size="10" text-anchor="middle" fill="#ffffff">6</text>
-  <text x="416" y="136" font-size="11" text-anchor="start" fill="#212529">GND (0V)</text>
-  <circle cx="362" cy="160" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="362" y="164" font-size="10" text-anchor="middle" fill="#212529">7</text>
-  <text x="344" y="164" font-size="11" text-anchor="end" fill="#212529">GPIO4_C6 (3.3V)</text>
-  <circle cx="398" cy="160" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="398" y="164" font-size="10" text-anchor="middle" fill="#212529">8</text>
-  <text x="416" y="164" font-size="11" text-anchor="start" fill="#212529">UART2_TX_M0_DBG (3.3V) [!]</text>
-  <circle cx="362" cy="188" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
-  <text x="362" y="192" font-size="10" text-anchor="middle" fill="#ffffff">9</text>
-  <text x="344" y="192" font-size="11" text-anchor="end" fill="#212529">GND (0V)</text>
-  <circle cx="398" cy="188" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="398" y="192" font-size="10" text-anchor="middle" fill="#212529">10</text>
-  <text x="416" y="192" font-size="11" text-anchor="start" fill="#212529">UART2_RX_M0_DBG (3.3V) [!]</text>
-  <circle cx="362" cy="216" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="362" y="220" font-size="10" text-anchor="middle" fill="#212529">11</text>
-  <text x="344" y="220" font-size="11" text-anchor="end" fill="#212529">GPIO0_C0 (3.3V)</text>
-  <circle cx="398" cy="216" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="398" y="220" font-size="10" text-anchor="middle" fill="#212529">12</text>
-  <text x="416" y="220" font-size="11" text-anchor="start" fill="#212529">GPIO1_A7 (3.3V)</text>
-  <circle cx="362" cy="244" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="362" y="248" font-size="10" text-anchor="middle" fill="#212529">13</text>
-  <text x="344" y="248" font-size="11" text-anchor="end" fill="#212529">GPIO2_B7 (3.3V)</text>
-  <circle cx="398" cy="244" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
-  <text x="398" y="248" font-size="10" text-anchor="middle" fill="#ffffff">14</text>
-  <text x="416" y="248" font-size="11" text-anchor="start" fill="#212529">GND (0V)</text>
-  <circle cx="362" cy="272" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="362" y="276" font-size="10" text-anchor="middle" fill="#212529">15</text>
-  <text x="344" y="276" font-size="11" text-anchor="end" fill="#212529">GPIO1_C6 (3.3V)</text>
-  <circle cx="398" cy="272" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="398" y="276" font-size="10" text-anchor="middle" fill="#212529">16</text>
-  <text x="416" y="276" font-size="11" text-anchor="start" fill="#212529">GPIO1_B0 (3.3V)</text>
-  <circle cx="362" cy="300" r="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="1.5"/>
-  <text x="362" y="304" font-size="10" text-anchor="middle" fill="#212529">17</text>
-  <text x="344" y="304" font-size="11" text-anchor="end" fill="#212529">EXT_3V3 (3.3V)</text>
-  <circle cx="398" cy="300" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="398" y="304" font-size="10" text-anchor="middle" fill="#212529">18</text>
-  <text x="416" y="304" font-size="11" text-anchor="start" fill="#212529">GPIO1_B4 (3.3V)</text>
-  <circle cx="362" cy="328" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="362" y="332" font-size="10" text-anchor="middle" fill="#212529">19</text>
-  <text x="344" y="332" font-size="11" text-anchor="end" fill="#212529">SPI1_MOSI_M0 (3.3V) [!]</text>
-  <circle cx="398" cy="328" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
-  <text x="398" y="332" font-size="10" text-anchor="middle" fill="#ffffff">20</text>
-  <text x="416" y="332" font-size="11" text-anchor="start" fill="#212529">GND (0V)</text>
-  <circle cx="362" cy="356" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="362" y="360" font-size="10" text-anchor="middle" fill="#212529">21</text>
-  <text x="344" y="360" font-size="11" text-anchor="end" fill="#212529">SPI1_MISO_M0 (3.3V) [!]</text>
-  <circle cx="398" cy="356" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="398" y="360" font-size="10" text-anchor="middle" fill="#212529">22</text>
-  <text x="416" y="360" font-size="11" text-anchor="start" fill="#212529">GPIO1_B5 (3.3V)</text>
-  <circle cx="362" cy="384" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="362" y="388" font-size="10" text-anchor="middle" fill="#212529">23</text>
-  <text x="344" y="388" font-size="11" text-anchor="end" fill="#212529">SPI1_CLK_M0 (3.3V) [!]</text>
-  <circle cx="398" cy="384" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="398" y="388" font-size="10" text-anchor="middle" fill="#212529">24</text>
-  <text x="416" y="388" font-size="11" text-anchor="start" fill="#212529">SPI1_CS0_M0 (3.3V) [!]</text>
-  <circle cx="362" cy="412" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
-  <text x="362" y="416" font-size="10" text-anchor="middle" fill="#ffffff">25</text>
-  <text x="344" y="416" font-size="11" text-anchor="end" fill="#212529">GND (0V)</text>
-  <circle cx="398" cy="412" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="398" y="416" font-size="10" text-anchor="middle" fill="#212529">26</text>
-  <text x="416" y="416" font-size="11" text-anchor="start" fill="#212529">GPIO1_B3 (3.3V)</text>
-  <circle cx="362" cy="440" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="362" y="444" font-size="10" text-anchor="middle" fill="#212529">27</text>
-  <text x="344" y="444" font-size="11" text-anchor="end" fill="#212529">I2C6_SDA_M0 (3.3V) [!]</text>
-  <circle cx="398" cy="440" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="398" y="444" font-size="10" text-anchor="middle" fill="#212529">28</text>
-  <text x="416" y="444" font-size="11" text-anchor="start" fill="#212529">I2C6_SCL_M0 (3.3V) [!]</text>
-  <circle cx="362" cy="468" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="362" y="472" font-size="10" text-anchor="middle" fill="#212529">29</text>
-  <text x="344" y="472" font-size="11" text-anchor="end" fill="#212529">GPIO0_C5 (3.3V)</text>
-  <circle cx="398" cy="468" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
-  <text x="398" y="472" font-size="10" text-anchor="middle" fill="#ffffff">30</text>
-  <text x="416" y="472" font-size="11" text-anchor="start" fill="#212529">GND (0V)</text>
-  <circle cx="362" cy="496" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="362" y="500" font-size="10" text-anchor="middle" fill="#212529">31</text>
-  <text x="344" y="500" font-size="11" text-anchor="end" fill="#212529">GPIO4_B0 (3.3V)</text>
-  <circle cx="398" cy="496" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="398" y="500" font-size="10" text-anchor="middle" fill="#212529">32</text>
-  <text x="416" y="500" font-size="11" text-anchor="start" fill="#212529">PWM15_M3 (3.3V)</text>
-  <circle cx="362" cy="524" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="362" y="528" font-size="10" text-anchor="middle" fill="#212529">33</text>
-  <text x="344" y="528" font-size="11" text-anchor="end" fill="#212529">UART4_TX_M0/PWM0_M1 (3.3V)</text>
-  <circle cx="398" cy="524" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
-  <text x="398" y="528" font-size="10" text-anchor="middle" fill="#ffffff">34</text>
-  <text x="416" y="528" font-size="11" text-anchor="start" fill="#212529">GND (0V)</text>
-  <circle cx="362" cy="552" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="362" y="556" font-size="10" text-anchor="middle" fill="#212529">35</text>
-  <text x="344" y="556" font-size="11" text-anchor="end" fill="#212529">UART4_RX_M0/PWM1_M1 (3.3V)</text>
-  <circle cx="398" cy="552" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="398" y="556" font-size="10" text-anchor="middle" fill="#212529">36</text>
-  <text x="416" y="556" font-size="11" text-anchor="start" fill="#212529">GPIO1_B7 (3.3V)</text>
-  <circle cx="362" cy="580" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="362" y="584" font-size="10" text-anchor="middle" fill="#212529">37</text>
-  <text x="344" y="584" font-size="11" text-anchor="end" fill="#212529">PWM14_M2 (3.3V)</text>
-  <circle cx="398" cy="580" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="398" y="584" font-size="10" text-anchor="middle" fill="#212529">38</text>
-  <text x="416" y="584" font-size="11" text-anchor="start" fill="#212529">GPIO0_C4 (3.3V)</text>
-  <circle cx="362" cy="608" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
-  <text x="362" y="612" font-size="10" text-anchor="middle" fill="#ffffff">39</text>
-  <text x="344" y="612" font-size="11" text-anchor="end" fill="#212529">GND (0V)</text>
-  <circle cx="398" cy="608" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-  <text x="398" y="612" font-size="10" text-anchor="middle" fill="#212529">40</text>
-  <text x="416" y="612" font-size="11" text-anchor="start" fill="#212529">GPIO0_C6 (3.3V)</text>
-  <rect x="16" y="640" width="12" height="12" fill="#ffe3e3" stroke="#c92a2a" stroke-width="1"/>
-  <text x="32" y="650" font-size="10" fill="#495057">Power</text>
-  <rect x="108" y="640" width="12" height="12" fill="#343a40" stroke="#212529" stroke-width="1"/>
-  <text x="124" y="650" font-size="10" fill="#495057">GND</text>
-  <rect x="200" y="640" width="12" height="12" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1"/>
-  <text x="216" y="650" font-size="10" fill="#495057">SoC Pad</text>
-  <rect x="292" y="640" width="12" height="12" fill="#f3d9fa" stroke="#7048e8" stroke-width="1"/>
-  <text x="308" y="650" font-size="10" fill="#495057">IO Expander</text>
-  <rect x="384" y="640" width="12" height="12" fill="#e9ecef" stroke="#868e96" stroke-width="1"/>
-  <text x="400" y="650" font-size="10" fill="#495057">NC by default</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="892" viewBox="0 0 1360 892" font-family="monospace, sans-serif">
+  <rect x="0" y="0" width="1360" height="892" fill="#ffffff"/>
+  <text x="16" y="28" font-size="15" font-weight="bold" fill="#212529">recomputer-rk3588-devkit (v1.11) — 40-Pin GPIO Header [j2-40pin]</text>
+  <text x="16" y="48" font-size="11" fill="#495057">Generated from catalog.json v2 (pin_header · 40 pins)</text>
+  <circle cx="662" cy="80" r="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="1.5"/>
+  <text x="662" y="84" font-size="10" text-anchor="middle" fill="#212529">1</text>
+  <text x="644" y="78" font-size="11" text-anchor="end" fill="#212529">EXT_3V3 (3300mV)</text>
+  <circle cx="698" cy="80" r="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="1.5"/>
+  <text x="698" y="84" font-size="10" text-anchor="middle" fill="#212529">2</text>
+  <text x="716" y="78" font-size="11" text-anchor="start" fill="#212529">VCC_5V0 (5000mV)</text>
+  <circle cx="662" cy="118" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="662" y="122" font-size="10" text-anchor="middle" fill="#212529">3</text>
+  <text x="644" y="116" font-size="11" text-anchor="end" fill="#212529">I2C3_SDA_M1 [GPIO3_C0] (3300mV) [!]</text>
+  <text x="644" y="130" font-size="9" text-anchor="end" fill="#495057">i2c3_sda_m1 / spi1_miso_m1 / uart7_tx_m1</text>
+  <circle cx="698" cy="118" r="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="1.5"/>
+  <text x="698" y="122" font-size="10" text-anchor="middle" fill="#212529">4</text>
+  <text x="716" y="116" font-size="11" text-anchor="start" fill="#212529">VCC_5V0 (5000mV)</text>
+  <circle cx="662" cy="156" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="662" y="160" font-size="10" text-anchor="middle" fill="#212529">5</text>
+  <text x="644" y="154" font-size="11" text-anchor="end" fill="#212529">I2C3_SCL_M1 [GPIO3_B7] (3300mV) [!]</text>
+  <text x="644" y="168" font-size="9" text-anchor="end" fill="#495057">i2c3_scl_m1 / spi1_mosi_m1</text>
+  <circle cx="698" cy="156" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
+  <text x="698" y="160" font-size="10" text-anchor="middle" fill="#ffffff">6</text>
+  <text x="716" y="154" font-size="11" text-anchor="start" fill="#212529">GND (GND)</text>
+  <circle cx="662" cy="194" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="662" y="198" font-size="10" text-anchor="middle" fill="#212529">7</text>
+  <text x="644" y="192" font-size="11" text-anchor="end" fill="#212529">GPIO4_C6_3V3 [GPIO4_C6] (3300mV)</text>
+  <text x="644" y="206" font-size="9" text-anchor="end" fill="#495057">i2c0_sda_m1 / pwm7_ir_m3 / spi3_clk_m0 / uart7m0_ctsn</text>
+  <circle cx="698" cy="194" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="698" y="198" font-size="10" text-anchor="middle" fill="#212529">8</text>
+  <text x="716" y="192" font-size="11" text-anchor="start" fill="#212529">UART2_TX_DEBUG_PORT [GPIO0_B5] (3300mV)</text>
+  <text x="716" y="206" font-size="9" text-anchor="start" fill="#495057">i2c1_scl_m0 / i2s1m1_mclk / uart2_tx_m0</text>
+  <circle cx="662" cy="232" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
+  <text x="662" y="236" font-size="10" text-anchor="middle" fill="#ffffff">9</text>
+  <text x="644" y="230" font-size="11" text-anchor="end" fill="#212529">GND (GND)</text>
+  <circle cx="698" cy="232" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="698" y="236" font-size="10" text-anchor="middle" fill="#212529">10</text>
+  <text x="716" y="230" font-size="11" text-anchor="start" fill="#212529">UART2_RX_DEBUG_PORT [GPIO0_B6] (3300mV)</text>
+  <text x="716" y="244" font-size="9" text-anchor="start" fill="#495057">i2c1_sda_m0 / i2s1m1_sclk / uart2_rx_m0</text>
+  <circle cx="662" cy="270" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="662" y="274" font-size="10" text-anchor="middle" fill="#212529">11</text>
+  <text x="644" y="268" font-size="11" text-anchor="end" fill="#212529">GPIO0_C0 [GPIO0_C0] (3300mV)</text>
+  <text x="644" y="282" font-size="9" text-anchor="end" fill="#495057">pdm0_clk0_m1 / can0_rx_m0 / i2c2_sda_m0 / pwm1_m0 / spi0_mosi_m0</text>
+  <circle cx="698" cy="270" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="698" y="274" font-size="10" text-anchor="middle" fill="#212529">12</text>
+  <text x="716" y="268" font-size="11" text-anchor="start" fill="#212529">GPIO1_A7_U_3V3 [GPIO1_A7] (3300mV)</text>
+  <text x="716" y="282" font-size="9" text-anchor="start" fill="#495057">pdm1m1_sdi0 / pwm3_ir_m3 / spi2_cs0_m0</text>
+  <circle cx="662" cy="308" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="662" y="312" font-size="10" text-anchor="middle" fill="#212529">13</text>
+  <text x="644" y="306" font-size="11" text-anchor="end" fill="#212529">GPIO2_B7_3V3 [GPIO2_B7] (3300mV)</text>
+  <text x="644" y="320" font-size="9" text-anchor="end" fill="#495057">i2c5_sda_m4 / i2s2m0_sclk / uart1_tx_m0</text>
+  <circle cx="698" cy="308" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
+  <text x="698" y="312" font-size="10" text-anchor="middle" fill="#ffffff">14</text>
+  <text x="716" y="306" font-size="11" text-anchor="start" fill="#212529">GND (GND)</text>
+  <circle cx="662" cy="346" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="662" y="350" font-size="10" text-anchor="middle" fill="#212529">15</text>
+  <text x="644" y="344" font-size="11" text-anchor="end" fill="#212529">GPIO1_C6_3V3 [GPIO1_C6] (3300mV)</text>
+  <text x="644" y="358" font-size="9" text-anchor="end" fill="#495057">pdm0_clk0_m0 / i2c4_sda_m4 / pwm15_ir_m2</text>
+  <circle cx="698" cy="346" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="698" y="350" font-size="10" text-anchor="middle" fill="#212529">16</text>
+  <text x="716" y="344" font-size="11" text-anchor="start" fill="#212529">GPIO1_B0_U_3V3 [GPIO1_B0] (3300mV)</text>
+  <text x="716" y="358" font-size="9" text-anchor="start" fill="#495057">pdm1m1_sdi1 / spi2_cs1_m0</text>
+  <circle cx="662" cy="384" r="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="1.5"/>
+  <text x="662" y="388" font-size="10" text-anchor="middle" fill="#212529">17</text>
+  <text x="644" y="382" font-size="11" text-anchor="end" fill="#212529">EXT_3V3 (3300mV)</text>
+  <circle cx="698" cy="384" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="698" y="388" font-size="10" text-anchor="middle" fill="#212529">18</text>
+  <text x="716" y="382" font-size="11" text-anchor="start" fill="#212529">GPIO1_B4_U_3V3 [GPIO1_B4] (3300mV)</text>
+  <text x="716" y="396" font-size="9" text-anchor="start" fill="#495057">pdm1_clk0_m1 / spi0_cs0_m2 / uart7_rx_m2</text>
+  <circle cx="662" cy="422" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="662" y="426" font-size="10" text-anchor="middle" fill="#212529">19</text>
+  <text x="644" y="420" font-size="11" text-anchor="end" fill="#212529">GPIO2_C2_3V3 [GPIO2_C2] (3300mV) [!]</text>
+  <text x="644" y="434" font-size="9" text-anchor="end" fill="#495057">i2c6_sda_m2 / spi1_mosi_m0 / uart9_tx_m0</text>
+  <circle cx="698" cy="422" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
+  <text x="698" y="426" font-size="10" text-anchor="middle" fill="#ffffff">20</text>
+  <text x="716" y="420" font-size="11" text-anchor="start" fill="#212529">GND (GND)</text>
+  <circle cx="662" cy="460" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="662" y="464" font-size="10" text-anchor="middle" fill="#212529">21</text>
+  <text x="644" y="458" font-size="11" text-anchor="end" fill="#212529">GPIO2_C1_3V3 [GPIO2_C1] (3300mV) [!]</text>
+  <text x="644" y="472" font-size="9" text-anchor="end" fill="#495057">i2c2_scl_m1 / spi1_miso_m0 / uart1m0_ctsn</text>
+  <circle cx="698" cy="460" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="698" y="464" font-size="10" text-anchor="middle" fill="#212529">22</text>
+  <text x="716" y="458" font-size="11" text-anchor="start" fill="#212529">GPIO1_B5_U_3V3 [GPIO1_B5] (3300mV)</text>
+  <text x="716" y="472" font-size="9" text-anchor="start" fill="#495057">spi0_cs1_m2 / uart7_tx_m2</text>
+  <circle cx="662" cy="498" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="662" y="502" font-size="10" text-anchor="middle" fill="#212529">23</text>
+  <text x="644" y="496" font-size="11" text-anchor="end" fill="#212529">GPIO2_C0_3V3 [GPIO2_C0] (3300mV) [!]</text>
+  <text x="644" y="510" font-size="9" text-anchor="end" fill="#495057">i2c2_sda_m1 / i2s2m0_lrck / spi1_clk_m0 / uart1m0_rtsn</text>
+  <circle cx="698" cy="498" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="698" y="502" font-size="10" text-anchor="middle" fill="#212529">24</text>
+  <text x="716" y="496" font-size="11" text-anchor="start" fill="#212529">GPIO2_C3_3V3 [GPIO2_C3] (3300mV) [!]</text>
+  <text x="716" y="510" font-size="9" text-anchor="start" fill="#495057">i2c6_scl_m2 / i2s2m0_sdi / spi1_cs0_m0</text>
+  <circle cx="662" cy="536" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
+  <text x="662" y="540" font-size="10" text-anchor="middle" fill="#ffffff">25</text>
+  <text x="644" y="534" font-size="11" text-anchor="end" fill="#212529">GND (GND)</text>
+  <circle cx="698" cy="536" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="698" y="540" font-size="10" text-anchor="middle" fill="#212529">26</text>
+  <text x="716" y="534" font-size="11" text-anchor="start" fill="#212529">GPIO1_B3_3V3 [GPIO1_B3] (3300mV)</text>
+  <text x="716" y="548" font-size="9" text-anchor="start" fill="#495057">pdm1m1_clk1 / spi0_clk_m2 / uart4_tx_m2</text>
+  <circle cx="662" cy="574" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="662" y="578" font-size="10" text-anchor="middle" fill="#212529">27</text>
+  <text x="644" y="572" font-size="11" text-anchor="end" fill="#212529">I2C6_SDA_3V3 [GPIO0_C7] (3300mV) [!]</text>
+  <text x="644" y="586" font-size="9" text-anchor="end" fill="#495057">pdm0m1_sdi0 / i2c6_sda_m0 / i2s1m1_sdi2 / pwm6_m0 / spi0_miso_m0 / uart1m2_rtsn</text>
+  <circle cx="698" cy="574" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="698" y="578" font-size="10" text-anchor="middle" fill="#212529">28</text>
+  <text x="716" y="572" font-size="11" text-anchor="start" fill="#212529">I2C6_SCL_3V3 [GPIO0_D0] (3300mV) [!]</text>
+  <text x="716" y="586" font-size="9" text-anchor="start" fill="#495057">pdm0m1_sdi1 / i2c6_scl_m0 / i2s1m1_sdi3 / pwm7_ir_m0 / spi3_miso_m2 / uart1m2_ctsn</text>
+  <circle cx="662" cy="612" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="662" y="616" font-size="10" text-anchor="middle" fill="#212529">29</text>
+  <text x="644" y="610" font-size="11" text-anchor="end" fill="#212529">GPIO0_C5_U [GPIO0_C5] (3300mV)</text>
+  <text x="644" y="624" font-size="9" text-anchor="end" fill="#495057">i2c4_scl_m2 / i2s1m1_sdi0 / pwm4_m0 / uart0_tx_m0</text>
+  <circle cx="698" cy="612" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
+  <text x="698" y="616" font-size="10" text-anchor="middle" fill="#ffffff">30</text>
+  <text x="716" y="610" font-size="11" text-anchor="start" fill="#212529">GND (GND)</text>
+  <circle cx="662" cy="650" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="662" y="654" font-size="10" text-anchor="middle" fill="#212529">31</text>
+  <text x="644" y="648" font-size="11" text-anchor="end" fill="#212529">GPIO4_B0 [GPIO4_B0] (3300mV)</text>
+  <text x="644" y="662" font-size="9" text-anchor="end" fill="#495057">i2c6_sda_m3 / i2s1m0_sdi3 / spi2_cs1_m1 / uart8_tx_m0</text>
+  <circle cx="698" cy="650" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="698" y="654" font-size="10" text-anchor="middle" fill="#212529">32</text>
+  <text x="716" y="648" font-size="11" text-anchor="start" fill="#212529">GPIO1_D7_U_3V3 [GPIO1_D7] (3300mV)</text>
+  <text x="716" y="662" font-size="9" text-anchor="start" fill="#495057">i2c8_sda_m2 / pwm15_ir_m3 / uart1m1_ctsn</text>
+  <circle cx="662" cy="688" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="662" y="692" font-size="10" text-anchor="middle" fill="#212529">33</text>
+  <text x="644" y="686" font-size="11" text-anchor="end" fill="#212529">UART4_TX_M0_3V3 [GPIO1_D2] (3300mV)</text>
+  <text x="644" y="700" font-size="9" text-anchor="end" fill="#495057">pdm0m0_sdi2 / i2c1_scl_m4 / i2s0_sdi2 / i2s0_sdo3 / pwm0_m1 / spi1_clk_m2 / uart4_tx_m0</text>
+  <circle cx="698" cy="688" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
+  <text x="698" y="692" font-size="10" text-anchor="middle" fill="#ffffff">34</text>
+  <text x="716" y="686" font-size="11" text-anchor="start" fill="#212529">GND (GND)</text>
+  <circle cx="662" cy="726" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="662" y="730" font-size="10" text-anchor="middle" fill="#212529">35</text>
+  <text x="644" y="724" font-size="11" text-anchor="end" fill="#212529">UART4_RX_M0_3V3 [GPIO1_D3] (3300mV)</text>
+  <text x="644" y="738" font-size="9" text-anchor="end" fill="#495057">pdm0m0_sdi3 / i2c1_sda_m4 / i2s0_sdi1 / pwm1_m1 / spi1_cs0_m2 / uart4_rx_m0</text>
+  <circle cx="698" cy="726" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="698" y="730" font-size="10" text-anchor="middle" fill="#212529">36</text>
+  <text x="716" y="724" font-size="11" text-anchor="start" fill="#212529">GPIO1_B7_U_3V3 [GPIO1_B7] (3300mV)</text>
+  <text x="716" y="738" font-size="9" text-anchor="start" fill="#495057">i2c5_sda_m3 / pwm13_m2 / uart1_rx_m1</text>
+  <circle cx="662" cy="764" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="662" y="768" font-size="10" text-anchor="middle" fill="#212529">37</text>
+  <text x="644" y="762" font-size="11" text-anchor="end" fill="#212529">GPIO1_D6_U_3V3 [GPIO1_D6] (3300mV)</text>
+  <text x="644" y="776" font-size="9" text-anchor="end" fill="#495057">i2c8_scl_m2 / pwm14_m2 / uart1m1_rtsn</text>
+  <circle cx="698" cy="764" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="698" y="768" font-size="10" text-anchor="middle" fill="#212529">38</text>
+  <text x="716" y="762" font-size="11" text-anchor="start" fill="#212529">GPIO0_C4 [GPIO0_C4] (3300mV)</text>
+  <text x="716" y="776" font-size="9" text-anchor="start" fill="#495057">pdm0m1_clk1 / i2c4_sda_m2 / pwm2_m0 / uart0_rx_m0</text>
+  <circle cx="662" cy="802" r="10" fill="#343a40" stroke="#212529" stroke-width="1.5"/>
+  <text x="662" y="806" font-size="10" text-anchor="middle" fill="#ffffff">39</text>
+  <text x="644" y="800" font-size="11" text-anchor="end" fill="#212529">GND (GND)</text>
+  <circle cx="698" cy="802" r="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
+  <text x="698" y="806" font-size="10" text-anchor="middle" fill="#212529">40</text>
+  <text x="716" y="800" font-size="11" text-anchor="start" fill="#212529">GPIO0_C6_U [GPIO0_C6] (3300mV)</text>
+  <text x="716" y="814" font-size="9" text-anchor="start" fill="#495057">i2s1m1_sdi1 / pwm5_m1 / spi0_clk_m0 / uart0_rtsn</text>
+  <rect x="16" y="840" width="12" height="12" fill="#ffe3e3" stroke="#c92a2a" stroke-width="1"/>
+  <text x="32" y="850" font-size="10" fill="#495057">Power</text>
+  <rect x="108" y="840" width="12" height="12" fill="#343a40" stroke="#212529" stroke-width="1"/>
+  <text x="124" y="850" font-size="10" fill="#495057">GND</text>
+  <rect x="200" y="840" width="12" height="12" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1"/>
+  <text x="216" y="850" font-size="10" fill="#495057">SoC Pad</text>
+  <rect x="292" y="840" width="12" height="12" fill="#f3d9fa" stroke="#7048e8" stroke-width="1"/>
+  <text x="308" y="850" font-size="10" fill="#495057">IO Expander</text>
+  <rect x="384" y="840" width="12" height="12" fill="#e9ecef" stroke="#868e96" stroke-width="1"/>
+  <text x="400" y="850" font-size="10" fill="#495057">NC by default</text>
 </svg>

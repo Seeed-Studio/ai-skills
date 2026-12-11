@@ -1072,6 +1072,84 @@ def _validate_hop(hop: ET.Element, parts_catalog: Dict[str, Dict[str, Any]], ctx
             )
 
 
+def _derive_connector_interfaces(
+    conn_dict: Dict[str, Any],
+    soc_root: ET.Element,
+) -> List[str]:
+    """Deterministically union signal-complete SoC pad & io_expander interfaces (zero board branches)."""
+    pad_alts: Dict[str, List[Tuple[str, str, str, str]]] = {}
+    for pad in soc_root.findall("./pads/pad"):
+        pname = pad.attrib["name"]
+        alts: List[Tuple[str, str, str, str]] = []
+        for alt in pad.findall("./alt"):
+            alts.append(
+                (
+                    alt.attrib["interface"],
+                    alt.attrib["controller_ref"],
+                    alt.attrib.get("mux_group") or "default",
+                    alt.attrib["signal"].upper(),
+                )
+            )
+        pad_alts[pname] = alts
+
+    pins = conn_dict.get("pins", [])
+    pin_count = int(conn_dict.get("pin_count") or len(pins))
+    derived: Set[str] = set()
+    grouped_sigs: Dict[Tuple[str, str, str], Set[str]] = {}
+
+    for p in pins:
+        if p.get("endpoint_kind") == "io_expander":
+            derived.add("gpio")
+        sp = p.get("soc_pad")
+        if not sp or sp not in pad_alts:
+            continue
+        for iface, ctrl_ref, mgrp, sig in pad_alts[sp]:
+            if iface == "gpio":
+                if pin_count >= 10:
+                    derived.add("gpio")
+            elif iface in ("pwm", "adc"):
+                derived.add(iface)
+            elif iface in ("i2c", "uart", "can", "spi", "i2s", "audio"):
+                grouped_sigs.setdefault((iface, ctrl_ref, mgrp), set()).add(sig)
+
+    for (iface, _ctrl_ref, _mgrp), sigs in grouped_sigs.items():
+        if iface == "i2c":
+            has_scl = any(s == "SCL" or s.endswith("_SCL") for s in sigs)
+            has_sda = any(s == "SDA" or s.endswith("_SDA") for s in sigs)
+            if has_scl and has_sda:
+                derived.add("i2c")
+        elif iface in ("uart", "can"):
+            has_tx = any(s == "TX" or s.startswith("TX_") or s.endswith("_TX") for s in sigs)
+            has_rx = any(s == "RX" or s.startswith("RX_") or s.endswith("_RX") for s in sigs)
+            if has_tx and has_rx:
+                derived.add(iface)
+        elif iface == "spi":
+            has_clk = any(s == "CLK" or s.endswith("_CLK") for s in sigs)
+            has_mosi = any(s == "MOSI" or "_MOSI" in s for s in sigs)
+            has_miso = any(s == "MISO" or "_MISO" in s for s in sigs)
+            if has_clk and (has_mosi or has_miso):
+                derived.add("spi")
+        elif iface == "i2s":
+            has_sclk = any(s == "SCLK" or "_SCLK" in s for s in sigs)
+            has_lrck = any(s == "LRCK" or "_LRCK" in s for s in sigs)
+            has_sdi = any(s == "SDI" or re.search(r"(?:^|_)SDI\d*$", s) for s in sigs)
+            has_sdo = any(s == "SDO" or re.search(r"(?:^|_)SDO\d*$", s) for s in sigs)
+            if has_sclk and has_lrck and (has_sdi or has_sdo):
+                derived.add("i2s")
+        elif iface == "audio":
+            has_clk = any(s == "CLK" or re.search(r"(?:^|_)CLK\d*$", s) for s in sigs)
+            has_sdi = any(s == "SDI" or re.search(r"(?:^|_)SDI\d*$", s) for s in sigs)
+            has_sdo = any(s == "SDO" or re.search(r"(?:^|_)SDO\d*$", s) for s in sigs)
+            if has_clk and (has_sdi or has_sdo):
+                derived.add("audio")
+
+    merged = list(conn_dict.get("interfaces", []))
+    for ifc in sorted(derived):
+        if ifc not in merged:
+            merged.append(ifc)
+    return merged
+
+
 def _extract_connector_pins_from_schematic(
     *,
     conn_spec: ET.Element,
@@ -1446,6 +1524,8 @@ def extract_board_from_recipe(
             sch_connector_provs.append(prov)
         else:
             cd["pins"] = []
+        if cd["class"] in ("pin_header", "expansion_slot") and cd["pins"]:
+            cd["interfaces"] = _derive_connector_interfaces(cd, soc_root)
         connectors.append(cd)
 
     conflict_groups = _build_conflict_groups(connectors)

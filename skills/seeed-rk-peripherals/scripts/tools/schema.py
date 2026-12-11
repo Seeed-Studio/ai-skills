@@ -1566,6 +1566,224 @@ def check_cross_skill_isolation(skill_root: Path | str) -> List[str]:
     return errors
 
 
+def check_cli_isolation(skill_root: Path | str) -> List[str]:
+    """Enforce AD-21 / contract.yaml runtime isolation on scripts/cli.py.
+
+    cli.py must have:
+    - 0 imports from scripts/tools/* or legacy _* modules
+    - 0 imports from xml.*
+    - 0 imports from markdown/yaml frontmatter parsers
+    - 0 fallback XML parsing references (allow_fallback, load_archive, _xml_archive)
+    """
+    root = Path(skill_root).resolve()
+    cli_path = root / "scripts" / "cli.py"
+    if not cli_path.is_file():
+        return [f"{cli_path}: missing runtime entrypoint scripts/cli.py"]
+
+    errors: List[str] = []
+    try:
+        src = cli_path.read_text(encoding="utf-8")
+        tree = ast.parse(src, filename=str(cli_path))
+    except (OSError, SyntaxError) as exc:
+        return [f"{cli_path}: failed AST parse: {exc}"]
+
+    tools_dir = root / "scripts" / "tools"
+    tools_modules: Set[str] = {"tools"}
+    if tools_dir.is_dir():
+        tools_modules.update(pf.stem for pf in tools_dir.glob("*.py"))
+    legacy_modules = {"_core", "_xml_archive", "_dt_graph", "_probe", "maintain"}
+    forbidden_parser_mods = {
+        "yaml",
+        "pyyaml",
+        "ruamel",
+        "frontmatter",
+        "python_frontmatter",
+        "markdown",
+        "mistune",
+        "markdown_it",
+        "commonmark",
+        "tomllib",
+        "tomli",
+    }
+    forbidden_local_mods = tools_modules | legacy_modules
+    allowed_top_mods: Set[str] = (
+        (set(sys.stdlib_module_names) - {"xml", "tomllib"} - forbidden_parser_mods) | {"probe"}
+    )
+
+    def _validate_mod_ref(mod_name: str, lineno: int, ctx: str) -> None:
+        parts = mod_name.split(".")
+        top = parts[0] if parts else ""
+        if top in forbidden_local_mods or any(part in forbidden_local_mods for part in parts):
+            errors.append(f"scripts/cli.py:{lineno}: forbidden tools/legacy {ctx} '{mod_name}'")
+        elif not top or top not in allowed_top_mods:
+            errors.append(f"scripts/cli.py:{lineno}: disallowed non-allowlisted {ctx} '{mod_name}'")
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                _validate_mod_ref(alias.name, node.lineno, "import")
+        elif isinstance(node, ast.ImportFrom):
+            mod = node.module or ""
+            if node.level and node.level > 0:
+                if mod:
+                    _validate_mod_ref(mod, node.lineno, "relative import")
+                else:
+                    for alias in node.names:
+                        _validate_mod_ref(alias.name, node.lineno, "relative import")
+                    if any(a.name not in ("probe",) for a in node.names):
+                        errors.append(
+                            f"scripts/cli.py:{node.lineno}: disallowed relative import from level={node.level}"
+                        )
+            else:
+                _validate_mod_ref(mod, node.lineno, "from-import")
+                top = mod.split(".")[0] if mod else ""
+                for alias in node.names:
+                    if alias.name in forbidden_local_mods:
+                        errors.append(
+                            f"scripts/cli.py:{node.lineno}: forbidden tools/legacy symbol '{alias.name}' in from-import '{mod}'"
+                        )
+                    elif not top:
+                        _validate_mod_ref(alias.name, node.lineno, "from-import")
+        elif isinstance(node, ast.Name) and node.id in (
+            "allow_fallback",
+            "load_archive",
+            "parse_markdown_frontmatter",
+            "ElementTree",
+        ):
+            errors.append(f"scripts/cli.py:{node.lineno}: forbidden XML/parser symbol '{node.id}'")
+        elif isinstance(node, ast.Attribute) and node.attr in (
+            "allow_fallback",
+            "load_archive",
+            "parse_markdown_frontmatter",
+            "fromstring",
+        ):
+            errors.append(f"scripts/cli.py:{node.lineno}: forbidden XML/parser attribute '{node.attr}'")
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            val = node.value
+            if "scripts/tools" in val or "_xml_archive" in val or "allow_fallback" in val:
+                errors.append(f"scripts/cli.py:{node.lineno}: forbidden tools/XML fallback reference '{val}'")
+        elif isinstance(node, ast.Call):
+            func = node.func
+            is_import_call = (
+                (isinstance(func, ast.Attribute) and func.attr == "import_module")
+                or (isinstance(func, ast.Name) and func.id in ("import_module", "__import__"))
+            )
+            if is_import_call:
+                if node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+                    _validate_mod_ref(node.args[0].value, node.lineno, "dynamic import")
+                else:
+                    errors.append(f"scripts/cli.py:{node.lineno}: non-constant dynamic import call forbidden")
+
+    return errors
+
+
+def check_zero_board_branches(skill_root: Path | str) -> List[str]:
+    """Enforce OKR-3 / AD-16: 0 board, SoC, or EEPROM-address tokens in scripts/ and scripts/tools/."""
+    root = Path(skill_root).resolve()
+    tokens = (
+        "rk" + "3576",
+        "rk" + "3588",
+        "re" + "computer",
+        "00" + "57",
+        "00" + "50",
+        "0x" + "57",
+        "0x" + "50",
+        "00" + "A0",
+        "00" + "B0",
+    )
+    pat = re.compile("|".join(re.escape(t) for t in tokens), re.IGNORECASE)
+    errors: List[str] = []
+    for scan_dir in (root / "scripts", root / "scripts" / "tools"):
+        if not scan_dir.is_dir():
+            continue
+        for pf in sorted(scan_dir.glob("*.py")):
+            rel = pf.relative_to(root).as_posix()
+            try:
+                lines = pf.read_text(encoding="utf-8").splitlines()
+            except OSError as exc:
+                errors.append(f"{rel}: failed to read: {exc}")
+                continue
+            for idx, line in enumerate(lines, start=1):
+                m = pat.search(line)
+                if m:
+                    errors.append(f"{rel}:{idx}: board/SoC/EEPROM-specific token '{m.group(0)}' violates OKR-3")
+    return errors
+
+
+def check_data_layout(data_dir: Path | str) -> List[str]:
+    """Enforce AD-22 strict directory allowlist under assets/data/."""
+    base = Path(data_dir)
+    if not base.is_dir():
+        return [f"{base}: missing assets/data directory"]
+
+    errors: List[str] = []
+    allowed_top = {"inputs", "generated", "samples"}
+    for entry in sorted(base.iterdir()):
+        if entry.name not in allowed_top or not entry.is_dir():
+            errors.append(f"{entry}: disallowed entry in assets/data/ (AD-22 allowlist: {sorted(allowed_top)})")
+
+    inputs_dir = base / "inputs"
+    if not inputs_dir.is_dir():
+        errors.append(f"{inputs_dir}: missing assets/data/inputs directory")
+    else:
+        input_rules = {
+            "recipes": ".recipe.xml",
+            "schematics": ".sch.xml",
+            "parts": ".part.xml",
+            "observations": ".obs.xml",
+        }
+        for entry in sorted(inputs_dir.iterdir()):
+            if entry.name not in input_rules or not entry.is_dir():
+                errors.append(
+                    f"{entry}: disallowed entry in assets/data/inputs/ (allowed: {sorted(input_rules)})"
+                )
+        for sub_name, suffix in input_rules.items():
+            sub_dir = inputs_dir / sub_name
+            if not sub_dir.is_dir():
+                errors.append(f"{sub_dir}: missing required input directory")
+                continue
+            for f in sorted(sub_dir.iterdir()):
+                if not f.is_file() or not f.name.endswith(suffix):
+                    errors.append(f"{f}: unexpected entry in inputs/{sub_name}/ (expected *{suffix})")
+
+    gen_dir = base / "generated"
+    if not gen_dir.is_dir():
+        errors.append(f"{gen_dir}: missing assets/data/generated directory")
+    else:
+        for entry in sorted(gen_dir.iterdir()):
+            if entry.name not in ("socs", "boards") or not entry.is_dir():
+                errors.append(f"{entry}: disallowed entry in assets/data/generated/ (allowed: ['boards', 'socs'])")
+        socs_dir = gen_dir / "socs"
+        if not socs_dir.is_dir():
+            errors.append(f"{socs_dir}: missing assets/data/generated/socs directory")
+        else:
+            for f in sorted(socs_dir.iterdir()):
+                if not f.is_file() or not f.name.endswith(".soc.xml"):
+                    errors.append(f"{f}: unexpected entry in generated/socs/ (expected *.soc.xml)")
+        boards_dir = gen_dir / "boards"
+        if not boards_dir.is_dir():
+            errors.append(f"{boards_dir}: missing assets/data/generated/boards directory")
+        else:
+            for bdir in sorted(boards_dir.iterdir()):
+                if not bdir.is_dir():
+                    errors.append(f"{bdir}: unexpected file in generated/boards/ (expected <board>/ directory)")
+                    continue
+                for f in sorted(bdir.iterdir()):
+                    if not f.is_file() or not f.name.endswith(".board.xml"):
+                        errors.append(f"{f}: unexpected entry in generated/boards/{bdir.name}/ (expected *.board.xml)")
+
+    samples_dir = base / "samples"
+    if samples_dir.exists():
+        if not samples_dir.is_dir():
+            errors.append(f"{samples_dir}: samples must be a directory")
+        else:
+            for f in sorted(samples_dir.iterdir()):
+                if not f.is_file() or "probe" not in f.name or not f.name.endswith(".json"):
+                    errors.append(f"{f}: unexpected entry in assets/data/samples/ (expected *probe*.json)")
+
+    return errors
+
+
 def check_upstream_source_files(data_dir: Path | str, upstream_dir: Path | str) -> List[str]:
     """Pure-stdlib check that referenced upstream schematic projects and datasheet PDFs exist and match optional source_sha256."""
     base = Path(data_dir)

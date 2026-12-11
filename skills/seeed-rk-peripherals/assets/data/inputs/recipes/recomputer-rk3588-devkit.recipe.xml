@@ -78,8 +78,8 @@
           <interface>ethernet</interface>
         </interfaces>
       </connector_spec>
-      <connector_spec id="j12-poe-in" class="pin_header" label="PoE PD Power Input Header" silkscreen="J12"
-                      refdes="J12" pin_count="6" extract_pins="true" pitch_mm="2.54" nominal_mv="12000">
+      <connector_spec id="j12-poe-in" class="pin_header" label="PoE Rectified Tap Header" silkscreen="J12"
+                      refdes="J12" pin_count="6" extract_pins="true" pitch_mm="2.54">
         <interfaces>
           <interface>ethernet</interface>
         </interfaces>

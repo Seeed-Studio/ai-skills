@@ -1,4 +1,5 @@
 ---
+schema_version: "2.0.0"
 topic_id: highspeed-storage-and-net
 skill: seeed-rk-peripherals
 title: PCIe, Mini-PCIe, USB-C/Hub, Ethernet, and Storage Bring-Up

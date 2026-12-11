@@ -1,4 +1,5 @@
 ---
+schema_version: "2.0.0"
 topic_id: serial-and-field-buses
 skill: seeed-rk-peripherals
 title: I2C, SPI, UART, and CAN Bus Bring-Up

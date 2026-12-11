@@ -1,4 +1,5 @@
 ---
+schema_version: "2.0.0"
 topic_id: media-and-mipi-bringup
 skill: seeed-rk-peripherals
 title: MIPI CSI, DSI, HDMI, DP, and Audio/I2S Bring-Up

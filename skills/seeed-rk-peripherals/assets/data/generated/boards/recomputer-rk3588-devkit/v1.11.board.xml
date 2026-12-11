@@ -1900,6 +1900,8 @@
         <interface>spi</interface>
         <interface>uart</interface>
         <interface>pwm</interface>
+        <interface>audio</interface>
+        <interface>i2s</interface>
       </interfaces>
       <power_rail_refs>
         <ref_item ref="vcc3v3-ext" />
@@ -2108,15 +2110,15 @@
         <pin number="8" name="GND" net="GND" default_state="gnd" endpoint_kind="gnd" />
       </pins>
     </connector>
-    <connector id="j12-poe-in" class="pin_header" label="PoE PD Power Input Header" silkscreen="J12" pin_count="6" pitch_mm="2.54" nominal_mv="12000">
+    <connector id="j12-poe-in" class="pin_header" label="PoE Rectified Tap Header" silkscreen="J12" pin_count="6" pitch_mm="2.54">
       <interfaces>
         <interface>ethernet</interface>
       </interfaces>
       <pins>
-        <pin number="1" name="POE_IN_P1" net="POE_IN_P1" default_state="power" endpoint_kind="power" voltage_mv="48000" />
-        <pin number="2" name="POE_IN_P1" net="POE_IN_P1" default_state="power" endpoint_kind="power" voltage_mv="48000" />
-        <pin number="3" name="POE_IN_N1" net="POE_IN_N1" default_state="power" endpoint_kind="power" voltage_mv="48000" />
-        <pin number="4" name="POE_IN_N1" net="POE_IN_N1" default_state="power" endpoint_kind="power" voltage_mv="48000" />
+        <pin number="1" name="POE_IN_P1" net="POE_IN_P1" default_state="power" endpoint_kind="power" />
+        <pin number="2" name="POE_IN_P1" net="POE_IN_P1" default_state="power" endpoint_kind="power" />
+        <pin number="3" name="POE_IN_N1" net="POE_IN_N1" default_state="power" endpoint_kind="power" />
+        <pin number="4" name="POE_IN_N1" net="POE_IN_N1" default_state="power" endpoint_kind="power" />
         <pin number="5" name="5" default_state="nc_by_default" endpoint_kind="nc" />
         <pin number="6" name="6" default_state="nc_by_default" endpoint_kind="nc" />
       </pins>
@@ -2322,6 +2324,7 @@
         <interface>spi</interface>
         <interface>i2c</interface>
         <interface>gpio</interface>
+        <interface>pwm</interface>
       </interfaces>
       <prerequisite_refs>
         <ref_item ref="bridge-mpcie-i2c" />

@@ -1,4 +1,5 @@
 ---
+schema_version: "2.0.0"
 topic_id: gpio-pwm-and-controls
 skill: seeed-rk-peripherals
 title: GPIO, I2C Expanders, PWM, SARADC, and Onboard Controls

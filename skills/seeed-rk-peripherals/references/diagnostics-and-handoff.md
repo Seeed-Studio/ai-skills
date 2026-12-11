@@ -1,4 +1,5 @@
 ---
+schema_version: "2.0.0"
 topic_id: diagnostics-and-handoff
 skill: seeed-rk-peripherals
 title: Four-Layer Evidence Triage, Read-Only Diagnostics, and System Handoff
