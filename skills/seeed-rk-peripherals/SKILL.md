@@ -1,7 +1,6 @@
 ---
 name: seeed-rk-peripherals
-description: |
-  Bring up, program, tune, and debug hardware interfaces and SoC accelerators on Seeed Rockchip Armbian boards. Use whenever the user asks about connector pinouts, level shifters, wiring, Device Tree overlays (`overlays=` or `user_overlays=`), `/dev/*` mapping or `udev` rules, peripheral C/Python/Rust code, unarchived sensors or cameras, live board probing (`probe.py` / `reconcile`), missing devices or frame drops, hardware watchdogs, or tuning GPU, NPU, VPU, RGA, and display nodes across Armbian `vendor` and `edge` kernels.
+description: "Bring up, program, tune, and debug hardware interfaces and SoC accelerators on Seeed Rockchip Armbian boards. Use whenever the user asks about connector pinouts, level shifters, wiring, Device Tree overlays (`overlays=` or `user_overlays=`), `/dev/*` mapping or `udev` rules, peripheral C/Python/Rust code, unarchived sensors or cameras, live board probing (`probe.py` / `reconcile`), missing devices or frame drops, hardware watchdogs, or tuning GPU, NPU, VPU, RGA, and display nodes across Armbian `vendor` and `edge` kernels."
 ---
 
 # Seeed RK Peripherals
