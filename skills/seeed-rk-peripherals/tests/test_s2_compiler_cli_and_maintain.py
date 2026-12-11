@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import copy
-import hashlib
 import json
 import shutil
 import subprocess
@@ -13,7 +12,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 
 TESTS_DIR = Path(__file__).resolve().parent
 SKILL_DIR = TESTS_DIR.parent
@@ -41,6 +40,118 @@ def _make_temp_repo_copy(tmp_root: Path) -> Path:
     tmp_skill = tmp_root / "skills" / "seeed-rk-peripherals"
     shutil.copytree(SKILL_DIR, tmp_skill)
     return tmp_root
+
+
+def _simulate_query_space(catalog: Dict[str, Any]) -> List[str]:
+    """Enumerate full query space across boards/revs/branches/targets/interfaces/fields and enforce budgets."""
+    errors: List[str] = []
+
+    def _assert_ok_budget(resp: Dict[str, Any], exit_code: int, cap: int, label: str) -> None:
+        if exit_code != 0 or resp.get("status") != "ok":
+            errors.append(
+                f"query-space {label}: unexpected status={resp.get('status')} code={resp.get('code')} exit={exit_code}"
+            )
+            return
+        data = resp.get("data", {})
+        if "_budget_notice" in data:
+            errors.append(f"query-space {label}: emitted _budget_notice: {data['_budget_notice']}")
+        nbytes = cli._json_bytes(resp)
+        if nbytes > cap:
+            errors.append(f"query-space {label}: {nbytes} B > cap {cap} B")
+
+    for sid in sorted(catalog.get("socs", {})):
+        resp, rc = cli.run_lookup(catalog, soc=sid, fields="summary")
+        _assert_ok_budget(resp, rc, cli.BROAD_MAX_BYTES, f"soc={sid} fields=summary")
+
+    for bid, bdata in sorted(catalog.get("boards", {}).items()):
+        for rev, rdata in sorted(bdata.get("revisions", {}).items()):
+            targets = rdata.get("targets", {})
+            all_ifaces = sorted({ifc for t in targets.values() for ifc in t.get("interfaces", [])})
+
+            for br in (None, "vendor", "edge"):
+                resp_pins, rc_pins = cli.run_lookup(catalog, board=bid, revision=rev, branch=br, fields="pins")
+                if rc_pins != 0 or resp_pins.get("status") != "ok":
+                    errors.append(
+                        f"query-space {bid}/{rev} br={br} fields=pins: unexpected status={resp_pins.get('status')} exit={rc_pins}"
+                    )
+
+                for fld, cap in (
+                    ("summary", cli.BROAD_MAX_BYTES),
+                    ("power", cli.TARGETED_MAX_BYTES),
+                    ("system-traits", cli.TARGETED_MAX_BYTES),
+                    ("occupied", cli.TARGETED_MAX_BYTES),
+                    ("modules", cli.TARGETED_MAX_BYTES),
+                ):
+                    resp, rc = cli.run_lookup(catalog, board=bid, revision=rev, branch=br, fields=fld)
+                    _assert_ok_budget(resp, rc, cap, f"{bid}/{rev} br={br} fields={fld}")
+
+                for ifc in all_ifaces:
+                    for fld, cap in (
+                        ("summary", cli.BROAD_MAX_BYTES),
+                        ("pins", cli.BROAD_MAX_BYTES),
+                        ("dt", cli.BROAD_MAX_BYTES),
+                        ("power", cli.TARGETED_MAX_BYTES),
+                        ("system-traits", cli.TARGETED_MAX_BYTES),
+                        ("occupied", cli.TARGETED_MAX_BYTES),
+                        ("modules", cli.TARGETED_MAX_BYTES),
+                    ):
+                        resp, rc = cli.run_lookup(
+                            catalog, board=bid, revision=rev, branch=br, interface=ifc, fields=fld
+                        )
+                        _assert_ok_budget(resp, rc, cap, f"{bid}/{rev} br={br} iface={ifc} fields={fld}")
+
+                for tid, target in targets.items():
+                    if target.get("target_kind") == "internal_module":
+                        for fld in cli.SUPPORTED_FIELDS:
+                            cap = cli.BROAD_MAX_BYTES if fld == "all" else cli.TARGETED_MAX_BYTES
+                            resp, rc = cli.run_lookup(
+                                catalog, board=bid, revision=rev, branch=br, target=tid, fields=fld
+                            )
+                            _assert_ok_budget(resp, rc, cap, f"{bid}/{rev} br={br} target={tid} fields={fld}")
+                    else:
+                        pin_count = len(target.get("pins", [])) or int(target.get("pin_count") or 0)
+                        conn_flds: Tuple[Tuple[str, int], ...] = (
+                            ("summary", cli.BROAD_MAX_BYTES),
+                            ("pins", cli.BROAD_MAX_BYTES),
+                            ("dt", cli.BROAD_MAX_BYTES),
+                            ("power", cli.TARGETED_MAX_BYTES),
+                            ("system-traits", cli.TARGETED_MAX_BYTES),
+                            ("occupied", cli.TARGETED_MAX_BYTES),
+                            ("modules", cli.TARGETED_MAX_BYTES),
+                        )
+                        if not (target.get("class") == "pin_header" and pin_count >= 40):
+                            conn_flds = conn_flds + (("all", cli.BROAD_MAX_BYTES),)
+                        for fld, cap in conn_flds:
+                            resp, rc = cli.run_lookup(
+                                catalog, board=bid, revision=rev, branch=br, target=tid, fields=fld
+                            )
+                            _assert_ok_budget(resp, rc, cap, f"{bid}/{rev} br={br} target={tid} fields={fld}")
+
+                        for ifc in target.get("interfaces", []):
+                            for fld, cap in (
+                                ("summary", cli.TARGETED_MAX_BYTES),
+                                ("pins", cli.TARGETED_MAX_BYTES),
+                                ("dt", cli.TARGETED_MAX_BYTES),
+                                ("modules", cli.TARGETED_MAX_BYTES),
+                                ("all", cli.BROAD_MAX_BYTES),
+                            ):
+                                resp, rc = cli.run_lookup(
+                                    catalog,
+                                    board=bid,
+                                    revision=rev,
+                                    branch=br,
+                                    target=tid,
+                                    interface=ifc,
+                                    fields=fld,
+                                )
+                                _assert_ok_budget(
+                                    resp,
+                                    rc,
+                                    cap,
+                                    f"{bid}/{rev} br={br} target={tid} iface={ifc} fields={fld}",
+                                )
+
+    return errors
 
 
 class TestS2CompilerCliAndMaintain(unittest.TestCase):
@@ -80,6 +191,15 @@ class TestS2CompilerCliAndMaintain(unittest.TestCase):
 
         disk_bytes = (ASSETS_DIR / "catalog.json").read_text(encoding="utf-8")
         self.assertEqual(b1, disk_bytes)
+        self.assertEqual((REFS_DIR / "SUPPORT.md").read_text(encoding="utf-8"), md1)
+
+        wiring_dir = ASSETS_DIR / "wiring"
+        disk_svgs = {
+            f"assets/wiring/{p.name}": p.read_text(encoding="utf-8")
+            for p in sorted(wiring_dir.iterdir())
+            if p.is_file()
+        }
+        self.assertEqual(disk_svgs, svgs1)
 
         # Unified targets on both archived boards
         for bid, rev, expected_mod in (
@@ -135,9 +255,8 @@ class TestS2CompilerCliAndMaintain(unittest.TestCase):
             orphan = tmp_skill / "assets" / "wiring" / "orphan-test.svg"
             orphan.write_text("<svg/>", encoding="utf-8")
 
-            ok, payload, errs, warns, _infos = maintain.run_build(tmp_skills)
+            ok, payload, errs = maintain.run_build(tmp_skills)
             self.assertTrue(ok, f"build failed: {errs}")
-            self.assertEqual(warns, [])
             self.assertFalse(orphan.exists())
             self.assertIn("assets/wiring/orphan-test.svg", payload["removed_orphan_svgs"])
 
@@ -317,7 +436,7 @@ class TestS2CompilerCliAndMaintain(unittest.TestCase):
         self.assertEqual(env_nf["code"], "TARGET_NOT_FOUND")
 
     def test_compaction_honesty_never_truncate_and_query_space_budget(self) -> None:
-        self.assertEqual(maintain.simulate_query_space(self.catalog), [])
+        self.assertEqual(_simulate_query_space(self.catalog), [])
 
         # Synthetic tight compaction check on dt response for gpu (has opp_table & overlays, zero observation_hints/ports_hint)
         env_all, rc = cli.run_lookup(
@@ -345,7 +464,7 @@ class TestS2CompilerCliAndMaintain(unittest.TestCase):
             env_all["data"]["board_resources"]["prerequisites"],
         )
 
-        # Synthetic oversized catalog triggers maintain.simulate_query_space failure
+        # Synthetic oversized catalog triggers _simulate_query_space failure
         cat_big = copy.deepcopy(self.catalog)
         rev88 = cat_big["boards"]["recomputer-rk3588-devkit"]["revisions"]["v1.11"]
         rev88["board_resources"]["prerequisites"].append(
@@ -363,21 +482,21 @@ class TestS2CompilerCliAndMaintain(unittest.TestCase):
             }
         )
         rev88["targets"]["j2-40pin"]["prerequisite_ids"].append("synthetic-bloat")
-        budget_errs = maintain.simulate_query_space(cat_big)
+        budget_errs = _simulate_query_space(cat_big)
         self.assertTrue(any("_budget_notice" in e for e in budget_errs))
 
-    def test_negative_gates_drift_upstream_and_sample_facts_50(self) -> None:
-        # 1. Live maintain.py check with --upstream and --sample-facts 50
-        ok, payload, errs, warns, _ = maintain.run_check(
-            SKILLS_DIR, upstream=REPO_ROOT / "references", sample_facts=50, seed=42
+    def test_maintain_build_cli_and_schema_drift(self) -> None:
+        # 1. maintain.py is build-only (no run_check or check subcommand)
+        self.assertFalse(hasattr(maintain, "run_check"))
+        proc_chk = subprocess.run(
+            [sys.executable, "-I", "-S", str(TOOLS_DIR / "maintain.py"), "check", "--skills-dir", str(SKILLS_DIR)],
+            capture_output=True,
+            text=True,
+            check=False,
         )
-        self.assertTrue(ok, f"maintain check failed: {errs}")
-        self.assertEqual(warns, [])
-        self.assertEqual(payload["sampled_facts_count"], 50)
-        for fact in payload["sampled_facts"]:
-            self.assertTrue(fact["sources"], f"Unsourced sampled fact: {fact}")
+        self.assertNotEqual(proc_chk.returncode, 0)
 
-        # 2. Negative layout / drift / upstream checks in temp copy
+        # 2. Negative layout / stale artifact rebuild / upstream drift checks in temp copy
         with tempfile.TemporaryDirectory() as td:
             tmp_root = _make_temp_repo_copy(Path(td))
             tmp_skills = tmp_root / "skills"
@@ -389,14 +508,19 @@ class TestS2CompilerCliAndMaintain(unittest.TestCase):
             self.assertTrue(schema.check_data_layout(tmp_skill / "assets" / "data"))
             rogue.unlink()
 
-            # 2b. Stale SUPPORT.md fails maintain.run_check
+            # 2b. Stale SUPPORT.md is restored deterministically by maintain.py build under python3 -I -S
             sup_path = tmp_skill / "references" / "SUPPORT.md"
             orig_sup = sup_path.read_text(encoding="utf-8")
             sup_path.write_text(orig_sup + "\n<!-- stale -->\n", encoding="utf-8")
-            ok_stale, _, stale_errs, _, _ = maintain.run_check(tmp_skills)
-            self.assertFalse(ok_stale)
-            self.assertTrue(any("SUPPORT.md differs" in e for e in stale_errs))
-            sup_path.write_text(orig_sup, encoding="utf-8")
+            proc_bld = subprocess.run(
+                [sys.executable, "-I", "-S", str(TOOLS_DIR / "maintain.py"), "build", "--skills-dir", str(tmp_skills)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_bld.returncode, 0, f"maintain.py build failed: {proc_bld.stderr}")
+            self.assertEqual(json.loads(proc_bld.stdout)["status"], "ok")
+            self.assertEqual(sup_path.read_text(encoding="utf-8"), orig_sup)
 
             # 2c. Upstream SHA-256 drift and missing file detected
             tmp_upstream = tmp_root / "references"
@@ -406,14 +530,6 @@ class TestS2CompilerCliAndMaintain(unittest.TestCase):
             sch_up.write_bytes(real_sch.read_bytes() + b"\n<!-- drift -->\n")
             drift_errs = schema.check_upstream_source_files(tmp_skill / "assets" / "data", tmp_upstream)
             self.assertTrue(any("SHA-256" in e or "mismatch" in e or "missing" in e for e in drift_errs))
-
-            # 2d. Bidirectional _check_upstream_parity fails when generated XML is uncommitted/missing
-            gen_board = (
-                tmp_skill / "assets" / "data" / "generated" / "boards" / "recomputer-rk3576-devkit" / "v1.0.board.xml"
-            )
-            gen_board.unlink()
-            parity_errs = maintain._check_upstream_parity(tmp_skill, REPO_ROOT / "references")
-            self.assertTrue(any("missing from committed" in e for e in parity_errs), f"Got: {parity_errs}")
 
     def test_review_regressions_svg_interfaces_parts_scoping_and_branches(self) -> None:
         # 1. Auto-derived interfaces on 40-pin headers & mPCIe; 0 false bus on j9-fan

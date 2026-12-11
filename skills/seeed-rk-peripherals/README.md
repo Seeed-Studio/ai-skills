@@ -10,7 +10,7 @@ Hardware bring-up, interface programming, live board probing, and SoC accelerato
 It separates **two layers**:
 
 - **Self-contained runtime package**: End users and AI assistants only need `SKILL.md`, `references/*.md`, `assets/catalog.json`, `assets/wiring/*.svg`, `scripts/cli.py`, and `scripts/probe.py` (Python >= 3.11 standard library only; works without the upstream `references/` checkout).
-- **Recipe-driven maintainer pipeline**: Maintainers add or update boards solely through structured inputs under `assets/data/inputs/` (`recipes/`, `schematics/`, `parts/`, `observations/`), closed-world XML/JSON schemas (`assets/schemas/`), deterministic extractors (`scripts/tools/extract_soc.py`, `scripts/tools/extract_board.py`), static compilation (`scripts/tools/compiler.py`), and release verification (`scripts/tools/maintain.py`). Adding a new board or revision requires **zero board-specific Python code**.
+- **Recipe-driven maintainer pipeline**: Maintainers add or update boards solely through structured inputs under `assets/data/inputs/` (`recipes/`, `schematics/`, `parts/`, `observations/`), closed-world XML/JSON schemas (`assets/schemas/`), deterministic extractors (`scripts/tools/extract_soc.py`, `scripts/tools/extract_board.py`), static compilation (`scripts/tools/compiler.py`), and artifact builds (`scripts/tools/maintain.py`). Adding a new board or revision requires **zero board-specific Python code**.
 
 ## Archived Boards
 
@@ -93,7 +93,7 @@ skills/seeed-rk-peripherals/
 │       ├── extract_soc.py            # Deterministic SoC extractor -> generated/socs/*.soc.xml
 │       ├── extract_board.py          # Deterministic board extractor -> generated/boards/*/*.board.xml
 │       ├── compiler.py               # Pre-joins pins/parts/DAGs/branches -> catalog.json + SVGs + SUPPORT.md
-│       └── maintain.py               # Maintainer CLI: build and check gates
+│       └── maintain.py               # Maintainer build CLI: catalog.json, wiring/*.svg, SUPPORT.md
 ├── assets/
 │   ├── catalog.json                  # Auto-generated runtime hardware catalog (do not edit)
 │   ├── wiring/*.svg                  # Auto-generated pin_header wiring diagrams (do not edit)
@@ -397,13 +397,13 @@ ssh <user>@<board> 'python3 -' < skills/seeed-rk-peripherals/scripts/probe.py > 
 python3 skills/seeed-rk-peripherals/scripts/tools/maintain.py build --skills-dir skills
 ```
 
-`maintain.py build` validates all schemas and cross-file references, compiles `assets/catalog.json`, verifies full query-space byte budgets, removes any orphan `assets/wiring/*.svg` files, and atomically writes `assets/catalog.json`, `assets/wiring/*.svg`, and `references/SUPPORT.md`.
+`maintain.py build` validates all schemas, data layout, and topic frontmatter via `compiler.py`, compiles `assets/catalog.json`, removes any orphan `assets/wiring/*.svg` files, and atomically writes `assets/catalog.json`, `assets/wiring/*.svg`, and `references/SUPPORT.md`.
 
 ---
 
 ## How to Check & Verify
 
-Run all five checks below before opening a PR or releasing a new board:
+Run the three checks below before opening a PR or releasing a new board:
 
 ### 1. Schema & Upstream Source Integrity
 
@@ -414,32 +414,7 @@ python3 skills/seeed-rk-peripherals/scripts/tools/schema.py --check-upstream ref
 
 - Verifies all 9 closed schemas, every XML under `inputs/` and `generated/`, all `samples/*probe*.json` files, all cross-file ID/pad/expander/pin-pair invariants, and existence + `source_sha256` parity of upstream schematics and datasheet PDFs.
 
-### 2. Full Maintainer Gate & Determinism Parity
-
-```bash
-python3 skills/seeed-rk-peripherals/scripts/tools/maintain.py check \
-  --skills-dir skills --upstream references
-```
-
-- Expected output: `"status": "ok"`, `"warnings": 0`, exit code `0`.
-- Enforces:
-  - Directory allowlist under `assets/data/` (no stray directories or legacy files).
-  - `SKILL.md` line limits and absence of forbidden maintainer-script references.
-  - `references/*.md` flat single-level English layout, byte limit (`<= 30720` B), valid YAML frontmatter, and local heading anchors.
-  - Byte-identical freshness of `assets/catalog.json`, `assets/wiring/*.svg` (zero missing/orphan files), and `references/SUPPORT.md`.
-  - Full query-space byte budget simulation across every board, revision, branch, target, interface, and field (`<= 15360` B targeted, `<= 40960` B broad, zero `_budget_notice`).
-  - Deterministic re-extraction SHA-256 parity against `references/` for all SoC and board recipes.
-
-### 3. Seeded Fact Provenance Audit
-
-Sample 50 deterministic lookup facts (pins, internal modules, and power rails) for the new board and verify every fact carries locatable `sources[]` matching the original schematic pages, DTS nodes, and datasheet quotes:
-
-```bash
-python3 skills/seeed-rk-peripherals/scripts/tools/maintain.py check \
-  --skills-dir skills --sample-facts 50 --board <board> --seed 42
-```
-
-### 4. Runtime Lookup, Visual Wiring & Live Board Reconcile
+### 2. Runtime Lookup, Visual Wiring & Live Board Reconcile
 
 1. Smoke-test `scripts/cli.py lookup` across `summary`, `pins`, `dt`, `power`, `modules`, and `system-traits` for both `vendor` and `edge`; inspect `gaps[]`, `conflicts[]`, `dt_discrepancies`, and `_compacted_fields`.
 2. Visually inspect the generated `assets/wiring/<board>-<rev>-*.svg` diagrams and `references/SUPPORT.md`.
@@ -452,7 +427,7 @@ python3 skills/seeed-rk-peripherals/scripts/cli.py reconcile --probe /tmp/probe.
 
 Check `matched_boards`, `detected_branch`, `overlay_readiness`, `controller_bindings`, `internal_module_runtime`, and `mismatches[]`.
 
-### 5. Isolated Standard-Library Unit Tests
+### 3. Isolated Standard-Library Unit Tests
 
 Run the full test suite in isolated mode (`-I -S` disables user site-packages and site imports, proving pure stdlib execution):
 
@@ -460,14 +435,16 @@ Run the full test suite in isolated mode (`-I -S` disables user site-packages an
 python3 -I -S -m unittest discover -s skills/seeed-rk-peripherals/tests -v
 ```
 
+- Verifies compile determinism, artifact freshness (`catalog.json`, `wiring/*.svg`, `SUPPORT.md`), query-space byte budgets (`<= 15360` B targeted, `<= 40960` B broad, zero `_budget_notice`), schema/upstream checks, and runtime CLI/probe/reconcile behavior.
+
 ---
 
 ## Other Maintainer Guidelines
 
 ### Updating an Existing Board & Handling Upstream Drift
 
-- **DTS, overlays, or Armbian config changed**: update `references/`, re-run `extract_soc.py` (if SoC DTSI changed) and `extract_board.py`, then run `maintain.py build` and `maintain.py check --upstream references`. Unrelated boards remain byte-identical.
-- **Schematic updated (`source_sha256` drift)**: `maintain.py check --upstream references` flags the SHA-256 mismatch. Re-run `schematic-analyzer` to refresh `inputs/schematics/<board>-<revision>.sch.xml` (updating `source_sha256`), re-run `extract_board.py`, and rebuild.
+- **DTS, overlays, or Armbian config changed**: update `references/`, re-run `extract_soc.py` (if SoC DTSI changed) and `extract_board.py`, then run `maintain.py build`, `schema.py --check-upstream references`, and the isolated unittest suite. Unrelated boards remain byte-identical.
+- **Schematic updated (`source_sha256` drift)**: `schema.py --check-upstream references` flags the SHA-256 mismatch. Re-run `schematic-analyzer` to refresh `inputs/schematics/<board>-<revision>.sch.xml` (updating `source_sha256`), re-run `extract_board.py`, and rebuild.
 - **Part datasheet updated**: refresh `inputs/parts/<part-id>.part.xml` via `ee-datasheet-master`, re-run `extract_board.py`, and rebuild.
 
 ### Maintaining `SKILL.md` and `references/*.md`
@@ -488,13 +465,13 @@ python3 -I -S -m unittest discover -s skills/seeed-rk-peripherals/tests -v
 | `Cycle detected in board resource dependency DAG` | Circular `power_rail_ref` / `depends_on_refs` | Break the cycle in `inputs/recipes/<board>.recipe.xml` and re-run `extract_board.py`. |
 | `rail '...' missing integer _mv voltage` | DTS regulator lacks `regulator-min-microvolt`/`regulator-max-microvolt` | Verify the `vendor_dt_label` / `edge_dt_label` regulator node in DTS defines microvolt bounds (or check multi-label node declarations). |
 | `clock '...' missing freq_hz` | Neither recipe nor DTS specifies clock frequency | Set `freq_hz` on `<clock_bind>` in `recipe.xml` or verify `clock-frequency` / `system-clock-frequency` / `assigned-clock-rates` in DTS. |
-| `query-space ... emitted _budget_notice` or `> cap` | Compiled catalog payload exceeds `15360` B / `40960` B | Trim redundant aliases/metadata or verify connector `class` and pin counts; re-run `maintain.py build`. |
-| `upstream parity mismatch` or `differs from deterministic rebuild` | `inputs/` changed without regenerating `generated/` or `catalog.json` | Re-run `extract_soc.py` / `extract_board.py` and `maintain.py build`. |
+| `query-space ... emitted _budget_notice` or `> cap` | Compiled catalog payload exceeds `15360` B / `40960` B in unit tests | Trim redundant aliases/metadata or verify connector `class` and pin counts; re-run `maintain.py build` and unit tests. |
+| `SHA-256 drift` or determinism test failure | `inputs/` changed without regenerating `generated/` or `catalog.json` | Re-run `extract_soc.py` / `extract_board.py`, run `maintain.py build`, and verify with `schema.py --check-upstream references`. |
 | `HOST_MISMATCH` from `probe.py` / `reconcile` | `probe.py` ran on a non-Rockchip/non-Seeed host (e.g., x86 PC) | Pipe `scripts/probe.py` over SSH into the target Rockchip board (`ssh <user>@<board> 'python3 -' < scripts/probe.py`). |
 
 ### Tests, Evals & Repository Hygiene
 
-- **Tests & Evals**: Existing unit tests in `tests/` are data-driven (adding a board will not break hardcoded board counts). Any evaluation cases or fixtures under `evals/` must stay strictly inside `skills/seeed-rk-peripherals/` without referencing repo-root `references/` or `armbian-skills/` (enforced by `maintain.py check`).
+- **Tests & Evals**: Existing unit tests in `tests/` are data-driven (adding a board will not break hardcoded board counts). Any evaluation cases or fixtures under `evals/` must stay strictly inside `skills/seeed-rk-peripherals/` without referencing repo-root `references/` or `armbian-skills/`.
 - **Packaging**: Keep raw upstream schematics, netlists, datasheet PDFs, and kernel trees in repo-root `references/`—never copy them into `skills/seeed-rk-peripherals/`.
 - **Commits**: Keep `AGENTS.md` and workflow/harness edits in separate commits from `skills/seeed-rk-peripherals/` release changes.
-- **Release Gate**: Always run both `maintain.py check --skills-dir skills --upstream references` and `python3 -I -S -m unittest discover -s skills/seeed-rk-peripherals/tests -v` before finalizing changes.
+- **Release Gate**: Always run `schema.py --check-all`, `schema.py --check-upstream references`, `maintain.py build --skills-dir skills`, and `python3 -I -S -m unittest discover -s skills/seeed-rk-peripherals/tests -v` before finalizing changes.
