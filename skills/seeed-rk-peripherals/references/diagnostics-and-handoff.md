@@ -83,7 +83,15 @@ On Seeed RK Armbian (`bootscr_extlinux`), `CONFIG_OF_OVERLAY=n` so U-Boot merges
 
 ## Deep Read-Only Subsystem Checks & Frame-Drop Triage (`UJ-5`)
 
-Before running active output commands (`gpioset`, `i2cset`), run read-only checks matching the failing layer: `ls /proc/device-tree/__symbols__`, `tr '\0' '\n' < /proc/device-tree/<node>/status`, `zcat /proc/config.gz | grep <CONFIG>`, `gpioinfo`, `/sys/kernel/debug/pinctrl/*/pinmux-pins`, `/sys/class/regulator/regulator.*/{name,state,microvolts}`, `media-ctl -p`, `v4l2-ctl --list-devices`, `/sys/class/drm/*/status`, `lspci -vv`, `lsusb -t`, `ip -s link`, `/sys/class/devfreq/*/cur_freq`, and filtered `dmesg`.
+Before running active output commands (`gpioset`, `i2cset`), gather only the live facts needed for the failing or target layer in **one batched, filtered read-only command** (a single shell or SSH round trip) rather than issuing repeated small hops or dumping noisy files like full `/proc/config.gz`, unbounded `dmesg`, or whole `/sys` trees. Skip re-probing values already covered by `cli.py lookup` or a fresh `probe.py` snapshot.
+
+Select only the subsystem checks relevant to your task:
+
+- **DT, kernel config, GPIO/pinctrl, and power:** `ls /proc/device-tree/__symbols__`, `tr '\0' '\n' < /proc/device-tree/<node>/status`, `zgrep -E 'CONFIG_FOO|CONFIG_BAR' /proc/config.gz` (or `zcat /proc/config.gz | grep <CONFIG>`), `gpioinfo`, `/sys/kernel/debug/pinctrl/*/pinmux-pins`, `/sys/class/regulator/regulator.*/{name,state,microvolts}`.
+- **CPU, devfreq, and thermal scaling:** `/sys/devices/system/cpu/cpufreq/policy*/{affected_cpus,scaling_governor,scaling_available_governors,scaling_cur_freq,scaling_available_frequencies}`, `/sys/class/devfreq/*/{governor,cur_freq,available_frequencies}`, and `/sys/class/thermal/thermal_zone*/{type,temp}`.
+- **Media, PCIe, USB, and network:** `media-ctl -p`, `v4l2-ctl --list-devices`, `/sys/class/drm/*/status`, `lspci -vv`, `lsusb -t`, `ethtool <iface>`, `ip -s link`, and filtered `dmesg` (`dmesg | grep -iE '<subsys>|error|fail' | tail -n 40`).
+
+If the target board is unreachable, or a live check fails due to missing tools or permissions, never substitute memorized frequencies, sysfs paths, kernel configs, or driver states. State clearly what could not be verified, give the user one compact copy-paste read-only command combining the needed checks, and ask for its output before locking board-specific tuning or commands.
 
 When single-shot I/O succeeds but continuous capture or high-rate streaming drops frames (`UJ-5`), rule out electrical/bus bottlenecks (`TXS0108E` slew/capacitance, `conflict_groups`, shared USB/PCIe bandwidth, regulator droop under load) and compare driver error/IRQ/DMA counters (`ip -s link`, `/proc/interrupts`, `v4l2-ctl`, `dmesg`, CPU/DDR/NPU/GPU `devfreq` rates) against userspace receive counts before resizing ring buffers or pinning threads.
 

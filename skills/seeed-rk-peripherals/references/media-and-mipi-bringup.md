@@ -70,6 +70,8 @@ python3 <skill-dir>/scripts/cli.py lookup --board <board> --revision <rev> \
 
 `--fields modules` returns each module's branch-resolved `dt_label`, `default_status`, `opp_table` (frequencies and voltages), `normal_rates_hz`, `supply_rails`, `companion_nodes` (power domains, IOMMU, sub-cores), and prebuilt `available_overlays`. On a live board, `probe.py` collects `internal_modules.devfreq`, `drm_accel`, and `regulators`, and `cli.py reconcile --probe` compares runtime frequencies and enablement against the baseline (`internal_module_runtime`).
 
+Because `catalog.json` focuses on static accelerator OPPs (`gpu`, `npu`, `vop`, etc.), runtime states such as CPU `cpufreq` clusters, DDR `dmc` devfreq, thermal trip points, and active governors depend on the booted kernel and workload. Read those values on demand in one batched, filtered read-only command on the target board (see [Diagnostics and Handoff](diagnostics-and-handoff.md)), or ask the user to run that command when the board is unreachable rather than recalling frequencies or paths from memory.
+
 When tuning GPU/NPU/VPU/RGA performance or enabling disabled blocks: check both DT `default_status` and `companion_nodes`, verify `opp_table` and `supply_rails` voltage limits before lowering or raising OPPs via DT overlays, monitor thermal throttling alongside active `devfreq` rates, and remember that proprietary userspace NPU/MPP runtimes may require `vendor` kernel drivers (`rknpu`, `mpp`) that behave differently on `edge`.
 
 ## Sustained-Streaming Integration
