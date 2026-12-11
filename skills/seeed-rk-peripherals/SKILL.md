@@ -56,25 +56,30 @@ rather than assuming the current working directory is the skill root.
 
 ### 1. Identify Environment and Lock Scope
 
-- **On the target board (or with a user-provided snapshot):** Run `cli.py probe` (or read the
-  provided snapshot) first:
+- **On the target board, over SSH, or with a user-provided snapshot:** Collect a read-only `2.0.0`
+  snapshot and reconcile it against `catalog.json` on the host:
   ```bash
-  python3 <skill-dir>/scripts/cli.py probe --timeout 10 --output /tmp/probe-snapshot.json
+  # Direct on target board (with local skill copy):
+  python3 <skill-dir>/scripts/cli.py probe --timeout 10 --output /tmp/probe-snapshot.json --reconcile
+
+  # Zero-install over SSH pipe from host -> reconcile on host:
+  ssh <board> python3 - < <skill-dir>/scripts/probe.py --timeout 10 > /tmp/probe-snapshot.json
+  python3 <skill-dir>/scripts/cli.py reconcile --probe /tmp/probe-snapshot.json
   ```
-  Note: When inspecting over SSH without copying `scripts/`, read
-  `/proc/device-tree/compatible`, `/etc/armbian-release`, `/boot/armbianEnv.txt`,
-  `/proc/cmdline`, `/proc/device-tree/__symbols__`, and `/sys/devices/platform/` directly.
-  - **Discard `status="host_mismatch"`:** `probe` ran on a development host or non-Seeed/Rockchip
-    platform; never treat its output as live target data.
-  - **Confirm identity and revision:** Match `identity.compatible` and
-    `identity.eeprom_board_code` against catalog `root_compatible`; confirm the PCB revision via
-    silkscreen before wiring (`probe` may omit PCB revision).
+  - **Discard `status="host_mismatch"` (`HOST_MISMATCH`):** `/proc/device-tree/compatible` was
+    missing, unreadable, or empty (development host or unsupported platform); `probe.py` exits `2`
+    with zero executed commands, and `cli.py reconcile` blocks with `HOST_MISMATCH`.
+  - **Confirm identity and revision:** `cli.py reconcile` matches `identity.compatible`,
+    `os_and_image.armbian_release.BOARD`, and generic `identity.nvmem_devices` against catalog
+    `root_compatible` and `identity_eeprom`; always confirm PCB revision via silkscreen when
+    `revision_disambiguation_required` is `true`.
   - **Check wrappers and system state:** Read each field's `{value, state, source}` wrapper
     (`observed` vs `not_present`, `permission_denied`, `unknown`) rather than null values.
-    Inspect `os_and_image.kernel_release`, `armbian_release.BRANCH`, `boot_and_storage.cmdline`
-    (active debug console UART and PCIe boot args), `boot_and_storage.armbian_env`,
-    `devicetree_and_drivers.dt_symbols_present` and `loaded_modules`, `controller_nodes`, and
-    `packages.versions` (to match `libgpiod2` v1 vs `libgpiod3` v2 APIs and check tools).
+    Inspect `os_and_image.kernel_release`, `os_and_image.kernel_config` (`/proc/config.gz`
+    readability), `armbian_release.BRANCH`, `boot_and_storage.cmdline`,
+    `boot_and_storage.armbian_env`, `devicetree_and_drivers.dt_symbols_present` and
+    `loaded_modules`, `controller_nodes`, `internal_modules` (`devfreq`, `drm_accel`,
+    `regulators`), and `packages.versions` (`libgpiod2` v1 vs `libgpiod3` v2 APIs).
 - **On a development host:** Extract board, revision, branch, connector, or interface from the
   user's request, project configuration, or logs.
 

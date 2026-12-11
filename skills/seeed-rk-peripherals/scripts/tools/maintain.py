@@ -526,6 +526,7 @@ def _validate_base(peri_dir: Path, skills_dir: Path) -> Tuple[List[str], List[st
     # AST & zero-board-branch gates
     errors.extend(schema.check_cross_skill_isolation(peri_dir))
     errors.extend(schema.check_cli_isolation(peri_dir))
+    errors.extend(schema.check_probe_isolation(peri_dir))
     errors.extend(schema.check_zero_board_branches(peri_dir))
 
     # References & SKILL.md

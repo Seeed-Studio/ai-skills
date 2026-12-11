@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only runtime CLI for seeed-rk-peripherals v2.0.0: lookup.
+"""Read-only runtime CLI for seeed-rk-peripherals v2.0.0: lookup, reconcile, and probe.
 
 Python >= 3.11 standard library only:
 - Zero imports from maintainer tools, xml.*, or markdown/yaml parsers.
@@ -12,12 +12,18 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import probe  # noqa: E402
+
 SCHEMA_VERSION = "2.0.0"
 
 TARGETED_MAX_BYTES = 15360
@@ -1548,6 +1554,969 @@ def run_lookup(
 
 
 # ---------------------------------------------------------------------------
+# Host-side probe snapshot validation & static reconcile (E02-REQ-16, 17)
+# ---------------------------------------------------------------------------
+
+_MMIO_TOKEN_RE = re.compile(r"([0-9a-fA-F]{8}\.[A-Za-z0-9_-]+)")
+
+
+def _matches_json_type(val: Any, expected: str) -> bool:
+    if expected == "object":
+        return isinstance(val, dict)
+    if expected == "array":
+        return isinstance(val, list)
+    if expected == "string":
+        return isinstance(val, str)
+    if expected == "integer":
+        return isinstance(val, int) and not isinstance(val, bool)
+    if expected == "number":
+        return isinstance(val, (int, float)) and not isinstance(val, bool)
+    if expected == "boolean":
+        return isinstance(val, bool)
+    if expected == "null":
+        return val is None
+    return False
+
+
+def _validate_json_node(
+    val: Any,
+    node: Dict[str, Any],
+    defs: Dict[str, Any],
+    ctx: str,
+    errors: List[str],
+) -> None:
+    if "$ref" in node:
+        ref = node["$ref"]
+        if not isinstance(ref, str) or not ref.startswith("#/$defs/"):
+            errors.append(f"{ctx}: unsupported schema $ref {ref!r}")
+            return
+        key = ref[len("#/$defs/") :]
+        target = defs.get(key)
+        if not isinstance(target, dict):
+            errors.append(f"{ctx}: missing schema $defs/{key}")
+            return
+        _validate_json_node(val, target, defs, ctx, errors)
+
+    if "const" in node and val != node["const"]:
+        errors.append(f"{ctx}: expected const {node['const']!r}, got {val!r}")
+
+    if "enum" in node and val not in node["enum"]:
+        errors.append(f"{ctx}: value {val!r} not in enum {node['enum']}")
+
+    if "type" in node:
+        tval = node["type"]
+        allowed = [tval] if isinstance(tval, str) else list(tval)
+        if not any(_matches_json_type(val, t) for t in allowed):
+            errors.append(f"{ctx}: expected type {tval}, got {type(val).__name__}")
+            return
+
+    if isinstance(val, str):
+        if "minLength" in node and len(val) < int(node["minLength"]):
+            errors.append(f"{ctx}: string length {len(val)} < minLength {node['minLength']}")
+        if "pattern" in node and re.search(node["pattern"], val) is None:
+            errors.append(f"{ctx}: string {val!r} does not match pattern {node['pattern']!r}")
+
+    if isinstance(val, list):
+        if "minItems" in node and len(val) < int(node["minItems"]):
+            errors.append(f"{ctx}: array length {len(val)} < minItems {node['minItems']}")
+        if isinstance(node.get("items"), dict):
+            for idx, item in enumerate(val):
+                _validate_json_node(item, node["items"], defs, f"{ctx}[{idx}]", errors)
+
+    if isinstance(val, dict):
+        for req in node.get("required", []):
+            if req not in val:
+                errors.append(f"{ctx}: missing required key '{req}'")
+        props = node.get("properties", {})
+        addl = node.get("additionalProperties", True)
+        for k, v in val.items():
+            if k in props:
+                _validate_json_node(v, props[k], defs, f"{ctx}.{k}", errors)
+            elif addl is False:
+                errors.append(f"{ctx}: undeclared property '{k}' (additionalProperties=false)")
+            elif isinstance(addl, dict):
+                _validate_json_node(v, addl, defs, f"{ctx}.{k}", errors)
+
+
+def validate_probe_snapshot(snapshot: Any, skill_dir: Path | str) -> List[str]:
+    """Validate probe snapshot against assets/schemas/probe-snapshot.schema.json via stdlib json."""
+    schema_path = Path(skill_dir) / "assets" / "schemas" / "probe-snapshot.schema.json"
+    if not schema_path.is_file():
+        return [f"probe-snapshot.schema.json not found at {schema_path}"]
+    try:
+        schema_doc = json.loads(schema_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"failed to load {schema_path}: {exc}"]
+    errors: List[str] = []
+    defs = schema_doc.get("$defs", {}) if isinstance(schema_doc, dict) else {}
+    _validate_json_node(snapshot, schema_doc, defs, "$", errors)
+    return errors
+
+
+def _format_i2c_addr_hex4(addr: Optional[str]) -> Optional[str]:
+    if not addr:
+        return None
+    try:
+        return f"{int(addr, 16):04x}"
+    except ValueError:
+        return None
+
+
+def _evaluate_nvmem_against_eeprom(
+    nvmem_wrap: Dict[str, Any],
+    ee: Dict[str, Any],
+    soc_ctrls: Dict[str, Any],
+) -> Dict[str, Any]:
+    if not ee.get("present"):
+        return {"status": "not_applicable", "matched_device": None}
+
+    addr_hex4 = _format_i2c_addr_hex4(ee.get("address"))
+    ctrl_ref = ee.get("i2c_controller_ref")
+    ctrl_mmio = (soc_ctrls.get(ctrl_ref) or {}).get("mmio") if ctrl_ref else None
+    nv_state = nvmem_wrap.get("state")
+    nv_val = nvmem_wrap.get("value")
+
+    if not isinstance(nv_val, list):
+        return {
+            "status": "permission_denied" if nv_state == "permission_denied" else "not_present",
+            "matched_device": None,
+            "expected_controller": ctrl_ref,
+            "expected_address": ee.get("address"),
+        }
+
+    candidates: List[Dict[str, Any]] = []
+    for entry in nv_val:
+        if not isinstance(entry, dict):
+            continue
+        dev = str(entry.get("device") or "").lower()
+        sp = str(entry.get("sysfs_path") or "").lower()
+        rp = str(entry.get("resolved_path") or "").lower()
+        addr_match = bool(addr_hex4 and (f"-{addr_hex4}" in dev or f"-{addr_hex4}" in sp or f"-{addr_hex4}" in rp))
+        if not addr_match:
+            continue
+        if ctrl_mmio and rp and ctrl_mmio.lower() not in rp:
+            continue
+        candidates.append(entry)
+
+    if not candidates:
+        return {
+            "status": "permission_denied" if nv_state == "permission_denied" else "not_present",
+            "matched_device": None,
+            "expected_controller": ctrl_ref,
+            "expected_address": ee.get("address"),
+        }
+
+    entry = candidates[0]
+    if entry.get("state") == "permission_denied":
+        return {
+            "status": "permission_denied",
+            "matched_device": entry,
+            "expected_controller": ctrl_ref,
+            "expected_address": ee.get("address"),
+        }
+    if entry.get("state") == "unknown":
+        return {
+            "status": "unknown",
+            "matched_device": entry,
+            "expected_controller": ctrl_ref,
+            "expected_address": ee.get("address"),
+        }
+
+    hex_prefix = str(entry.get("hex_prefix") or "").lower()
+    ascii_val = str(entry.get("ascii") or "")
+    is_blank = (not hex_prefix) or set(hex_prefix) <= {"f"} or set(hex_prefix) <= {"0"}
+    if is_blank:
+        return {
+            "status": "blank_or_unprogrammed",
+            "matched_device": entry,
+            "expected_controller": ctrl_ref,
+            "expected_address": ee.get("address"),
+            "expected_magic_hex": ee.get("magic_hex"),
+            "expected_board_code": ee.get("board_code"),
+        }
+
+    magic_hex = str(ee.get("magic_hex") or "").lower()
+    board_code = str(ee.get("board_code") or "")
+    magic_match = bool(magic_hex and (hex_prefix.startswith(magic_hex) or magic_hex.startswith(hex_prefix)))
+    code_match = bool(not magic_hex and board_code and board_code in ascii_val)
+    return {
+        "status": "matched" if (magic_match or code_match) else "mismatch",
+        "matched_device": entry,
+        "expected_controller": ctrl_ref,
+        "expected_address": ee.get("address"),
+        "expected_magic_hex": ee.get("magic_hex"),
+        "expected_board_code": ee.get("board_code"),
+    }
+
+
+def run_reconcile(
+    catalog: Dict[str, Any],
+    snapshot: Any,
+    *,
+    skill_dir: Path | str = SCRIPT_DIR.parent,
+    board: Optional[str] = None,
+    revision: Optional[str] = None,
+    branch: Optional[str] = None,
+) -> Tuple[Dict[str, Any], int]:
+    """Statically reconcile a probe snapshot 2.0.0 against catalog.json v2."""
+    val_errs = validate_probe_snapshot(snapshot, skill_dir)
+    if val_errs:
+        return (
+            _error_envelope(
+                status="error",
+                code="INVALID_PROBE_SNAPSHOT",
+                message="; ".join(val_errs[:5]),
+            ),
+            1,
+        )
+
+    if snapshot.get("status") == "host_mismatch":
+        return (
+            _error_envelope(
+                status="blocked",
+                code="HOST_MISMATCH",
+                message=(
+                    "Probe snapshot has status='host_mismatch'; target hardware DT compatible was not observed."
+                ),
+                candidates=_board_candidates(catalog),
+                disambiguation_check=(
+                    "Run 'scripts/probe.py' directly on the target board or via 'ssh <board> python3 - < scripts/probe.py'."
+                ),
+            ),
+            2,
+        )
+
+    if branch and branch not in SUPPORTED_BRANCHES:
+        return (
+            _error_envelope(
+                status="error",
+                code="INVALID_ARGUMENT",
+                message=f"Unsupported --branch '{branch}'. Expected one of {SUPPORTED_BRANCHES}.",
+            ),
+            1,
+        )
+
+    boards = catalog.get("boards", {})
+    socs = catalog.get("socs", {})
+
+    if board and board not in boards:
+        return (
+            _error_envelope(
+                status="blocked",
+                code="UNKNOWN_BOARD",
+                message=f"Board '{board}' is not archived in catalog.json.",
+                candidates=_board_candidates(catalog),
+                disambiguation_check="Verify --board ID against references/SUPPORT.md.",
+            ),
+            2,
+        )
+    if board and revision and revision not in boards[board].get("revisions", {}):
+        avail = sorted(boards[board].get("revisions", {}).keys())
+        return (
+            _error_envelope(
+                status="blocked",
+                code="UNKNOWN_REVISION",
+                message=f"Revision '{revision}' is not archived for '{board}'.",
+                candidates=[{"board": board, "available_revisions": avail}],
+                disambiguation_check=f"Check PCB silkscreen revision against: {', '.join(avail)}.",
+            ),
+            2,
+        )
+
+    ident = snapshot["identity"]
+    os_img = snapshot["os_and_image"]
+    boot_st = snapshot["boot_and_storage"]
+    dt_drv = snapshot["devicetree_and_drivers"]
+    ctrl_nodes = snapshot["controller_nodes"]
+    int_mods_snap = snapshot["internal_modules"]
+
+    compat_list: List[str] = (
+        ident["compatible"]["value"]
+        if ident["compatible"]["state"] == "observed" and isinstance(ident["compatible"]["value"], list)
+        else []
+    )
+    armbian_rel: Dict[str, Any] = (
+        os_img["armbian_release"]["value"]
+        if os_img["armbian_release"]["state"] == "observed" and isinstance(os_img["armbian_release"]["value"], dict)
+        else {}
+    )
+    armbian_img_rel: Dict[str, Any] = (
+        os_img["armbian_image_release"]["value"]
+        if os_img["armbian_image_release"]["state"] == "observed"
+        and isinstance(os_img["armbian_image_release"]["value"], dict)
+        else {}
+    )
+    armbian_board = armbian_rel.get("BOARD") or armbian_img_rel.get("BOARD")
+    nvmem_wrap = ident["nvmem_devices"]
+
+    matched_boards: List[Dict[str, Any]] = []
+    match_details: Dict[str, Dict[str, Any]] = {}
+
+    for bid, bdata in sorted(boards.items()):
+        soc_ref = bdata["soc_ref"]
+        soc_obj = socs.get(soc_ref, {})
+        soc_ctrls = soc_obj.get("controllers", {})
+        revs_map = bdata.get("revisions", {})
+        avail_revs = sorted(revs_map.keys())
+        rep_rev = revision if (revision and revision in revs_map) else avail_revs[0]
+        rep_rdata = revs_map[rep_rev]
+
+        compat_branch_hits: List[str] = []
+        for rev_k, rdata in sorted(revs_map.items()):
+            _ = rev_k
+            for bn, bv in sorted(rdata.get("branches", {}).items()):
+                rc = bv.get("root_compatible")
+                if rc and rc in compat_list and bn not in compat_branch_hits:
+                    compat_branch_hits.append(bn)
+
+        board_name_hit = bool(
+            armbian_board and (armbian_board == bid or armbian_board in bdata.get("aliases", []))
+        )
+        ee = rep_rdata.get("system_traits", {}).get("identity_eeprom", {})
+        ee_eval = _evaluate_nvmem_against_eeprom(nvmem_wrap, ee, soc_ctrls)
+
+        signals: List[str] = []
+        if compat_branch_hits:
+            signals.append("compatible")
+        if board_name_hit:
+            signals.append("armbian_release.BOARD")
+        if ee_eval["status"] == "matched":
+            signals.append("nvmem_devices")
+
+        if signals:
+            matched_boards.append(
+                {
+                    "board": bid,
+                    "soc": soc_ref,
+                    "commercial_name": bdata.get("commercial_name"),
+                    "matched_signals": signals,
+                    "compatible_branch_hits": compat_branch_hits,
+                    "eeprom_status": ee_eval["status"],
+                    "available_revisions": avail_revs,
+                }
+            )
+        match_details[bid] = {
+            "compat_branch_hits": compat_branch_hits,
+            "board_name_hit": board_name_hit,
+            "eeprom_eval": ee_eval,
+        }
+
+    mismatches: List[Dict[str, Any]] = []
+    gaps: List[Dict[str, Any]] = []
+
+    if board:
+        selected_bid = board
+        matched_ids = [m["board"] for m in matched_boards]
+        if matched_ids and selected_bid not in matched_ids:
+            mismatches.append(
+                {
+                    "id": "mismatch-cli-board",
+                    "subject": "board_identity",
+                    "attribute": "board",
+                    "expected": selected_bid,
+                    "observed": matched_ids,
+                }
+            )
+    else:
+        if not matched_boards:
+            return (
+                _error_envelope(
+                    status="blocked",
+                    code="UNKNOWN_BOARD",
+                    message="Probe snapshot did not match any archived board in catalog.json.",
+                    candidates=_board_candidates(catalog),
+                    disambiguation_check=(
+                        "Verify /proc/device-tree/compatible and /etc/armbian-release against references/SUPPORT.md."
+                    ),
+                ),
+                2,
+            )
+        if len(matched_boards) > 1:
+            return (
+                _error_envelope(
+                    status="blocked",
+                    code="BOARD_REQUIRED",
+                    message="Probe snapshot matched multiple archived boards; pass --board.",
+                    candidates=matched_boards,
+                    disambiguation_check="Confirm exact board model from PCB silkscreen and pass --board.",
+                ),
+                2,
+            )
+        selected_bid = matched_boards[0]["board"]
+
+    bdata = boards[selected_bid]
+    board_soc = bdata["soc_ref"]
+    soc_obj = socs.get(board_soc, {})
+    revs_map = bdata.get("revisions", {})
+    avail_revs = sorted(revs_map.keys())
+    if revision:
+        if revision not in revs_map:
+            return (
+                _error_envelope(
+                    status="blocked",
+                    code="UNKNOWN_REVISION",
+                    message=f"Revision '{revision}' is not archived for '{selected_bid}'.",
+                    candidates=[{"board": selected_bid, "available_revisions": avail_revs}],
+                    disambiguation_check=f"Check PCB silkscreen revision against: {', '.join(avail_revs)}.",
+                ),
+                2,
+            )
+        selected_rev = revision
+    elif len(avail_revs) == 1:
+        selected_rev = avail_revs[0]
+    else:
+        return (
+            _error_envelope(
+                status="blocked",
+                code="REVISION_REQUIRED",
+                message=f"Board '{selected_bid}' has multiple revisions ({', '.join(avail_revs)}); pass --revision.",
+                candidates=[{"board": selected_bid, "available_revisions": avail_revs}],
+                disambiguation_check="Read PCB revision label on silkscreen and pass --revision <rev>.",
+            ),
+            2,
+        )
+
+    rev_data = revs_map[selected_rev]
+    sel_detail = match_details[selected_bid]
+    ee_eval = _evaluate_nvmem_against_eeprom(
+        nvmem_wrap,
+        rev_data.get("system_traits", {}).get("identity_eeprom", {}),
+        soc_obj.get("controllers", {}),
+    )
+    if ee_eval["status"] == "blank_or_unprogrammed":
+        gaps.append(
+            {
+                "id": "gap-eeprom-unprogrammed",
+                "kind": "blank_or_unprogrammed_eeprom",
+                "missing_fields": ["identity.nvmem_devices.magic_hex"],
+                "minimal_check": (
+                    f"EEPROM at {ee_eval.get('expected_controller')}:{ee_eval.get('expected_address')} "
+                    "is blank/unprogrammed (all-FF/00); confirm board identity via PCB silkscreen."
+                ),
+            }
+        )
+    elif ee_eval["status"] == "mismatch":
+        dev = ee_eval.get("matched_device") or {}
+        mismatches.append(
+            {
+                "id": "mismatch-identity-eeprom",
+                "subject": "identity_eeprom",
+                "attribute": "magic_hex",
+                "expected": ee_eval.get("expected_magic_hex"),
+                "observed": dev.get("hex_prefix"),
+                "ascii": dev.get("ascii"),
+            }
+        )
+    elif ee_eval["status"] in ("not_present", "permission_denied", "unknown"):
+        gaps.append(
+            {
+                "id": f"gap-eeprom-{ee_eval['status']}",
+                "kind": "unobserved_eeprom",
+                "missing_fields": ["identity.nvmem_devices"],
+                "minimal_check": "Inspect /sys/bus/nvmem/devices/*/nvmem with read permission on target.",
+            }
+        )
+
+    # Silkscreen revision disambiguation (probe cannot verify PCB silkscreen revision)
+    revision_disambiguation_required = True
+    gaps.append(
+        {
+            "id": "gap-revision-disambiguation",
+            "kind": "revision_disambiguation",
+            "missing_fields": ["pcb_revision_hardware_id"],
+            "minimal_check": "Confirm PCB silkscreen revision label on the board before wiring or flashing.",
+        }
+    )
+
+    # Branch detection
+    armbian_env: Dict[str, Any] = (
+        boot_st["armbian_env"]["value"]
+        if boot_st["armbian_env"]["state"] == "observed" and isinstance(boot_st["armbian_env"]["value"], dict)
+        else {}
+    )
+    krel_str = (
+        str(os_img["kernel_release"]["value"])
+        if os_img["kernel_release"]["state"] == "observed" and isinstance(os_img["kernel_release"]["value"], str)
+        else ""
+    )
+
+    branch_votes: Dict[str, str] = {}
+    if armbian_rel.get("BRANCH") in SUPPORTED_BRANCHES:
+        branch_votes["armbian_release.BRANCH"] = armbian_rel["BRANCH"]
+    if "-vendor-" in krel_str:
+        branch_votes["kernel_release"] = "vendor"
+    elif "-edge-" in krel_str:
+        branch_votes["kernel_release"] = "edge"
+    if len(sel_detail["compat_branch_hits"]) == 1:
+        branch_votes["compatible"] = sel_detail["compat_branch_hits"][0]
+
+    branches_map = rev_data.get("branches", {})
+    obs_fdtfile = armbian_env.get("fdtfile")
+    if obs_fdtfile:
+        fdt_hits = [bn for bn, bv in branches_map.items() if bv.get("fdt_file") == obs_fdtfile]
+        if len(fdt_hits) == 1:
+            branch_votes["armbian_env.fdtfile"] = fdt_hits[0]
+
+    unique_branches = sorted(set(branch_votes.values()))
+    if len(unique_branches) == 1:
+        detected_branch: Optional[str] = unique_branches[0]
+    elif len(unique_branches) > 1:
+        detected_branch = (
+            branch_votes.get("armbian_release.BRANCH")
+            or branch_votes.get("compatible")
+            or unique_branches[0]
+        )
+        mismatches.append(
+            {
+                "id": "mismatch-branch-signals",
+                "subject": "branch",
+                "attribute": "detected_branch",
+                "expected": detected_branch,
+                "observed": branch_votes,
+            }
+        )
+    else:
+        detected_branch = None
+
+    if branch and detected_branch and branch != detected_branch:
+        mismatches.append(
+            {
+                "id": "mismatch-cli-branch",
+                "subject": "branch",
+                "attribute": "cli_branch",
+                "expected": branch,
+                "observed": detected_branch,
+            }
+        )
+    active_branch = branch or detected_branch
+
+    # Overlay readiness
+    dt_sym_wrap = dt_drv["dt_symbols_present"]
+    dt_sym_val = dt_sym_wrap["value"] if dt_sym_wrap["state"] == "observed" else (False if dt_sym_wrap["state"] == "not_present" else None)
+    user_ovs_wrap = dt_drv["user_overlays_installed"]
+    installed_user_ovs = user_ovs_wrap["value"] if isinstance(user_ovs_wrap["value"], list) else []
+    cfg_overlays = str(armbian_env.get("overlays") or "").split()
+    cfg_user_overlays = str(armbian_env.get("user_overlays") or "").split()
+    obs_prefix_tokens = str(armbian_env.get("overlay_prefix") or "").split()
+
+    br_ctx = branches_map.get(active_branch) if active_branch else None
+    expected_fdt = br_ctx.get("fdt_file") if br_ctx else None
+    expected_delivery = br_ctx.get("boot_overlay_delivery") if br_ctx else None
+    expected_prefix = br_ctx.get("overlay_prefix") if br_ctx else None
+
+    if expected_fdt and obs_fdtfile and obs_fdtfile != expected_fdt:
+        mismatches.append(
+            {
+                "id": "mismatch-fdtfile",
+                "subject": "boot_and_storage.armbian_env",
+                "attribute": "fdtfile",
+                "expected": expected_fdt,
+                "observed": obs_fdtfile,
+            }
+        )
+
+    if dt_sym_val is False or expected_delivery == "signed_fit":
+        runtime_ov_supported: Optional[bool] = False
+        if cfg_user_overlays:
+            mismatches.append(
+                {
+                    "id": "mismatch-runtime-overlays-blocked",
+                    "subject": "overlay_readiness",
+                    "attribute": "user_overlays",
+                    "expected": "empty (runtime overlays unsupported without __symbols__ or on signed_fit)",
+                    "observed": cfg_user_overlays,
+                }
+            )
+    elif dt_sym_val is True:
+        runtime_ov_supported = True
+    else:
+        runtime_ov_supported = None
+
+    user_ovs_state = user_ovs_wrap.get("state")
+    if user_ovs_state in ("observed", "not_present"):
+        installed_stems = {Path(name).stem for name in installed_user_ovs}
+        missing_user_dtbos = [ov for ov in cfg_user_overlays if ov not in installed_stems and ov not in installed_user_ovs]
+        if missing_user_dtbos:
+            mismatches.append(
+                {
+                    "id": "mismatch-missing-user-overlay-dtbo",
+                    "subject": "devicetree_and_drivers.user_overlays_installed",
+                    "attribute": "user_overlays",
+                    "expected": cfg_user_overlays,
+                    "observed": installed_user_ovs,
+                }
+            )
+    elif user_ovs_state in ("permission_denied", "unknown"):
+        gaps.append(
+            {
+                "id": "gap-user-overlays-unobserved",
+                "kind": "unobserved_user_overlays",
+                "missing_fields": ["devicetree_and_drivers.user_overlays_installed"],
+                "minimal_check": "List /boot/overlay-user/*.dtbo with read permission on target.",
+            }
+        )
+
+    overlay_readiness: Dict[str, Any] = {
+        "branch": active_branch,
+        "dt_symbols_present": {"value": dt_sym_val, "state": dt_sym_wrap["state"]},
+        "boot_overlay_delivery": expected_delivery,
+        "runtime_overlays_supported": runtime_ov_supported,
+        "fdtfile": {
+            "observed": obs_fdtfile,
+            "expected": expected_fdt,
+            "matches": (obs_fdtfile == expected_fdt) if (obs_fdtfile and expected_fdt) else None,
+        },
+        "overlay_prefix": {
+            "observed": obs_prefix_tokens,
+            "expected": expected_prefix,
+            "matches": (
+                any(tok in expected_prefix for tok in obs_prefix_tokens)
+                if (obs_prefix_tokens and expected_prefix)
+                else None
+            ),
+        },
+        "configured_overlays": cfg_overlays,
+        "configured_user_overlays": cfg_user_overlays,
+        "user_overlays_installed": installed_user_ovs,
+    }
+
+    # Controller bindings: MMIO + I2C expander matching
+    soc_ctrls = soc_obj.get("controllers", {})
+    mmio_to_ctrl: Dict[str, Dict[str, Any]] = {
+        str(c["mmio"]).lower(): c for c in soc_ctrls.values() if c.get("mmio")
+    }
+    occ_nodes = rev_data.get("board_resources", {}).get("occupied_nodes", [])
+    occ_with_addr: List[Tuple[str, str, Dict[str, Any]]] = []
+    for occ in occ_nodes:
+        ah4 = _format_i2c_addr_hex4(occ.get("address"))
+        c_mmio = (soc_ctrls.get(occ.get("controller_ref", "")) or {}).get("mmio")
+        if ah4 and c_mmio:
+            occ_with_addr.append((c_mmio.lower(), f"-{ah4}", occ))
+
+    matched_controllers: List[Dict[str, Any]] = []
+    matched_expanders: List[Dict[str, Any]] = []
+    unmatched_nodes: List[Dict[str, Any]] = []
+    observed_ctrl_mmios: Dict[str, str] = {}
+
+    def _match_mmio_in_path(path_str: str) -> Optional[Dict[str, Any]]:
+        for tok in _MMIO_TOKEN_RE.findall(path_str):
+            ctrl = mmio_to_ctrl.get(tok.lower())
+            if ctrl is not None:
+                return ctrl
+        return None
+
+    for cat_key, name_key, path_key in (
+        ("i2c", "bus", "sysfs_path"),
+        ("spi", "controller", "sysfs_path"),
+        ("gpiochips", "chip", "sysfs_path"),
+        ("tty", "tty", "device_path"),
+        ("video_media", "node", "device_path"),
+        ("net", "iface", "device_path"),
+    ):
+        wrap = ctrl_nodes.get(cat_key, {})
+        entries = wrap.get("value") if wrap.get("state") == "observed" and isinstance(wrap.get("value"), list) else []
+        for item in entries:
+            if not isinstance(item, dict):
+                continue
+            os_name = item.get(name_key)
+            pstr = str(item.get(path_key) or "")
+
+            matched_occ = False
+            if cat_key == "gpiochips" and pstr:
+                p_low = pstr.lower()
+                for c_mmio_low, addr_tok, occ in occ_with_addr:
+                    if c_mmio_low in p_low and addr_tok in p_low:
+                        matched_expanders.append(
+                            {
+                                "occupied_id": occ["id"],
+                                "device": occ.get("device"),
+                                "init_role": occ.get("init_role"),
+                                "controller_ref": occ.get("controller_ref"),
+                                "address": occ.get("address"),
+                                "os_chip": os_name,
+                                "label": item.get("label"),
+                                "ngpio": item.get("ngpio"),
+                                "sysfs_path": pstr,
+                            }
+                        )
+                        matched_occ = True
+                        break
+            if matched_occ:
+                continue
+
+            ctrl = _match_mmio_in_path(pstr)
+            if ctrl is not None:
+                cid = ctrl["id"]
+                observed_ctrl_mmios[cid] = ctrl["mmio"]
+                rec: Dict[str, Any] = {
+                    "category": cat_key,
+                    "controller_ref": cid,
+                    "type": ctrl.get("type"),
+                    "mmio": ctrl["mmio"],
+                    "os_name": os_name,
+                    "sysfs_path": pstr,
+                }
+                if cat_key == "gpiochips" and "ngpio" in item:
+                    rec["ngpio"] = item["ngpio"]
+                matched_controllers.append(rec)
+                continue
+
+            unmatched_nodes.append({"category": cat_key, "os_name": os_name, "path": pstr})
+
+    if active_branch:
+        expected_obs_ctrls = (
+            rev_data.get("observation_status", {}).get("controller_bindings", {}).get(active_branch, {})
+        )
+        for cref, binding in sorted(expected_obs_ctrls.items()):
+            exp_path = str(binding.get("sysfs_path") or "")
+            exp_mmios = [m.lower() for m in _MMIO_TOKEN_RE.findall(exp_path)]
+            if cref in observed_ctrl_mmios and exp_mmios and observed_ctrl_mmios[cref].lower() not in exp_mmios:
+                mismatches.append(
+                    {
+                        "id": f"mismatch-controller-mmio-{cref}",
+                        "subject": f"controller:{cref}",
+                        "attribute": "mmio",
+                        "expected": exp_mmios,
+                        "observed": observed_ctrl_mmios[cref],
+                    }
+                )
+
+    controller_bindings: Dict[str, Any] = {
+        "matched_controllers": matched_controllers,
+        "matched_expanders": matched_expanders,
+        "unmatched_nodes": unmatched_nodes,
+        "eeprom": ee_eval,
+    }
+
+    # Internal module runtime: devfreq, drm_accel, regulators
+    rev_mods = {
+        tid: tobj
+        for tid, tobj in rev_data.get("targets", {}).items()
+        if tobj.get("target_kind") == "internal_module"
+    }
+    mmio_to_mod: Dict[str, Dict[str, Any]] = {
+        str(m["mmio"]).lower(): m for m in rev_mods.values() if m.get("mmio")
+    }
+
+    missing_int_fields: List[str] = []
+    for k in ("devfreq", "drm_accel", "regulators"):
+        if int_mods_snap[k]["state"] != "observed":
+            missing_int_fields.append(f"internal_modules.{k}")
+    if missing_int_fields:
+        gaps.append(
+            {
+                "id": "gap-internal-modules-unobserved",
+                "kind": "unobserved_probe_field",
+                "missing_fields": missing_int_fields,
+                "minimal_check": (
+                    "Run scripts/probe.py on target to inspect /sys/class/devfreq, /sys/class/drm, and /sys/class/regulator."
+                ),
+            }
+        )
+
+    devfreq_results: List[Dict[str, Any]] = []
+    df_wrap = int_mods_snap["devfreq"]
+    if df_wrap["state"] == "observed" and isinstance(df_wrap["value"], list):
+        for df in df_wrap["value"]:
+            if not isinstance(df, dict):
+                continue
+            search_str = " ".join(
+                str(df.get(k) or "") for k in ("device", "sysfs_path", "device_path")
+            ).lower()
+            matched_mod = None
+            for mmio_low, mod in mmio_to_mod.items():
+                if mmio_low in search_str:
+                    matched_mod = mod
+                    break
+            opp_freqs: List[int] = []
+            if matched_mod and active_branch:
+                ot = (matched_mod.get("opp_table") or {}).get(active_branch)
+                if isinstance(ot, dict):
+                    opp_freqs = [
+                        int(e["freq_hz"])
+                        for e in ot.get("entries", [])
+                        if isinstance(e, dict) and isinstance(e.get("freq_hz"), int)
+                    ]
+            cur_hz = df.get("cur_freq_hz")
+            in_opp = None
+            if opp_freqs and isinstance(cur_hz, int):
+                in_opp = cur_hz in opp_freqs
+                if not in_opp:
+                    mismatches.append(
+                        {
+                            "id": f"mismatch-devfreq-opp-{matched_mod['id']}",
+                            "subject": f"internal_module:{matched_mod['id']}",
+                            "attribute": "cur_freq_hz",
+                            "expected": opp_freqs,
+                            "observed": cur_hz,
+                        }
+                    )
+            devfreq_results.append(
+                {
+                    "device": df.get("device"),
+                    "module_id": matched_mod["id"] if matched_mod else None,
+                    "mmio": matched_mod["mmio"] if matched_mod else None,
+                    "cur_freq_hz": cur_hz,
+                    "opp_freqs_hz": opp_freqs,
+                    "freq_in_opp_table": in_opp,
+                    "governor": df.get("governor"),
+                }
+            )
+
+    drm_results: List[Dict[str, Any]] = []
+    drm_wrap = int_mods_snap["drm_accel"]
+    if drm_wrap["state"] == "observed" and isinstance(drm_wrap["value"], list):
+        for de in drm_wrap["value"]:
+            if not isinstance(de, dict):
+                continue
+            dpath = str(de.get("device_path") or "").lower()
+            matched_mod = None
+            for mmio_low, mod in mmio_to_mod.items():
+                if mmio_low in dpath:
+                    matched_mod = mod
+                    break
+            drm_results.append(
+                {
+                    "subsystem": de.get("subsystem"),
+                    "node": de.get("node"),
+                    "driver": de.get("driver"),
+                    "compatible": de.get("compatible"),
+                    "module_id": matched_mod["id"] if matched_mod else None,
+                    "mmio": matched_mod["mmio"] if matched_mod else None,
+                    "device_path": de.get("device_path"),
+                }
+            )
+
+    def _norm_reg_name(s: str) -> str:
+        return s.strip().lstrip("&").lower().replace("_", "-")
+
+    rail_lookup: Dict[str, Dict[str, Any]] = {}
+    for rail in rev_data.get("power_rails", []):
+        rail_lookup[_norm_reg_name(rail["id"])] = rail
+        if rail.get("domain"):
+            rail_lookup[_norm_reg_name(rail["domain"])] = rail
+        dl_map = rail.get("dt_label")
+        if isinstance(dl_map, dict):
+            for v in dl_map.values():
+                if v:
+                    rail_lookup[_norm_reg_name(str(v))] = rail
+
+    reg_results: List[Dict[str, Any]] = []
+    reg_wrap = int_mods_snap["regulators"]
+    if reg_wrap["state"] == "observed" and isinstance(reg_wrap["value"], list):
+        for reg in reg_wrap["value"]:
+            if not isinstance(reg, dict):
+                continue
+            rname = str(reg.get("name") or "")
+            rail = rail_lookup.get(_norm_reg_name(rname)) if rname else None
+            uv = reg.get("microvolts")
+            mv = round(uv / 1000.0, 3) if isinstance(uv, int) else None
+            in_bounds: Optional[bool] = None
+            if rail is not None and mv is not None:
+                min_mv = rail.get("min_mv")
+                max_mv = rail.get("max_mv")
+                nom_mv = rail.get("nominal_mv")
+                if isinstance(min_mv, int) and isinstance(max_mv, int):
+                    in_bounds = (min_mv <= mv <= max_mv)
+                    exp_bounds: Any = {"min_mv": min_mv, "max_mv": max_mv}
+                elif isinstance(nom_mv, int):
+                    tol = max(150, int(nom_mv * 0.10))
+                    in_bounds = abs(mv - nom_mv) <= tol
+                    exp_bounds = {"nominal_mv": nom_mv, "tolerance_mv": tol}
+                else:
+                    exp_bounds = None
+                if in_bounds is False:
+                    mismatches.append(
+                        {
+                            "id": f"mismatch-regulator-mv-{rail['id']}",
+                            "subject": f"power_rail:{rail['id']}",
+                            "attribute": "voltage_mv",
+                            "expected": exp_bounds,
+                            "observed": mv,
+                        }
+                    )
+            reg_results.append(
+                {
+                    "regulator": reg.get("regulator"),
+                    "name": rname,
+                    "rail_id": rail["id"] if rail else None,
+                    "voltage_mv": mv,
+                    "state": reg.get("state"),
+                    "in_bounds": in_bounds,
+                }
+            )
+
+    internal_module_runtime: Dict[str, Any] = {
+        "devfreq": {"state": df_wrap["state"], "entries": devfreq_results},
+        "drm_accel": {"state": drm_wrap["state"], "entries": drm_results},
+        "regulators": {"state": reg_wrap["state"], "entries": reg_results},
+    }
+
+    # Kernel config readability
+    kc_wrap = os_img["kernel_config"]
+    kc_val = kc_wrap.get("value")
+    kc_readable = bool(kc_val.get("readable")) if (kc_wrap["state"] == "observed" and isinstance(kc_val, dict)) else False
+    if kc_wrap["state"] != "observed" or not kc_readable:
+        gaps.append(
+            {
+                "id": "gap-kernel-config-access",
+                "kind": "unobserved_kernel_config",
+                "missing_fields": ["os_and_image.kernel_config"],
+                "minimal_check": "zcat /proc/config.gz | grep <CONFIG_SYMBOL> (or check /boot/config-$(uname -r))",
+            }
+        )
+    kernel_config_access: Dict[str, Any] = {
+        "state": kc_wrap["state"],
+        "source": kc_wrap["source"],
+        "readable": kc_readable,
+        "details": kc_val if isinstance(kc_val, dict) else None,
+    }
+
+    sources = _dedupe_sources(
+        list(rev_data.get("sources", []))
+        + [
+            {
+                "kind": "board_observation",
+                "path_or_url": ident["compatible"]["source"],
+                "locator": f"probe collected_at={snapshot['collected_at']}",
+            }
+        ]
+    )
+
+    return (
+        {
+            "status": "ok",
+            "schema_version": SCHEMA_VERSION,
+            "scope": {
+                "soc": board_soc,
+                "board": selected_bid,
+                "revision": selected_rev,
+                "branch": active_branch,
+            },
+            "sources": sources,
+            "related_topics": ["references/diagnostics-and-handoff.md"],
+            "gaps": gaps,
+            "conflicts": [
+                c
+                for c in rev_data.get("conflicts", [])
+                if not active_branch or c.get("branch") in (None, active_branch)
+            ],
+            "data": {
+                "matched_boards": matched_boards,
+                "detected_branch": detected_branch,
+                "revision_disambiguation_required": revision_disambiguation_required,
+                "overlay_readiness": overlay_readiness,
+                "controller_bindings": controller_bindings,
+                "internal_module_runtime": internal_module_runtime,
+                "kernel_config_access": kernel_config_access,
+                "mismatches": mismatches,
+            },
+        },
+        0,
+    )
+
+
+# ---------------------------------------------------------------------------
 # CLI entrypoint
 # ---------------------------------------------------------------------------
 
@@ -1569,6 +2538,27 @@ def build_parser() -> argparse.ArgumentParser:
     p_lookup.add_argument("--interface", default=None)
     p_lookup.add_argument("--fields", default="summary", choices=SUPPORTED_FIELDS)
     p_lookup.add_argument(
+        "--skill-dir",
+        default=str(SCRIPT_DIR.parent),
+        help="Path to seeed-rk-peripherals skill root (defaults to parent of scripts/)",
+    )
+
+    p_reconcile = sub.add_parser("reconcile", help="Reconcile a probe snapshot 2.0.0 against catalog.json v2")
+    p_reconcile.add_argument("--probe", required=True, help="Path to probe snapshot JSON file, or '-' for stdin")
+    p_reconcile.add_argument("--board", default=None)
+    p_reconcile.add_argument("--revision", default=None)
+    p_reconcile.add_argument("--branch", default=None, choices=SUPPORTED_BRANCHES)
+    p_reconcile.add_argument(
+        "--skill-dir",
+        default=str(SCRIPT_DIR.parent),
+        help="Path to seeed-rk-peripherals skill root (defaults to parent of scripts/)",
+    )
+
+    p_probe = sub.add_parser("probe", help="Collect read-only probe snapshot via scripts/probe.py")
+    p_probe.add_argument("--timeout", type=int, default=10, help="Per-command timeout in seconds (> 0)")
+    p_probe.add_argument("--output", default=None, help="Optional output file path for snapshot JSON")
+    p_probe.add_argument("--reconcile", action="store_true", help="Reconcile collected snapshot against catalog.json v2")
+    p_probe.add_argument(
         "--skill-dir",
         default=str(SCRIPT_DIR.parent),
         help="Path to seeed-rk-peripherals skill root (defaults to parent of scripts/)",
@@ -1614,6 +2604,87 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
         print(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
         return exit_code
+
+    if args.command == "reconcile":
+        try:
+            raw_text = sys.stdin.read() if args.probe == "-" else Path(args.probe).read_text(encoding="utf-8")
+            snapshot = json.loads(raw_text)
+        except (OSError, json.JSONDecodeError) as exc:
+            err = _error_envelope(
+                status="error",
+                code="INVALID_PROBE_SNAPSHOT",
+                message=f"Failed to read probe snapshot from {args.probe!r}: {exc}",
+            )
+            print(json.dumps(err, ensure_ascii=False, separators=(",", ":")))
+            return 1
+
+        try:
+            catalog = load_catalog(Path(args.skill_dir))
+        except (FileNotFoundError, ValueError, json.JSONDecodeError, OSError) as exc:
+            err = _error_envelope(
+                status="error",
+                code="CATALOG_ERROR",
+                message=str(exc),
+            )
+            print(json.dumps(err, ensure_ascii=False, separators=(",", ":")))
+            return 1
+
+        result, exit_code = run_reconcile(
+            catalog,
+            snapshot,
+            skill_dir=Path(args.skill_dir),
+            board=args.board,
+            revision=args.revision,
+            branch=args.branch,
+        )
+        print(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+        return exit_code
+
+    if args.command == "probe":
+        if args.timeout <= 0:
+            err = _error_envelope(
+                status="error",
+                code="INVALID_ARGUMENT",
+                message=f"--timeout must be > 0, got {args.timeout}",
+            )
+            print(json.dumps(err, ensure_ascii=False, separators=(",", ":")))
+            return 1
+
+        snapshot = probe.collect_probe_snapshot(timeout=args.timeout)
+        snap_payload = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":"))
+        if args.output:
+            try:
+                Path(args.output).write_text(snap_payload + "\n", encoding="utf-8")
+            except OSError as exc:
+                err = _error_envelope(
+                    status="error",
+                    code="INVALID_ARGUMENT",
+                    message=f"Failed to write --output '{args.output}': {exc}",
+                )
+                print(json.dumps(err, ensure_ascii=False, separators=(",", ":")))
+                return 1
+
+        if args.reconcile:
+            try:
+                catalog = load_catalog(Path(args.skill_dir))
+            except (FileNotFoundError, ValueError, json.JSONDecodeError, OSError) as exc:
+                err = _error_envelope(
+                    status="error",
+                    code="CATALOG_ERROR",
+                    message=str(exc),
+                )
+                print(json.dumps(err, ensure_ascii=False, separators=(",", ":")))
+                return 1
+            result, exit_code = run_reconcile(
+                catalog,
+                snapshot,
+                skill_dir=Path(args.skill_dir),
+            )
+            print(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+            return exit_code
+
+        print(snap_payload)
+        return 2 if snapshot.get("status") == "host_mismatch" else 0
 
     err = _error_envelope(status="error", code="INVALID_ARGUMENT", message="Unknown subcommand")
     print(json.dumps(err, ensure_ascii=False, separators=(",", ":")))

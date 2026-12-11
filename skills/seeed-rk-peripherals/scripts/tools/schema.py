@@ -1677,9 +1677,8 @@ def check_cli_isolation(skill_root: Path | str) -> List[str]:
     return errors
 
 
-def check_zero_board_branches(skill_root: Path | str) -> List[str]:
-    """Enforce OKR-3 / AD-16: 0 board, SoC, or EEPROM-address tokens in scripts/ and scripts/tools/."""
-    root = Path(skill_root).resolve()
+def _board_branch_token_pattern() -> re.Pattern[str]:
+    """Build dynamically split board/SoC/EEPROM regex so schema.py never trips its own scan."""
     tokens = (
         "rk" + "3576",
         "rk" + "3588",
@@ -1691,7 +1690,13 @@ def check_zero_board_branches(skill_root: Path | str) -> List[str]:
         "00" + "A0",
         "00" + "B0",
     )
-    pat = re.compile("|".join(re.escape(t) for t in tokens), re.IGNORECASE)
+    return re.compile("|".join(re.escape(t) for t in tokens), re.IGNORECASE)
+
+
+def check_zero_board_branches(skill_root: Path | str) -> List[str]:
+    """Enforce OKR-3 / AD-16: 0 board, SoC, or EEPROM-address tokens in scripts/ and scripts/tools/."""
+    root = Path(skill_root).resolve()
+    pat = _board_branch_token_pattern()
     errors: List[str] = []
     for scan_dir in (root / "scripts", root / "scripts" / "tools"):
         if not scan_dir.is_dir():
@@ -1707,6 +1712,203 @@ def check_zero_board_branches(skill_root: Path | str) -> List[str]:
                 m = pat.search(line)
                 if m:
                     errors.append(f"{rel}:{idx}: board/SoC/EEPROM-specific token '{m.group(0)}' violates OKR-3")
+    return errors
+
+
+_ALLOWED_PROBE_CMDS = frozenset({"uname", "dpkg-query", "findmnt", "lsmod"})
+_FORBIDDEN_PROBE_CMDS = (
+    "armbian-ota",
+    "i2cdetect",
+    "i2cset",
+    "i2cget",
+    "gpioset",
+    "fw_setenv",
+    "dtc",
+    "armbian-add-overlay",
+)
+_FORBIDDEN_PROBE_CMD_PAT = re.compile(
+    "|".join(rf"(?<![A-Za-z0-9_-]){re.escape(c)}(?![A-Za-z0-9_-])" for c in _FORBIDDEN_PROBE_CMDS)
+)
+
+
+def check_probe_isolation(skill_root: Path | str) -> List[str]:
+    """Enforce AD-8 / AD-21 / AD-26 / E02-REQ-16a isolation on scripts/probe.py.
+
+    probe.py must have:
+    - 0 intra-package, relative, dynamic, or non-stdlib imports
+    - 0 sys.path / PYTHONPATH mutations
+    - 0 catalog.json reads or references
+    - 0 board, SoC, or I2C EEPROM tokens
+    - 0 shell=True / os.system / os.popen calls
+    - 0 forbidden bus-write/probe commands or non-whitelisted subprocess commands
+    """
+    root = Path(skill_root).resolve()
+    probe_path = root / "scripts" / "probe.py"
+    if not probe_path.is_file():
+        return [f"{probe_path}: missing runtime probe entrypoint scripts/probe.py"]
+
+    errors: List[str] = []
+    try:
+        src = probe_path.read_text(encoding="utf-8")
+        tree = ast.parse(src, filename=str(probe_path))
+    except (OSError, SyntaxError) as exc:
+        return [f"scripts/probe.py: failed AST parse: {exc}"]
+
+    local_mods: Set[str] = {"cli", "probe", "tools", "maintain", "_core", "_xml_archive", "_dt_graph", "_probe"}
+    tools_dir = root / "scripts" / "tools"
+    if tools_dir.is_dir():
+        local_mods.update(pf.stem for pf in tools_dir.glob("*.py"))
+    stdlib_only = frozenset(sys.stdlib_module_names) - local_mods
+
+    subproc_aliases: Set[str] = set()
+    subproc_funcs: Set[str] = set()
+    subproc_shell_funcs: Set[str] = set()
+    os_aliases: Set[str] = set()
+    os_exec_funcs: Set[str] = set()
+
+    def _is_forbidden_os_exec_name(name: str) -> bool:
+        return name in ("system", "popen") or name.startswith(("exec", "spawn", "posix_spawn"))
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                top = alias.name.split(".")[0]
+                as_name = alias.asname or top
+                if top in local_mods:
+                    errors.append(f"scripts/probe.py:{node.lineno}: forbidden intra-package import '{alias.name}'")
+                elif top not in stdlib_only:
+                    errors.append(f"scripts/probe.py:{node.lineno}: forbidden non-stdlib import '{alias.name}'")
+                if alias.name == "subprocess":
+                    subproc_aliases.add(as_name)
+                elif alias.name == "os":
+                    os_aliases.add(as_name)
+                elif top == "importlib":
+                    errors.append(f"scripts/probe.py:{node.lineno}: forbidden dynamic import module '{alias.name}'")
+        elif isinstance(node, ast.ImportFrom):
+            mod = node.module or ""
+            if node.level and node.level > 0:
+                errors.append(f"scripts/probe.py:{node.lineno}: forbidden relative import from '{mod}'")
+            else:
+                top = mod.split(".")[0]
+                if top in local_mods:
+                    errors.append(f"scripts/probe.py:{node.lineno}: forbidden intra-package from-import '{mod}'")
+                elif top not in stdlib_only:
+                    errors.append(f"scripts/probe.py:{node.lineno}: forbidden non-stdlib from-import '{mod}'")
+                if mod == "subprocess":
+                    for alias in node.names:
+                        if alias.name in ("run", "Popen", "call", "check_call", "check_output"):
+                            subproc_funcs.add(alias.asname or alias.name)
+                        elif alias.name in ("getoutput", "getstatusoutput"):
+                            subproc_shell_funcs.add(alias.asname or alias.name)
+                elif mod == "os":
+                    for alias in node.names:
+                        if _is_forbidden_os_exec_name(alias.name):
+                            os_exec_funcs.add(alias.asname or alias.name)
+                elif top == "importlib":
+                    errors.append(f"scripts/probe.py:{node.lineno}: forbidden dynamic from-import '{mod}'")
+        elif isinstance(node, ast.AugAssign):
+            if (
+                isinstance(node.target, ast.Attribute)
+                and node.target.attr == "path"
+                and isinstance(node.target.value, ast.Name)
+                and node.target.value.id == "sys"
+            ):
+                errors.append(f"scripts/probe.py:{node.lineno}: forbidden sys.path mutation")
+        elif isinstance(node, ast.Assign):
+            for tgt in node.targets:
+                if (
+                    isinstance(tgt, ast.Attribute)
+                    and tgt.attr == "path"
+                    and isinstance(tgt.value, ast.Name)
+                    and tgt.value.id == "sys"
+                ):
+                    errors.append(f"scripts/probe.py:{node.lineno}: forbidden sys.path assignment")
+                elif (
+                    isinstance(tgt, ast.Subscript)
+                    and isinstance(tgt.value, ast.Attribute)
+                    and tgt.value.attr == "environ"
+                    and isinstance(tgt.slice, ast.Constant)
+                    and tgt.slice.value == "PYTHONPATH"
+                ):
+                    errors.append(f"scripts/probe.py:{node.lineno}: forbidden PYTHONPATH mutation")
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            val = node.value
+            if "catalog.json" in val.lower():
+                errors.append(f"scripts/probe.py:{node.lineno}: forbidden catalog.json reference '{val}'")
+            m_cmd = _FORBIDDEN_PROBE_CMD_PAT.search(val)
+            if m_cmd:
+                errors.append(f"scripts/probe.py:{node.lineno}: forbidden probe command '{m_cmd.group(0)}'")
+        elif isinstance(node, ast.Call):
+            func = node.func
+            if (
+                isinstance(func, ast.Attribute)
+                and func.attr in ("insert", "append", "extend")
+                and isinstance(func.value, ast.Attribute)
+                and func.value.attr == "path"
+                and isinstance(func.value.value, ast.Name)
+                and func.value.value.id == "sys"
+            ):
+                errors.append(f"scripts/probe.py:{node.lineno}: forbidden sys.path.{func.attr}()")
+
+            is_dyn_imp = (
+                (isinstance(func, ast.Attribute) and func.attr == "import_module")
+                or (isinstance(func, ast.Name) and func.id in ("import_module", "__import__"))
+            )
+            if is_dyn_imp:
+                errors.append(f"scripts/probe.py:{node.lineno}: forbidden dynamic import call")
+
+            is_os_exec = (
+                isinstance(func, ast.Attribute)
+                and _is_forbidden_os_exec_name(func.attr)
+                and isinstance(func.value, ast.Name)
+                and func.value.id in os_aliases
+            ) or (isinstance(func, ast.Name) and func.id in os_exec_funcs)
+            if is_os_exec:
+                errors.append(f"scripts/probe.py:{node.lineno}: forbidden shell-backed/spawn os exec call")
+
+            is_subproc_shell = (
+                isinstance(func, ast.Attribute)
+                and func.attr in ("getoutput", "getstatusoutput")
+                and isinstance(func.value, ast.Name)
+                and func.value.id in subproc_aliases
+            ) or (isinstance(func, ast.Name) and func.id in subproc_shell_funcs)
+            if is_subproc_shell:
+                errors.append(f"scripts/probe.py:{node.lineno}: forbidden shell-backed subprocess.{func.attr if isinstance(func, ast.Attribute) else func.id}() call")
+
+            is_subproc = (
+                isinstance(func, ast.Attribute)
+                and func.attr in ("run", "Popen", "call", "check_call", "check_output")
+                and isinstance(func.value, ast.Name)
+                and func.value.id in subproc_aliases
+            ) or (isinstance(func, ast.Name) and func.id in subproc_funcs)
+            if is_subproc:
+                for kw in node.keywords:
+                    if kw.arg == "shell" and not (isinstance(kw.value, ast.Constant) and kw.value.value is False):
+                        errors.append(f"scripts/probe.py:{node.lineno}: forbidden shell=True/non-False in subprocess call")
+                if node.args:
+                    arg0 = node.args[0]
+                    if isinstance(arg0, (ast.List, ast.Tuple)) and arg0.elts:
+                        first_el = arg0.elts[0]
+                        if isinstance(first_el, ast.Constant) and isinstance(first_el.value, str):
+                            if first_el.value not in _ALLOWED_PROBE_CMDS:
+                                errors.append(
+                                    f"scripts/probe.py:{node.lineno}: non-whitelisted probe command '{first_el.value}'"
+                                )
+                    elif isinstance(arg0, ast.Constant) and isinstance(arg0.value, str):
+                        cmd_tok = arg0.value.strip().split()[0] if arg0.value.strip() else ""
+                        if cmd_tok not in _ALLOWED_PROBE_CMDS:
+                            errors.append(
+                                f"scripts/probe.py:{node.lineno}: non-whitelisted string probe command '{arg0.value}'"
+                            )
+
+    token_pat = _board_branch_token_pattern()
+    for idx, line in enumerate(src.splitlines(), start=1):
+        m = token_pat.search(line)
+        if m:
+            errors.append(
+                f"scripts/probe.py:{idx}: board/SoC/EEPROM-specific token '{m.group(0)}' violates AD-26"
+            )
+
     return errors
 
 
