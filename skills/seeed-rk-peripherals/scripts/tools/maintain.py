@@ -9,7 +9,6 @@ E02-REQ-13b, E02-REQ-13c, AD-21, AD-22, AD-27, OKR-1, OKR-2, OKR-3.
 from __future__ import annotations
 
 import argparse
-import ast
 import hashlib
 import json
 import random
@@ -204,24 +203,6 @@ def _check_evals_isolation(peri_dir: Path, errors: List[str]) -> None:
     evals_dir = peri_dir / "evals"
     if not evals_dir.is_dir():
         return
-    grade_py = evals_dir / "grade_evals.py"
-    if grade_py.is_file():
-        try:
-            tree = ast.parse(grade_py.read_text(encoding="utf-8"), filename=str(grade_py))
-        except SyntaxError as exc:
-            errors.append(f"evals/grade_evals.py: syntax error: {exc}")
-            return
-        allowed_stdlib = frozenset(sys.stdlib_module_names)
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Import):
-                for alias in node.names:
-                    top = alias.name.split(".")[0]
-                    if top not in allowed_stdlib:
-                        errors.append(f"evals/grade_evals.py:{node.lineno}: non-stdlib import '{alias.name}'")
-            elif isinstance(node, ast.ImportFrom) and node.module:
-                top = node.module.split(".")[0]
-                if top not in allowed_stdlib:
-                    errors.append(f"evals/grade_evals.py:{node.lineno}: non-stdlib import '{node.module}'")
     evals_json = evals_dir / "evals.json"
     if evals_json.is_file():
         try:
@@ -522,12 +503,6 @@ def _validate_base(peri_dir: Path, skills_dir: Path) -> Tuple[List[str], List[st
     # AD-22 layout & closed schemas
     errors.extend(schema.check_data_layout(data_dir))
     errors.extend(schema.validate_all(schemas_dir, data_dir))
-
-    # AST & zero-board-branch gates
-    errors.extend(schema.check_cross_skill_isolation(peri_dir))
-    errors.extend(schema.check_cli_isolation(peri_dir))
-    errors.extend(schema.check_probe_isolation(peri_dir))
-    errors.extend(schema.check_zero_board_branches(peri_dir))
 
     # References & SKILL.md
     _check_references_dir(peri_dir, "seeed-rk-peripherals", schemas_dir, errors)

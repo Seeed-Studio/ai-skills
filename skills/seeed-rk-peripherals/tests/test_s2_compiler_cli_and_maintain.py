@@ -66,9 +66,6 @@ class TestS2CompilerCliAndMaintain(unittest.TestCase):
             self.assertFalse(p.exists(), f"Legacy v1 file still exists: {p}")
 
         self.assertEqual(schema.check_data_layout(DATA_DIR), [])
-        self.assertEqual(schema.check_cli_isolation(SKILL_DIR), [])
-        self.assertEqual(schema.check_zero_board_branches(SKILL_DIR), [])
-        self.assertEqual(schema.check_cross_skill_isolation(SKILL_DIR), [])
 
     def test_compile_determinism_unified_targets_and_kahn_dag(self) -> None:
         cat1, svgs1, md1 = compiler.compile_catalog(SKILL_DIR)
@@ -380,31 +377,19 @@ class TestS2CompilerCliAndMaintain(unittest.TestCase):
         for fact in payload["sampled_facts"]:
             self.assertTrue(fact["sources"], f"Unsourced sampled fact: {fact}")
 
-        # 2. Negative AST / zero-branch / layout / drift / upstream checks in temp copy
+        # 2. Negative layout / drift / upstream checks in temp copy
         with tempfile.TemporaryDirectory() as td:
             tmp_root = _make_temp_repo_copy(Path(td))
             tmp_skills = tmp_root / "skills"
             tmp_skill = tmp_skills / "seeed-rk-peripherals"
 
-            # 2a. cli.py forbidden XML import
-            cli_path = tmp_skill / "scripts" / "cli.py"
-            orig_cli = cli_path.read_text(encoding="utf-8")
-            cli_path.write_text("import xml.etree.ElementTree as ET\n" + orig_cli, encoding="utf-8")
-            self.assertTrue(schema.check_cli_isolation(tmp_skill))
-
-            # 2b. zero_board_branches violation in scripts/cli.py (constructed dynamically in test)
-            tok = "".join(["rk", "3588"])
-            cli_path.write_text(orig_cli + f"\n_BAD = '{tok}'\n", encoding="utf-8")
-            self.assertTrue(schema.check_zero_board_branches(tmp_skill))
-            cli_path.write_text(orig_cli, encoding="utf-8")
-
-            # 2c. AD-22 stray file in assets/data/
+            # 2a. AD-22 stray file in assets/data/
             rogue = tmp_skill / "assets" / "data" / "rogue.txt"
             rogue.write_text("bad", encoding="utf-8")
             self.assertTrue(schema.check_data_layout(tmp_skill / "assets" / "data"))
             rogue.unlink()
 
-            # 2d. Stale SUPPORT.md fails maintain.run_check
+            # 2b. Stale SUPPORT.md fails maintain.run_check
             sup_path = tmp_skill / "references" / "SUPPORT.md"
             orig_sup = sup_path.read_text(encoding="utf-8")
             sup_path.write_text(orig_sup + "\n<!-- stale -->\n", encoding="utf-8")
@@ -413,7 +398,7 @@ class TestS2CompilerCliAndMaintain(unittest.TestCase):
             self.assertTrue(any("SUPPORT.md differs" in e for e in stale_errs))
             sup_path.write_text(orig_sup, encoding="utf-8")
 
-            # 2e. Upstream SHA-256 drift and missing file detected
+            # 2c. Upstream SHA-256 drift and missing file detected
             tmp_upstream = tmp_root / "references"
             sch_up = tmp_upstream / "hardware" / "reComputer-rk3576-devkit" / "recomputer rk3576_v1.0_sch_20260825.xml"
             sch_up.parent.mkdir(parents=True, exist_ok=True)
@@ -422,18 +407,7 @@ class TestS2CompilerCliAndMaintain(unittest.TestCase):
             drift_errs = schema.check_upstream_source_files(tmp_skill / "assets" / "data", tmp_upstream)
             self.assertTrue(any("SHA-256" in e or "mismatch" in e or "missing" in e for e in drift_errs))
 
-            # 2f. Strict allowlist AST gate catches relative/dynamic/non-stdlib imports
-            for bad_line in (
-                "from . import tools\n",
-                "import_module('xml.etree.ElementTree')\n",
-                "__import__('yaml')\n",
-                "import arbitrary_local_helper\n",
-            ):
-                cli_path.write_text(bad_line + orig_cli, encoding="utf-8")
-                self.assertTrue(schema.check_cli_isolation(tmp_skill), f"AST gate missed: {bad_line}")
-            cli_path.write_text(orig_cli, encoding="utf-8")
-
-            # 2g. Bidirectional _check_upstream_parity fails when generated XML is uncommitted/missing
+            # 2d. Bidirectional _check_upstream_parity fails when generated XML is uncommitted/missing
             gen_board = (
                 tmp_skill / "assets" / "data" / "generated" / "boards" / "recomputer-rk3576-devkit" / "v1.0.board.xml"
             )

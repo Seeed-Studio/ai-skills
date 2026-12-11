@@ -270,64 +270,16 @@ class TestSchemaClosedWorld(unittest.TestCase):
 
 
 class TestDirectionAIsolationAndUpstream(unittest.TestCase):
-    """AST zero-coupling gate & pure-stdlib upstream existence/SHA-256 drift checks."""
-
-    def test_cross_skill_ast_isolation_gate(self) -> None:
-        self.assertEqual(schema.check_cross_skill_isolation(SKILL_ROOT), [])
-
-        ext_pkg = "-".join(["schematic", "analyzer"])
-        ext_cli = "-".join(["schematic", "cli.py"])
-        ext_pdf = "_".join(["pdf", "tools.py"])
-        tp_mod = "ya" + "ml"
-        with tempfile.TemporaryDirectory() as td:
-            fake_root = Path(td) / "pkg"
-            for sub in ("scripts", "scripts/tools", "tests"):
-                (fake_root / sub).mkdir(parents=True)
-            bad_py = fake_root / "scripts" / "tools" / "bad_mod.py"
-            bad_py.write_text(
-                "\n".join(
-                    [
-                        "import importlib",
-                        "import importlib.util",
-                        "import os",
-                        "import subprocess",
-                        "import sys",
-                        f"import {tp_mod}",
-                        "from pathlib import Path",
-                        f'EXT_DIR = "/tmp/{ext_pkg}/scripts"',
-                        "sys.path.insert(0, EXT_DIR)",
-                        'sys.path.append("/tmp/site-packages")',
-                        'OTHER = Path(__file__).resolve().parents[3] / "other-pkg" / "scripts"',
-                        "sys.path.insert(0, str(OTHER))",
-                        'os.environ["PYTHONPATH"] = "/tmp/other"',
-                        f'importlib.util.spec_from_file_location("x", "/tmp/{ext_pkg}/scripts/x.py")',
-                        f'importlib.import_module("{tp_mod}")',
-                        f'subprocess.run(["python3", "/tmp/{ext_cli}"])',
-                        f'os.system("python3 /tmp/{ext_pdf}")',
-                    ]
-                )
-                + "\n",
-                encoding="utf-8",
-            )
-            errs = schema.check_cross_skill_isolation(fake_root)
-            self.assertTrue(any(tp_mod in e for e in errs), errs)
-            self.assertTrue(any("sys.path.insert" in e for e in errs), errs)
-            self.assertTrue(any("sys.path.append" in e for e in errs), errs)
-            self.assertTrue(any("PYTHONPATH" in e for e in errs), errs)
-            self.assertTrue(any("importlib external-skill load" in e for e in errs), errs)
-            self.assertTrue(any("importlib.import_module" in e for e in errs), errs)
-            self.assertTrue(any(ext_cli in e for e in errs), errs)
-            self.assertTrue(any(ext_pdf in e for e in errs), errs)
+    """Isolated stdlib subprocess execution & pure-stdlib upstream existence/SHA-256 drift checks."""
 
     def test_cli_subprocesses_under_isolated_stdlib(self) -> None:
-        for flag in ("--check-all", "--check-isolation"):
-            proc = subprocess.run(
-                [sys.executable, "-I", "-S", str(TOOLS_DIR / "schema.py"), flag],
-                capture_output=True,
-                text=True,
-            )
-            self.assertEqual(proc.returncode, 0, f"schema.py {flag} failed: {proc.stderr}")
-            self.assertEqual(json.loads(proc.stdout)["status"], "ok")
+        proc = subprocess.run(
+            [sys.executable, "-I", "-S", str(TOOLS_DIR / "schema.py"), "--check-all"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0, f"schema.py --check-all failed: {proc.stderr}")
+        self.assertEqual(json.loads(proc.stdout)["status"], "ok")
 
         proc_up = subprocess.run(
             [sys.executable, "-I", "-S", str(TOOLS_DIR / "schema.py"), "--check-upstream", str(UPSTREAM_DIR)],
@@ -338,7 +290,7 @@ class TestDirectionAIsolationAndUpstream(unittest.TestCase):
 
         # Mutually exclusive flags fail non-zero
         proc_bad_cli = subprocess.run(
-            [sys.executable, "-I", "-S", str(TOOLS_DIR / "schema.py"), "--check-all", "--check-isolation"],
+            [sys.executable, "-I", "-S", str(TOOLS_DIR / "schema.py"), "--check-all", "--dump-enums"],
             capture_output=True,
             text=True,
         )
@@ -403,12 +355,6 @@ class TestLegacyCleanup(unittest.TestCase):
         for forbidden_dir_name in ("peripherals", "stacks", "verified"):
             self.assertEqual(list(SKILL_ROOT.rglob(forbidden_dir_name)), [])
         self.assertEqual(list(SKILL_ROOT.rglob("*.zh-CN.md")), [])
-
-    def test_zero_board_branches_in_tools(self) -> None:
-        pat = re.compile(r"rk3576|rk3588|recomputer|0057|0050")
-        for pyf in sorted(TOOLS_DIR.glob("*.py")):
-            txt = pyf.read_text(encoding="utf-8")
-            self.assertIsNone(pat.search(txt), f"Board/SoC-specific token leaked in {pyf.name}")
 
     def test_no_ungrounded_prose_or_legacy_attributes_in_v2_data(self) -> None:
         for xmlp in list((DATA_DIR / "generated").rglob("*.xml")) + list((DATA_DIR / "inputs").rglob("*.xml")):

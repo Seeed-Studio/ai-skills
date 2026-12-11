@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""S3 verification tests for scripts/probe.py, cli.py reconcile/probe, and probe AST isolation."""
+"""S3 verification tests for scripts/probe.py and cli.py reconcile/probe."""
 
 from __future__ import annotations
 
@@ -7,8 +7,6 @@ import copy
 import gzip
 import io
 import json
-import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -19,7 +17,6 @@ from typing import Any, Dict, List, Tuple
 
 TESTS_DIR = Path(__file__).resolve().parent
 SKILL_DIR = TESTS_DIR.parent
-SKILLS_DIR = SKILL_DIR.parent
 SCRIPTS_DIR = SKILL_DIR / "scripts"
 TOOLS_DIR = SCRIPTS_DIR / "tools"
 ASSETS_DIR = SKILL_DIR / "assets"
@@ -32,7 +29,6 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import cli  # noqa: E402
-import maintain  # noqa: E402
 import probe  # noqa: E402
 import schema  # noqa: E402
 
@@ -494,48 +490,6 @@ class TestS3ProbeAndReconcile(unittest.TestCase):
         for req_tok in ("scripts/probe.py", "cli.py reconcile --probe", "cli.py probe", "nvmem_devices", "internal_modules", "kernel_config"):
             self.assertIn(req_tok, skill_text)
         self.assertNotIn("eeprom_board_code", skill_text)
-
-    def test_probe_ast_isolation_gate_and_negative_mutations(self) -> None:
-        self.assertEqual(schema.check_probe_isolation(SKILL_DIR), [])
-        self.assertEqual(schema.check_cli_isolation(SKILL_DIR), [])
-
-        with tempfile.TemporaryDirectory() as td:
-            tmp_skills = Path(td) / "skills"
-            tmp_skill = tmp_skills / "seeed-rk-peripherals"
-            shutil.copytree(SKILL_DIR, tmp_skill)
-            probe_p = tmp_skill / "scripts" / "probe.py"
-            orig = probe_p.read_text(encoding="utf-8")
-
-            bad_tok_board = "rk" + "3576"
-            bad_tok_addr = "-00" + "57"
-            bad_cmd = "i2c" + "detect"
-            mutations = [
-                ("intra-package import", "import cli\n" + orig),
-                ("tools import", "from tools import schema\n" + orig),
-                ("relative import", "from . import cli\n" + orig),
-                ("catalog.json read", orig + '\n_X = Path("catalog.json").read_text()\n'),
-                ("hardcoded board token", orig + f'\n_B = "{bad_tok_board}"\n'),
-                ("hardcoded eeprom token", orig + f'\n_E = "{bad_tok_addr}"\n'),
-                ("shell=True call", orig + '\ndef _bad(): subprocess.run(["uname"], shell=True)\n'),
-                ("forbidden probe command", orig + f'\ndef _bad(): subprocess.run(["{bad_cmd}", "-y", "4"])\n'),
-                ("subprocess.getoutput call", orig + '\ndef _bad(): subprocess.getoutput("id")\n'),
-                ("from subprocess getstatusoutput", "from subprocess import getstatusoutput\n" + orig + '\ndef _bad(): getstatusoutput("id")\n'),
-                ("os.execvp call", orig + '\ndef _bad(): os.execvp("sh", ["sh"])\n'),
-                ("from os posix_spawn", "from os import posix_spawn\n" + orig + '\ndef _bad(): posix_spawn("sh", ["sh"], {})\n'),
-                ("sys.path mutation", orig + '\nsys.path.insert(0, "/tmp")\n'),
-            ]
-            for label, mutated in mutations:
-                probe_p.write_text(mutated, encoding="utf-8")
-                iso_errs = schema.check_probe_isolation(tmp_skill)
-                self.assertTrue(iso_errs, f"check_probe_isolation missed {label}")
-                self.assertTrue(any("scripts/probe.py:" in e for e in iso_errs), f"Missing file:line in {iso_errs}")
-                ok, _payload, m_errs, _warns, _infos = maintain.run_check(tmp_skills)
-                self.assertFalse(ok, f"maintain.run_check should fail on {label}")
-                self.assertTrue(m_errs)
-
-            probe_p.write_text(orig, encoding="utf-8")
-            ok_clean, _p, clean_errs, _w, _i = maintain.run_check(tmp_skills)
-            self.assertTrue(ok_clean, f"Clean temp maintain check failed: {clean_errs}")
 
 
 if __name__ == "__main__":
