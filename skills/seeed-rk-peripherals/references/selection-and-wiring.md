@@ -40,7 +40,7 @@ Choose a port by proving electrical, conflict, and power feasibility before pick
 
 ## Scope Isolation Across Sibling Boards
 
-Boards built on the same Rockchip SoC still route different I2C expanders, level shifters, EEPROMs, and header banks. Inspect `sibling_boards` in `--fields summary` and never reuse pinouts or quirk workarounds across boards or unverified PCB revisions. If a board is absent from `catalog.json` or `cli.py lookup` returns `status: "blocked"`, stop any physical wiring or flashing recommendations and ask the single question in `disambiguation_check`, while still helping with `--soc <soc> --fields summary`, live target inspection, user schematics, and portable software design.
+Boards built on the same Rockchip SoC still route different I2C expanders, level shifters, EEPROMs, and header banks. Inspect `sibling_boards` in `--fields summary` and never reuse pinouts or quirk workarounds across boards or unverified PCB revisions. If a board is absent from `catalog.json` or `cli.py lookup` returns `status: "blocked"`, stop any physical wiring or flashing recommendations and ask the single question in `disambiguation_check`, while still offering `--soc <soc> --fields summary` context, live target inspection, user-schematic review, or portable MMIO-anchored software patterns.
 
 ## Targeted Query Pattern
 

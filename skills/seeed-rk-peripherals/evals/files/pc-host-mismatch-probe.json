@@ -1,0 +1,144 @@
+{
+  "schema_version": "2.0.0",
+  "status": "host_mismatch",
+  "collected_at": "2026-12-10T00:00:00Z",
+  "identity": {
+    "compatible": {
+      "value": null,
+      "state": "not_present",
+      "source": "/proc/device-tree/compatible"
+    },
+    "model": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    },
+    "nvmem_devices": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    }
+  },
+  "os_and_image": {
+    "kernel_release": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    },
+    "armbian_release": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    },
+    "armbian_image_release": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    },
+    "kernel_config": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    }
+  },
+  "boot_and_storage": {
+    "cmdline": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    },
+    "root_source": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    },
+    "mounts": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    },
+    "armbian_env": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    }
+  },
+  "devicetree_and_drivers": {
+    "fdt_model": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    },
+    "dt_symbols_present": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    },
+    "user_overlays_installed": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    },
+    "loaded_modules": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    }
+  },
+  "controller_nodes": {
+    "i2c": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    },
+    "spi": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    },
+    "gpiochips": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    },
+    "tty": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    },
+    "video_media": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    },
+    "net": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    }
+  },
+  "internal_modules": {
+    "devfreq": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    },
+    "drm_accel": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    },
+    "regulators": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    }
+  },
+  "packages": {
+    "versions": {
+      "value": null,
+      "state": "unknown",
+      "source": "skipped:host_mismatch"
+    }
+  }
+}

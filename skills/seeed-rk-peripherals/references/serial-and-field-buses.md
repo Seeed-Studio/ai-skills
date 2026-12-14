@@ -25,7 +25,7 @@ interfaces:
 
 # I2C, SPI, UART, and CAN Bus Bring-Up
 
-Use this guide to bring up I2C, SPI, UART, and CAN/CAN-FD buses, keep the debug serial console intact (`UJ-15`), author `spidev` or controller `user_overlays`, and bind durable MMIO-anchored software interfaces.
+Use this guide to bring up I2C, SPI, UART, and CAN/CAN-FD buses, keep the debug serial console intact, author `spidev` or controller `user_overlays`, and bind durable MMIO-anchored software interfaces.
 
 ## Lock Branch Scope and Clear Prerequisites First
 
@@ -43,13 +43,13 @@ Check `branch_context.available_overlays` in `lookup --fields dt` first and use 
 Check `onboard_occupied` addresses before wiring external slaves on shared buses, and inspect `part_limits` on `TXS0108E` or `TCA9801` buffers. Excess wire capacitance or stacked pull-ups produce NACKs or sluggish rising edges—lower `clock-frequency` or shorten wiring if waveforms round off. Ensure `CONFIG_I2C_CHARDEV` is `y`/`m` for `/dev/i2c-N`.
 
 ### SPI (`spidev` Child-Node Pattern)
-Enabling `&spiN` (`status = "okay"`) only instantiates the kernel master controller; Linux will not create `/dev/spidevB.C` without a bound protocol child node. Add a child node inside your `.dts` overlay matching kernel `spidev` allowlists (e.g., `compatible = "rohm,dh2228fv"; reg = <0>; spi-max-frequency = <...>;`) along with a `pinctrl-0` combining the bus and CS phandles noted in `dt_binding_notes`. Cap `spi-max-frequency` to `part_limits` when a level shifter sits in the signal path, and confirm `CONFIG_SPI_ROCKCHIP` + `CONFIG_SPI_SPIDEV` in target kernel config.
+Enabling `&spiN` (`status = "okay"`) only instantiates the kernel master controller; Linux will not create `/dev/spidevB.C` without a bound protocol child node. Add a child node inside your `.dts` overlay matching kernel `spidev` allowlists (e.g., `compatible = "rohm,dh2228fv"; reg = <C>; spi-max-frequency = <...>;`) matching the hardware chip-select index `C`, along with an explicit `pinctrl-0` override combining the bus and CS phandles from `dt_binding_notes` whenever the SoC `.dtsi` defaults to another mux group. Cap `spi-max-frequency` to `part_limits` when a level shifter sits in the signal path, and confirm `CONFIG_SPI_ROCKCHIP` + `CONFIG_SPI_SPIDEV` in target kernel config.
 
-### UART and Debug Console Preservation (`UJ-15`)
+### UART and Debug Console Preservation
 Never repurpose the active boot/debug console UART without warning the user. Debug consoles commonly bind to `&fiq_debugger` on `vendor` vs `&uartN` on `edge` (shown in `dt_label` and `dt_discrepancies`), and `probe` reports the active console in `boot_and_storage.cmdline` (`console=...`). When a design requires field serial communication while preserving debug access, choose a non-console UART connector—or warn clearly if reclaiming `fiq_debugger` drops serial console output. Verify voltage levels (3.3 V TTL vs external RS-232/RS-485 transceivers) and DE/RE turnaround timing for RS-485.
 
 ### CAN and CAN-FD
-Inspect `--fields pins` and `part_limits` carefully: many board headers expose raw 3.3 V logic-level `CAN_TX`/`CAN_RX` rather than differential CANH/CANL, which requires an external CAN transceiver (such as TJA1050 or SN65HVD230) before touching a live CAN bus. Check `/proc/config.gz` on target because `vendor` and `edge` kernels can split between `CONFIG_CAN_ROCKCHIP` and `CONFIG_CAN_ROCKCHIP_CANFD`.
+Inspect `--fields pins` and `part_limits` carefully: many board headers expose raw 3.3 V logic-level `CAN_TX`/`CAN_RX` rather than differential CANH/CANL, which requires an external CAN transceiver before touching a live CAN bus. Prefer a native 3.3 V transceiver (such as `SN65HVD230` or `TCAN330`) or a dual-supply transceiver whose `VIO` pin is tied to 3.3 V (such as `TJA1051T/3`); if using a single-supply 5 V transceiver without `VIO` (such as `TJA1050`), level-shift `RXD` from 5 V down to 3.3 V. Check `/proc/config.gz` on target because `vendor` and `edge` kernels can split between `CONFIG_CAN_ROCKCHIP` and `CONFIG_CAN_ROCKCHIP_CANFD`.
 
 ## Resolving Live `/dev/*` Nodes via MMIO Anchors
 
@@ -62,4 +62,4 @@ Controller numbering shifts across boots and overlays, so resolve live device no
 
 ## Handshake Verification and Application Design
 
-Confirm idle logic levels and safe loopback/echo first, then verify an attributable external response (I2C ID register read, SPI MISO echo, UART peer reply within timeout, or CAN frame ACK) while ensuring the debug UART stays responsive. For production services (`smbus2`, `spidev`, `termios`, SocketCAN), install `udev` rules matching `KERNELS=="<mmio>.*"`, grant group membership (`i2c`, `spi`, `dialout`), honor `part_limits` speed caps, and build CRC checking, `poll`/`epoll`, and disconnect recovery into the loop.
+Structure bring-up verification progressively before connecting live field hardware: check idle logic levels, run a concrete non-destructive local test first (such as a temporary TX–RX loopback/echo within the application's latency budget on UART/SPI, or a bus/ID probe on I2C), then confirm an attributable external peer response (ID register read, echo, peer reply, or CAN ACK), and verify that the active debug console remains responsive after any overlay or pinmux change. For production services (`smbus2`, `spidev`, `termios`, SocketCAN), install `udev` rules matching `KERNELS=="<mmio>.*"`, grant group membership (`i2c`, `spi`, `dialout`), honor `part_limits` speed caps, and build CRC checking, `poll`/`epoll`, and disconnect recovery into the loop.

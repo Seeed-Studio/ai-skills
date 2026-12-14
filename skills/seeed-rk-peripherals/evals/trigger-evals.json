@@ -1,0 +1,82 @@
+[
+  {
+    "query": "hey i'm hooking up an ads1256 spi adc board to the 40-pin header on my reComputer RK3576 devkit running armbian. i read somewhere there's a level shifter on the pins so i'm worried about spi clock speed and cs pin conflicts—can you check which pins are safe and help me write a user_overlay .dts for /dev/spidev?",
+    "should_trigger": true
+  },
+  {
+    "query": "We're deploying a Modbus RS-485 gateway on a Seeed reComputer RK3588 devkit under Armbian. We need a 115200 baud UART on the 40-pin header without losing our serial debug console, plus a udev symlink rule so the /dev/ttyS number doesn't jump across reboots.",
+    "should_trigger": true
+  },
+  {
+    "query": "Trying to bring up a 2-lane OV9281 monochrome MIPI CSI camera on CSI0 of our reComputer RK3576 running Armbian 6.1. Can you trace which I2C bus, reset/power-down GPIOs, and 24 MHz clock it uses and tell me what DT properties Rockchip ISP needs?",
+    "should_trigger": true
+  },
+  {
+    "query": "我在用 reComputer RK3588 跑 Armbian 6.1，CSI1 接摄像头单帧没问题，但一跑连续推流同时在 40-pin 的 27/28 脚轮询传感器就疯狂丢帧。帮我列一套不改板子状态的只读排查思路，看看是不是总线或硬件冲突导致的。",
+    "should_trigger": true
+  },
+  {
+    "query": "After rebooting my reComputer RK3576 on Armbian, the custom overlay I put in /boot/armbianEnv.txt didn't seem to apply and my libgpiod Python script keeps hitting the wrong gpiochip. I have SSH access to the board—can you inspect the live board state and help me find what's mismatched?",
+    "should_trigger": true
+  },
+  {
+    "query": "We want to run YOLOv8 + hardware H.265 decode + RGA resize on a Seeed reComputer RK3588 devkit. Can you compare Armbian's vendor vs mainline/edge kernel support for GPU, NPU, video decode, and RGA—including DT labels, OPP tables, and what happens if we raise the NPU frequency?",
+    "should_trigger": true
+  },
+  {
+    "query": "手头这块 reComputer RK3588 上接了双 M.2 NVMe 和 Mini-PCIe 4G 模块，但有时候其中一个口识别不到，2.5G 网口也有链路抖动；另外我准备往 /dev/mmcblk0 刷系统但不确定它到底是 eMMC 还是 TF 卡，怎么先核对清楚？",
+    "should_trigger": true
+  },
+  {
+    "query": "Need to enable the hardware watchdog on our unattended reComputer RK3576 field unit running Armbian and read an emergency stop switch via libgpiod without colliding with onboard buttons or the PWM fan. Which DT node and chip/line lookup pattern should we use?",
+    "should_trigger": true
+  },
+  {
+    "query": "Can I wire a 500 kbps CAN bus straight to the CAN_TX/CAN_RX pins on the reComputer RK3576 40-pin header, or do I need a transceiver? Also let me know how to enable it on Armbian and map the right canN interface in SocketCAN.",
+    "should_trigger": true
+  },
+  {
+    "query": "我想在 reComputer RK3576 的 40-pin 排针上测原始 I2S 波形，别碰坏板载的音频芯片；顺便帮我查一下如果要省电关掉 40-pin 的 3.3V 扩展供电会不会把 CSI 摄像头也一起断电。",
+    "should_trigger": true
+  },
+  {
+    "query": "I'm setting up a Raspberry Pi 5 running Raspberry Pi OS Bookworm and want to read an MCP3008 SPI ADC on the 40-pin header. Should I enable dtparam=spi=on in /boot/firmware/config.txt and which pins are CE0/CE1 on the Pi 5?",
+    "should_trigger": false
+  },
+  {
+    "query": "On my Seeed Studio reComputer J4012 (NVIDIA Jetson Orin NX 16GB) running JetPack 6.1, my Raspberry Pi IMX219 camera isn't showing up under /dev/video0. How do I configure it with jetson-io.py and check CSI lanes in DeepStream?",
+    "should_trigger": false
+  },
+  {
+    "query": "我刚买了一块 Seeed Studio XIAO ESP32-S3 Sense，想在 Arduino IDE 里同时驱动板载 OV2640 摄像头和一块接在 D4/D5 的 SSD1306 I2C OLED 屏幕，Wire.begin 的引脚号和 PSRAM 编译选项怎么配？",
+    "should_trigger": false
+  },
+  {
+    "query": "Here is our custom STM32H7 carrier board KiCad project at ~/hw/carrier_rev2/carrier_rev2.kicad_sch. Can you trace every net connected to U12 (the CAN transceiver) and check whether the I2C1 pull-up resistors go to 3.3V or 1.8V?",
+    "should_trigger": false
+  },
+  {
+    "query": "I downloaded ~/datasheets/TXS0108E.pdf and need you to extract the Recommended Operating Conditions table, VCCA/VCCB ranges, and max push-pull vs open-drain data rates at 1.8V-to-3.3V with exact PDF page numbers.",
+    "should_trigger": false
+  },
+  {
+    "query": "On my Ubuntu 24.04 x86_64 industrial PC, I have three identical FTDI USB-to-RS485 adapters plugged into a USB hub and they swap between /dev/ttyUSB0, ttyUSB1, and ttyUSB2 on reboot. Write a udev rule using ATTRS{serial} to create persistent /dev/modbus_* symlinks.",
+    "should_trigger": false
+  },
+  {
+    "query": "My Python pyserial script talking to a temperature controller on Windows COM4 keeps throwing CRC-16 checksum mismatches whenever I poll faster than 20 Hz. Can you review my Modbus RTU frame parser and serial timeout settings?",
+    "should_trigger": false
+  },
+  {
+    "query": "我们在 AWS x86 EC2 容器里用 FFmpeg 做多路 RTSP H.264 软解码再推流，并发超过 4 路就开始明显丢帧和卡顿，帮我优化一下 libx264 线程数、zerolatency 参数和 UDP/TCP 缓冲区配置。",
+    "should_trigger": false
+  },
+  {
+    "query": "I'm customizing an armbian-build image on an x86 build server and want to modify userpatches/customize-image.sh to pre-install tailscale, configure systemd-timesyncd, set the default timezone, and copy our company SSH keys into /etc/skel.",
+    "should_trigger": false
+  },
+  {
+    "query": "Write a Python script for my x86 workstation using rknn-toolkit2 (RKNNToolkit2) to load yolov8n.onnx, run INT8 post-training quantization against a 200-image calibration.txt dataset for rk3588, and export the compiled .rknn file.",
+    "should_trigger": false
+  }
+]

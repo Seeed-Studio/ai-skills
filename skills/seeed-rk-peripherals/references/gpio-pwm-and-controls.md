@@ -29,7 +29,7 @@ interfaces:
 
 # GPIO, I2C Expanders, PWM, SARADC, Controls, and Watchdog
 
-Use this guide when adding discrete control lines or PWM alongside existing buses (`UJ-2`), deciding between native SoC GPIOs and I2C expanders, reading SARADC inputs, handling onboard controls (fan, LEDs, keys, RTC, hardware watchdog), and binding `libgpiod` or sysfs code cleanly.
+Use this guide when adding discrete control lines or PWM alongside existing buses, deciding between native SoC GPIOs and I2C expanders, reading SARADC inputs, handling onboard controls (fan, LEDs, keys, RTC, hardware watchdog), and binding `libgpiod` or sysfs code cleanly.
 
 ## Native SoC GPIO vs. I2C Expanders (`endpoint_kind`)
 
@@ -41,7 +41,7 @@ Query `lookup --board <board> --revision <rev> --target <id> --interface gpio --
 | **Latency & rate** | Sub-microsecond; fast toggle & edge IRQ | Millisecond-scale I2C round trip; no hardware PWM |
 | **Prerequisites** | Pinmux (`default_fn` / `conflict_groups`) and level shifter | Parent I2C bus, expander power rail, `CONFIG_GPIO_PCA953X` |
 
-When adding a control line next to an active peripheral (`UJ-2`), verify the candidate pin does not collide with `conflict_groups` or `mux_group_conflicts` on the active bus. If the base DTB assigns the pin to another function by default, check whether a prebuilt overlay frees it or whether a custom `user_overlay` is needed.
+When adding a control line next to an active peripheral, verify the candidate pin does not collide with `conflict_groups` or `mux_group_conflicts` on the active bus. If the base DTB assigns the pin to another function by default, check whether a prebuilt overlay frees it or whether a custom `user_overlay` is needed.
 
 ## Device Tree Enablement: `overlays=` Before `user_overlays=`
 
@@ -61,11 +61,11 @@ When writing a custom `.dts` for `user_overlays=`, first confirm the runtime ove
 
 Never assume `/dev/gpiochip0` or `/sys/class/pwm/pwmchip0` stays fixed across reboots or kernel branches:
 
-- **Native SoC GPIO:** Match `controllers[*].mmio` from `lookup --fields dt` against `controller_nodes.gpiochips` from `probe` or `/sys/bus/gpio/devices/gpiochip*/of_node` (e.g., `<mmio>.gpio`).
+- **Native SoC GPIO:** Match `controllers[*].mmio` from `lookup --fields dt` against `controller_nodes.gpiochips` from `probe`, `readlink -f /sys/bus/gpio/devices/gpiochip*` (matching `<mmio>.gpio`), or `.../of_node` (matching `gpio@<mmio>`).
 - **I2C Expander GPIO:** Match `<i2c-mmio>` plus bus address (`<bus>-00<addr>`) in `probe` `controller_nodes.gpiochips` (`label` / `sysfs_path`).
 - **PWM chip:** Match `controllers[*].mmio` against `readlink -f /sys/class/pwm/pwmchip*/device`.
 - **Verify consumer state before driving:** Run `gpioinfo` (read-only) to confirm the exact line offset reads `[unused]` before requesting it, and check `packages.versions` from `probe` (`libgpiod2` v1 vs `libgpiod3` v2) so generated C/Python code uses the matching `libgpiod` API.
 
 ## Verification and Application Integration
 
-Verify voltages safely (multimeter or scope) before connecting actuators, confirm toggle or PWM edges, and re-verify any sibling bus in the same `conflict_groups` to prove zero regression (`UJ-2`). In userspace services, bind by chip label or `udev` `KERNELS=="<mmio>.*"` rules, implement debounce and edge-IRQ loops on `soc_pad` lines, and keep `io_expander` calls at low rates compatible with I2C latency.
+Verify voltages safely (multimeter or scope) before connecting actuators, confirm toggle or PWM edges, and re-verify any sibling bus in the same `conflict_groups` to prove zero regression. In userspace services, bind by chip label or `udev` `KERNELS=="<mmio>.*"` rules, implement debounce and edge-IRQ loops on `soc_pad` lines, and keep `io_expander` calls at low rates compatible with I2C latency.
